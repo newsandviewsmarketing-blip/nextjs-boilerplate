@@ -1,6 +1,4 @@
 import { redirect } from "next/navigation";
-import SiteHeader from "../../components/SiteHeader";
-import SiteFooter from "../../components/SiteFooter";
 import FormMessage from "../../components/FormMessage";
 import FormSubmitButton from "../../components/FormSubmitButton";
 import AdminNav from "../components/AdminNav";
@@ -279,7 +277,6 @@ export default async function AdminPage({
 
   return (
     <main className="vc-review-page">
-      <SiteHeader />
       <section className="dashboard-hero">
         <div className="shell dashboard-hero-row">
           <div>
@@ -742,7 +739,6 @@ export default async function AdminPage({
         </div>
       </div>
     </section>
-      <SiteFooter />
     </main>
   );
 }
