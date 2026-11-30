@@ -142,11 +142,11 @@ export default async function DashboardPage({
       <div className="vcx-account-summary">
         <span>Account: <b>{identity.profile?.account_status??"active"}</b></span>
         <span>Account role: <b>{String(role).replaceAll("_"," ")}</b></span>
-        {isAdmin&&<Link className="vcx-button vcx-button-outline" href="/admin">Admin workspace</Link>}
+        
         <form action={signOutAction}><button className="vcx-button vcx-button-outline" type="submit">Sign out</button></form>
       </div>
       {process.env.CONSULTATION_CALLS_TEST_MODE==="true"&&<Link href="/dashboard/consultation/history">Consultation requests and history</Link>}
-      {(role==="veterinarian"||identity.roles.includes("veterinarian"))&&<section className="backend-form-card"><h2>Online consultation</h2><Link className="button button-secondary" href="/dashboard/consultation">Manage consultation preferences</Link></section>}
+
       {hasOwnWorkspaces&&<section className="backend-form-card vcx-account-card" aria-labelledby="my-connected-workspaces">
         <div className="section-heading">
           <span className="section-kicker">MY VETCONNECT</span>
@@ -181,10 +181,12 @@ export default async function DashboardPage({
         <h2 id="member-operations">My activities</h2>
         <p>Open your connected workspaces to manage your records. Availability and commercial activity depend on your approved services and permissions.</p>
         <div className="workspace-record-list">
+          {process.env.VETCONNECT_CLINICAL_PILOT === "true" && <article><div><h3>Animal health</h3><p>Register and view your animals.</p></div><Link className="button button-secondary" href="/dashboard/clinical">My animals</Link></article>}
+          <article><div><h3>My appointments</h3><p>View your booking requests and appointment history.</p></div><Link className="button button-secondary" href="/dashboard/appointments">Open appointments</Link></article>
           {canUseCareer&&<article><div><h3>My professional profile</h3><p>Photo, expertise, education, credentials and career details.</p></div><Link className="button button-secondary" href="/dashboard/professional">Manage profile</Link></article>}
-          {identity.roles.some(item=>["veterinarian","professional","company"].includes(item))&&<article><div><h3>Clinics, services and appointments</h3><p>Manage clinic bookings and open the veterinarian appointment inbox.</p></div><div className="card-actions"><Link className="button button-secondary" href="/dashboard/clinics">Clinic workspace</Link>{identity.roles.includes("veterinarian")&&<Link className="button button-secondary" href="/dashboard/appointments">Vet appointment inbox</Link>}</div></article>}
+          {identity.roles.some(item=>["veterinarian","professional","company"].includes(item))&&<article><div><h3>Clinics, services and appointments</h3><p>Manage clinic bookings and open the veterinarian appointment inbox.</p></div><div className="card-actions"><Link className="button button-secondary" href="/dashboard/clinics">Clinic workspace</Link></div></article>}
           {identity.roles.includes("veterinarian")&&<article><div><h3>Online consultation</h3><p>Manage preferences. Calling remains subject to verified eligibility and release controls.</p></div><Link className="button button-secondary" href="/dashboard/consultation">Manage services</Link></article>}
-          {linkedCompanies.map(company=><article key={company.company_id}><div><h3>{company.canonical_name}: products and enquiries</h3><p>Open your authorized company workspace for product listings and enquiries. Orders and sales totals are not yet available here.</p></div><Link className="button button-secondary" href={`/dashboard/company?company=${encodeURIComponent(company.company_id)}`}>Open workspace</Link></article>)}
+
         </div>
       </section>
       <section className="backend-form-card vcx-account-card">

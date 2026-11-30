@@ -1,0 +1,10 @@
+# Clinical add-on verification pack
+Overlay on the supplied full source archive after the clinical add-on. Reconcile with latest GitHub head first. Run `bash scripts/run-clinical-qa.sh` from repository root on Node 22 with registry access. Logs are written to qa-results. Do not deploy automatically.
+
+Actual local results: 11/11 targeted unit tests and 96/96 structure entries passed. Offline npm ci failed (uncached dependency). Typecheck attempted but missing dependencies; lint and build attempted but executables missing. RLS test authored and syntax checked, not executed because PGlite unavailable. Its synthetic schema checks only the candidate SQL, not full migration compatibility or production RLS. No database changes or mobile screenshots. Candidate SQL remains review-only; clinical writes remain disabled.
+
+Staging acceptance: reconcile actual profiles and appointment foreign keys, apply candidate only in disposable isolated database after review, run full migrations and RLS tests as owner, other customer, approved and revoked provider, anonymous and restricted admin. Verify appointment linkage, species grants, credential revocation, concurrency and secure documents before enabling clinical pilot. Never use production credentials or data. Keep pilot disabled until release approval.
+
+Mobile evidence: after successful build start the app against isolated staging, use synthetic customer and veterinarian accounts, capture dashboard and animal registration at 390x844, 768x1024 and 1440x900; verify no horizontal overflow, readable labels, keyboard focus, errors, role isolation and saved records. Capture actual screenshots, not mockups; redact any sensitive data. Record exact commit, browser and viewport. No screenshots supplied because app cannot build here.
+
+Rollback: revert overlay commit in development; disable pilot; preserve existing database records; do not drop tables containing data. Obtain reviewed forward corrective migration if needed. No production or paid resource changes.

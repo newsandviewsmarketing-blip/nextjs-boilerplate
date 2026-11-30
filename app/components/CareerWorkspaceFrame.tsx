@@ -6,6 +6,8 @@ import {getCoreProfileProgress} from '@/lib/professional-progress';
 import {getCurrentIdentity} from '@/lib/auth';
 import {createClient} from '@/lib/supabase/server';
 import {getEffectiveAdminPermission} from '@/lib/admin';
+import {clinicalCredentialEligible} from '@/lib/practice-access';
+import {hasDocumentedVeterinaryQualification} from '@/lib/veterinary-verification';
 import {workspaceCapabilities} from '@/lib/workspace-navigation';
 import {WORKSPACE_LINKS} from '@/lib/professional-workspace';
 import {signOutAction, switchAccountAction} from '@/app/auth/actions';
@@ -70,10 +72,10 @@ export default async function CareerWorkspaceFrame({
  const isVeterinaryPractitioner=roles.includes('veterinarian');
  const credential=isVeterinaryPractitioner&&identity
    ? await (await createClient()).from('veterinarian_profiles')
-     .select('pvmc_number,pvmc_verification_status').eq('user_id',identity.userId).maybeSingle()
+     .select('pvmc_number,pvmc_verification_status,verification_status,qualifications').eq('user_id',identity.userId).maybeSingle()
    : null;
  const hasPvmcNumber=Boolean(credential?.data?.pvmc_number?.trim());
- const credentialReviewed=credential?.data?.pvmc_verification_status==='approved';
+ const credentialReviewed=clinicalCredentialEligible({roles,accountStatus:identity?.profile?.account_status,profileStatus:credential?.data?.verification_status,credentialStatus:credential?.data?.pvmc_verification_status,registrationNumber:credential?.data?.pvmc_number,documentedDegree:hasDocumentedVeterinaryQualification(credential?.data?.qualifications)});
  // Ignore older route-specific checklists: use one shared core-progress calculation.
  const sharedProgress=personalWorkspace ? await getCoreProfileProgress() : null;
  const completion=sharedProgress?.percent??null;
@@ -95,8 +97,7 @@ export default async function CareerWorkspaceFrame({
    <div className="vcx-sidebar-foot">
     <b>One profile. Many opportunities.</b>
     <p>Manage your career, documents and company connections under your own identity.</p>
-    <Link href="/dashboard">Account settings</Link>
-    {canOpenAdmin&&<Link href="/admin">Admin control centre</Link>}
+    
    </div>
   </aside>
   <div className="vcx-workspace">
@@ -106,7 +107,7 @@ export default async function CareerWorkspaceFrame({
      {navigation(true)}
     </details>
     <div className="vcx-breadcrumb">My VetConnect <span aria-hidden="true">/</span> <b>{current?.label??'Workspace'}</b></div>
-    <WorkspaceClock/><div className="vcx-top-actions">{canOpenAdmin&&<Link href="/admin">Admin</Link>}<Link href="/dashboard">Account</Link><Link href="/">Visit VetConnect</Link>{identity?<details className="vcx-account-menu"><summary aria-label="Open account menu"><span className="vcx-user-mark">{fallback}</span><span className="vcx-account-caption">My account ▾</span></summary><div className="vcx-account-popover"><strong>{identity.profile?.full_name||'My account'}</strong><span className="vcx-account-email">{identity.email||'Email unavailable'}</span><small>{roles.map(role=>role.replaceAll('_',' ')).join(' · ')||'Member'}</small><hr/><Link href="/dashboard">My dashboard</Link>{capabilities.professional&&<Link href="/dashboard/professional">My profile</Link>}{capabilities.clinic&&<Link href="/dashboard/clinics">Clinics and appointments</Link>}{capabilities.company&&<Link href="/dashboard/company">Company and products</Link>}{capabilities.laboratory&&<Link href="/dashboard/laboratory">Laboratory workspace</Link>}{roles.includes('veterinarian')&&<Link href="/dashboard/consultation">Consultation settings</Link>}{process.env.CONSULTATION_CALLS_TEST_MODE==='true'&&<Link href="/dashboard/consultation/history">Consultation history</Link>}{canOpenAdmin&&<Link href="/admin">Admin control centre</Link>}<hr/><form action={switchAccountAction}><button type="submit">Switch account</button></form><form action={signOutAction}><button type="submit">Sign out</button></form></div></details>:<Link href="/login">Sign in</Link>}</div>
+    <WorkspaceClock/><div className="vcx-top-actions"><Link href="/">Visit VetConnect</Link>{identity?<details className="vcx-account-menu"><summary aria-label="Open account menu"><span className="vcx-user-mark">{fallback}</span><span className="vcx-account-caption">My account ▾</span></summary><div className="vcx-account-popover"><strong>{identity.profile?.full_name||'My account'}</strong><span className="vcx-account-email">{identity.email||'Email unavailable'}</span><small>{roles.map(role=>role.replaceAll('_',' ')).join(' · ')||'Member'}</small><hr/><Link href="/dashboard">My dashboard</Link>{capabilities.professional&&<Link href="/dashboard/professional">My profile</Link>}{capabilities.clinic&&<Link href="/dashboard/clinics">Clinics and appointments</Link>}{capabilities.company&&<Link href="/dashboard/company">Company and products</Link>}{capabilities.laboratory&&<Link href="/dashboard/laboratory">Laboratory workspace</Link>}{roles.includes('veterinarian')&&<Link href="/dashboard/consultation">Consultation settings</Link>}{process.env.CONSULTATION_CALLS_TEST_MODE==='true'&&<Link href="/dashboard/consultation/history">Consultation history</Link>}{canOpenAdmin&&<Link href="/admin">Admin control centre</Link>}<hr/><form action={switchAccountAction}><button type="submit">Switch account</button></form><form action={signOutAction}><button type="submit">Sign out</button></form></div></details>:<Link href="/login">Sign in</Link>}</div>
    </header>
    <div className="vcx-content">
     <div className="vcx-intro">
