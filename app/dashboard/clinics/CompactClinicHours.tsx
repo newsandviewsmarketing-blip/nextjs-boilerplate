@@ -6,27 +6,27 @@ export type ClinicHoursRow={
  day_of_week:number;is_open:boolean;is_24_hours:boolean;
  opens_at:string|null;closes_at:string|null;
  break_start:string|null;break_end:string|null;
- appointment_enabled:boolean;slot_minutes:number;
+ appointment_enabled:boolean;slot_minutes:number;appointment_capacity:number;
 };
 
 type DayHours={
  open:boolean;allDay:boolean;start:string;end:string;
- breakStart:string;breakEnd:string;appointments:boolean;slot:number;
+ breakStart:string;breakEnd:string;appointments:boolean;slot:number;capacity:number;
 };
 const names=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-const defaultHours:DayHours={open:false,allDay:false,start:"09:00",end:"17:00",breakStart:"",breakEnd:"",appointments:false,slot:30};
+const defaultHours:DayHours={open:false,allDay:false,start:"09:00",end:"17:00",breakStart:"",breakEnd:"",appointments:false,slot:30,capacity:1};
 const time=(value:string|null|undefined,fallback:string)=>value?.slice(0,5)||fallback;
 function fromRow(row?:ClinicHoursRow):DayHours{
  if(!row)return {...defaultHours};
  return {open:row.is_open,allDay:row.is_24_hours,start:time(row.opens_at,"09:00"),
   end:time(row.closes_at,"17:00"),breakStart:time(row.break_start,""),
   breakEnd:time(row.break_end,""),appointments:row.appointment_enabled,
-  slot:row.slot_minutes||30};
+  slot:row.slot_minutes||30,capacity:row.appointment_capacity||1};
 }
 function summary(day:DayHours){
  if(!day.open)return "Closed";
  return (day.allDay?"24 hours":day.start+"–"+day.end)+
-  (day.appointments?" · Bookings on":" · Bookings off");
+  (day.appointments?` · Bookings on · capacity ${day.capacity}`:" · Bookings off");
 }
 export default function CompactClinicHours({
  clinicId,existing,action
@@ -74,6 +74,7 @@ export default function CompactClinicHours({
     <label className="vcx-hours-input">Break start (optional)<input type="time" value={template.breakStart} disabled={template.allDay} onChange={e=>setTemplate(v=>({...v,breakStart:e.target.value}))}/></label>
     <label className="vcx-hours-input">Break end (optional)<input type="time" value={template.breakEnd} disabled={template.allDay} onChange={e=>setTemplate(v=>({...v,breakEnd:e.target.value}))}/></label>
     <label className="vcx-hours-input">Appointment length (min)<input type="number" min={5} max={240} step={5} value={template.slot} onChange={e=>setTemplate(v=>({...v,slot:Number(e.target.value)}))}/></label>
+    <label className="vcx-hours-input">Concurrent clinic capacity<input type="number" min={1} max={100} step={1} value={template.capacity} onChange={e=>setTemplate(v=>({...v,capacity:Number(e.target.value)}))}/></label>
    </div>
    <div className="vcx-hours-toggles">
     <label className="vcx-hours-check"><input type="checkbox" checked={template.allDay} onChange={e=>setTemplate(v=>({...v,allDay:e.target.checked,breakStart:e.target.checked?"":v.breakStart,breakEnd:e.target.checked?"":v.breakEnd}))}/>24-hour operation</label>
@@ -98,7 +99,7 @@ export default function CompactClinicHours({
         {field("breakStart","Break start",i)}{field("breakEnd","Break end",i)}
        </div>}
        <label className="vcx-hours-check"><input type="checkbox" checked={day.appointments} onChange={e=>update(i,{appointments:e.target.checked})}/>Accept appointment requests</label>
-       {day.appointments&&field("slot","Slot duration (min)",i,"number")}
+       {day.appointments&&<>{field("slot","Slot duration (min)",i,"number")}<label className="vcx-hours-input">Concurrent clinic capacity<input type="number" min={1} max={100} step={1} value={day.capacity} onChange={e=>update(i,{capacity:Number(e.target.value)})}/></label></>}
       </>}
      </div>}
     </div>)}
@@ -113,6 +114,7 @@ export default function CompactClinicHours({
    <input type="hidden" name={`day_${i}_break_end`} value={day.allDay?"":day.breakEnd}/>
    {day.open&&day.appointments&&<input type="hidden" name={`day_${i}_appointments`} value="on"/>}
    <input type="hidden" name={`day_${i}_slot`} value={day.slot}/>
+   <input type="hidden" name={`day_${i}_capacity`} value={day.capacity}/>
   </div>)}
   <p className="form-help">Saving updates your clinic&apos;s weekly availability and the public hours summary. A booking request is not a confirmed appointment until accepted by your clinic.</p>
   <button type="submit" className="button button-primary">Save weekly schedule</button>

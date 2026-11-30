@@ -45,6 +45,7 @@ export async function requestClinicAppointmentAction(
   formData: FormData,
 ) {
   const clinicId = v(formData, "clinic_id");
+  const idempotencyKey = v(formData,"idempotency_key");
   const slug = v(formData, "slug");
   const contactName = v(formData, "contact_name");
   const contactEmail = v(formData, "contact_email");
@@ -61,6 +62,7 @@ export async function requestClinicAppointmentAction(
 
   if (
     !clinicId ||
+    !/^[0-9a-f-]{36}$/i.test(idempotencyKey) ||
     !slug ||
     !contactName ||
     !preferredDate ||
@@ -270,9 +272,10 @@ export async function requestClinicAppointmentAction(
 
   const { error } = await supabase
     .from("clinic_appointment_requests")
-    .insert({
+    .upsert({
       clinic_id: clinicId,
       requester_id: identity.userId,
+      idempotency_key:idempotencyKey,
       contact_name: contactName,
       contact_email:
         contactEmail || identity.email || null,
@@ -282,11 +285,11 @@ export async function requestClinicAppointmentAction(
       preferred_date: preferredDate,
       preferred_time: preferredTime,
       reason,
-    });
+    },{onConflict:"requester_id,idempotency_key",ignoreDuplicates:true});
 
   if (error) {
     redirect(
-      `${path}?error=${encodeURIComponent(error.message)}`,
+      `${path}?error=${encodeURIComponent("Your appointment request could not be saved. Please retry.")}`,
     );
   }
 

@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- Approved Supabase Storage clinic media is displayed directly. */
 
 import type { Metadata } from "next";
+import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "../../components/SiteHeader";
@@ -650,6 +651,7 @@ export default async function ClinicDetailPage({
                 name="slug"
                 value={clinic.slug}
               />
+              <input type="hidden" name="idempotency_key" value={randomUUID()}/>
 
               <label htmlFor="contact_name">
                 Your name
@@ -698,15 +700,14 @@ export default async function ClinicDetailPage({
                     defaultValue=""
                   >
                     <option value="">
-                      General appointment
+                      General appointment · clinic to confirm the fee and duration
                     </option>
                     {bookableServices.map((service) => (
                       <option
                         key={service.service_id}
                         value={service.service_id}
                       >
-                        {service.service_name ||
-                          "Veterinary service"}
+                        {service.service_name || "Veterinary service"} · {service.fee_min===null&&service.fee_max===null?"Ask for fee":service.fee_min!==null&&service.fee_max!==null&&service.fee_min!==service.fee_max?`PKR ${service.fee_min.toLocaleString("en-PK")}–${service.fee_max.toLocaleString("en-PK")}`:`PKR ${(service.fee_min??service.fee_max)?.toLocaleString("en-PK")}`} · {service.duration_minutes??availability.find(row=>row.is_open)?.slot_minutes??30} min
                       </option>
                     ))}
                   </select>

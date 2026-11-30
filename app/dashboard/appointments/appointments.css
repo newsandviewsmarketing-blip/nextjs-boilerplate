@@ -1,0 +1,29 @@
+.vet-appointment-workspace h1{color:#14264c;letter-spacing:-.025em}
+.vet-appointment-workspace>div>section{margin-block:24px}
+.vet-appointment-workspace .va-calendar-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0;padding:14px;border:1px solid #dce4ef;border-radius:12px;background:#f8fafc}
+.vet-appointment-workspace .va-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.vet-appointment-workspace .va-calendar-day{min-width:0;min-height:150px;padding:12px;border:1px solid #dce4ef;border-radius:12px;background:#fff}
+.vet-appointment-workspace .va-calendar-day h3{margin:0 0 10px;color:#14264c;font-size:14px}
+.vet-appointment-workspace .va-calendar-event{display:grid;gap:4px;margin:8px 0;padding:9px;border-left:3px solid #f27c0b;border-radius:8px;background:#f8fafc;font-size:12px;overflow-wrap:anywhere}
+.vet-appointment-workspace .va-calendar-event strong{font-variant-numeric:tabular-nums;color:#14264c}
+.vet-appointment-workspace .va-calendar-event span{text-transform:capitalize;color:#475569}
+.vet-appointment-workspace .va-calendar-event .va-event-status{font-size:10px;font-weight:700}
+.vet-appointment-workspace .va-calendar-event .va-scheduled{color:#17633b}
+.vet-appointment-workspace .va-calendar-empty{color:#94a3b8;font-size:12px}
+.vet-appointment-workspace .feature-columns{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.vet-appointment-workspace article.backend-form-card{min-width:0;padding:20px;border:1px solid #dce4ef;border-radius:15px;background:#fff;box-shadow:0 8px 25px #14264c0a;overflow-wrap:anywhere}
+.vet-appointment-workspace article h3{color:#14264c;font-size:18px;line-height:1.4}
+.vet-appointment-workspace article p{line-height:1.6}
+.vet-appointment-workspace .profile-chips{gap:7px}
+.vet-appointment-workspace .profile-chips span{border-radius:999px;background:#f1f5fa;color:#274567;padding:5px 10px;font-size:12px}
+.vet-appointment-workspace .profile-chips span:nth-child(2){background:#eaf5ee;color:#17633b;text-transform:capitalize}
+.vet-appointment-workspace .card-actions{align-items:stretch;flex-wrap:wrap}
+.vet-appointment-workspace .card-actions form{flex:1 1 140px}
+.vet-appointment-workspace .card-actions form button{width:100%;min-height:44px}
+.vet-appointment-workspace a:focus-visible,.vet-appointment-workspace button:focus-visible{outline:3px solid #f27c0b;outline-offset:3px}
+.vet-appointment-workspace details{margin:22px 0;padding:16px;border:1px solid #dce4ef;border-radius:14px;background:#fff}
+.vet-appointment-workspace details>summary{cursor:pointer;font-weight:700;color:#14264c}
+@media(max-width:720px){.vet-appointment-workspace .feature-columns{grid-template-columns:minmax(0,1fr)}.vet-appointment-workspace article.backend-form-card{padding:16px}.vet-appointment-workspace .card-actions{flex-direction:column}.vet-appointment-workspace .card-actions form{width:100%}}
+@media(max-width:1100px){.vet-appointment-workspace .va-calendar-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.vet-appointment-workspace .va-calendar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.vet-appointment-workspace .va-calendar-nav{flex-wrap:wrap}.vet-appointment-workspace .va-calendar-nav strong{order:-1;width:100%;text-align:center}}
+@media(max-width:460px){.vet-appointment-workspace .va-calendar-grid{grid-template-columns:minmax(0,1fr)}.vet-appointment-workspace .va-calendar-day{min-height:0}}

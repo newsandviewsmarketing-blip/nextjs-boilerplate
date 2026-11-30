@@ -44,16 +44,6 @@ function clinicTimestamp(value: string) {
   }).format(date) + " PKT";
 }
 
-const dayNames = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
-
 type ClinicRow = {
   created_at: string;
   updated_at: string;
@@ -130,6 +120,7 @@ type AvailabilityRow = {
   break_end: string | null;
   appointment_enabled: boolean;
   slot_minutes: number;
+  appointment_capacity: number;
 };
 
 type AppointmentRow = {
@@ -213,7 +204,7 @@ export default async function ClinicManagePage({
     supabase
       .from("clinic_availability")
       .select(
-        "day_of_week, is_open, is_24_hours, opens_at, closes_at, break_start, break_end, appointment_enabled, slot_minutes",
+        "day_of_week, is_open, is_24_hours, opens_at, closes_at, break_start, break_end, appointment_enabled, slot_minutes, appointment_capacity",
       )
       .eq("clinic_id", id)
       .order("day_of_week"),
@@ -264,9 +255,6 @@ export default async function ClinicManagePage({
 
   const catalogMap = new Map(
     catalog.map((item) => [item.id, item]),
-  );
-  const availabilityMap = new Map(
-    availability.map((row) => [row.day_of_week, row]),
   );
   const professionalMap = new Map(
     professionals

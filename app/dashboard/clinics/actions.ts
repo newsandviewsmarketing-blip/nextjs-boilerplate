@@ -277,6 +277,10 @@ export async function saveClinicAvailabilityAction(
       Number.isFinite(slotRaw) && slotRaw >= 5 && slotRaw <= 240
         ? Math.round(slotRaw)
         : 30;
+    const capacityRaw=Number(text(formData,`day_${dayOfWeek}_capacity`)||1);
+    if(!Number.isInteger(capacityRaw)||capacityRaw<1||capacityRaw>100){
+      redirect(sectionMessage(path,"error",`${dayNames[dayOfWeek]} needs a clinic capacity between 1 and 100.`));
+    }
 
     if (isOpen && !is24Hours) {
       const openMinutes = opensAt
@@ -344,6 +348,7 @@ export async function saveClinicAvailabilityAction(
         isOpen && !is24Hours ? breakEnd : null,
       appointment_enabled: appointmentEnabled,
       slot_minutes: slotMinutes,
+      appointment_capacity: capacityRaw,
     };
   });
 
@@ -837,16 +842,35 @@ export async function updateClinicAppointmentAction(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("clinic_appointment_requests")
-    .update({
-      status,
-      scheduled_date: scheduledDate,
-      scheduled_time: scheduledTime,
-      owner_note: nullableText(formData, "owner_note"),
-    })
-    .eq("id", appointmentId)
-    .eq("clinic_id", clinicId);
+  let error: { message: string } | null = null;
+  if (status === "scheduled") {
+    const providerId = nullableText(formData, "veterinarian_user_id");
+    const feeRaw = nullableText(formData, "fee_pkr");
+    if (feeRaw && !/^\d{1,10}(?:\.\d{1,2})?$/.test(feeRaw)) {
+      redirect(sectionMessage(path, "error", "Enter a valid appointment fee."));
+    }
+    const result = await supabase.rpc("confirm_clinic_appointment_request", {
+      p_request_id: appointmentId,
+      p_veterinarian_user_id: providerId,
+      p_scheduled_date: scheduledDate,
+      p_scheduled_time: scheduledTime,
+      p_fee_pkr: feeRaw,
+      p_owner_note: nullableText(formData, "owner_note"),
+    });
+    error = result.error;
+  } else {
+    const result = await supabase
+      .from("clinic_appointment_requests")
+      .update({
+        status,
+        scheduled_date: scheduledDate,
+        scheduled_time: scheduledTime,
+        owner_note: nullableText(formData, "owner_note"),
+      })
+      .eq("id", appointmentId)
+      .eq("clinic_id", clinicId);
+    error = result.error;
+  }
 
   if (error) {
     redirect(sectionMessage(path, "error", error.message));

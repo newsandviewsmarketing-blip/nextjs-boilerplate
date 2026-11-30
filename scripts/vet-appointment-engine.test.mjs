@@ -1,0 +1,159 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { PGlite } from "@electric-sql/pglite";
+
+test("clinic confirmations reserve provider time atomically and release it on closure", async () => {
+  const db = new PGlite();
+  const vet = "00000000-0000-4000-8000-000000000001";
+  const vetTwo = "00000000-0000-4000-8000-000000000004";
+  const customer = "00000000-0000-4000-8000-000000000002";
+  const other = "00000000-0000-4000-8000-000000000003";
+  const clinicA = "00000000-0000-4000-8000-000000000011";
+  const clinicB = "00000000-0000-4000-8000-000000000012";
+  const service = "00000000-0000-4000-8000-000000000021";
+  const requestA = "00000000-0000-4000-8000-000000000031";
+  const requestB = "00000000-0000-4000-8000-000000000032";
+  const requestC = "00000000-0000-4000-8000-000000000033";
+  const idempotency = "00000000-0000-4000-8000-000000000041";
+  const orphanAppointment = "00000000-0000-4000-8000-000000000051";
+  const futureDate = async () => (await db.query("select (current_date + 2)::text as d")).rows[0].d;
+  const login = async (id) => {
+    await db.exec("reset role; set role authenticated");
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [id]);
+  };
+
+  try {
+    await db.exec(`
+      create role anon;
+      create role authenticated;
+      create role service_role bypassrls;
+      create schema auth;
+      create function auth.uid() returns uuid language sql stable as $$
+        select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+      $$;
+      create function auth.role() returns text language sql stable as $$
+        select current_setting('request.jwt.claim.role',true)
+      $$;
+      create table auth.users(id uuid primary key,email text);
+      create table public.profiles(id uuid primary key);
+      create table public.clinics(id uuid primary key, owner_id uuid not null, is_published boolean not null default true, verification_status text not null default 'approved');
+      create table public.service_catalog(id uuid primary key, is_active boolean not null default true);
+      create table public.clinic_services(clinic_id uuid,service_id uuid,is_active boolean,is_public boolean,booking_enabled boolean,duration_minutes integer,fee_min numeric,fee_max numeric);
+      create table public.clinic_members(clinic_id uuid,professional_user_id uuid,membership_status text);
+      create table public.clinic_availability(id uuid primary key default gen_random_uuid(),clinic_id uuid,day_of_week smallint,is_open boolean,is_24_hours boolean,opens_at time,closes_at time,break_start time,break_end time,appointment_enabled boolean,slot_minutes integer);
+      create table public.clinic_schedule_exceptions(clinic_id uuid,exception_date date,repeat_monthly boolean,is_closed boolean,opens_at time,closes_at time,appointment_enabled boolean,repeat_until date);
+      create table public.clinic_appointment_requests(id uuid primary key,clinic_id uuid,requester_id uuid,service_id uuid,status text,scheduled_date date,scheduled_time time,owner_note text);
+      create table public.public_veterinarians(user_id uuid primary key);
+      create table public.consultation_preferences(user_id uuid primary key,enabled boolean,appointment boolean,fee_pkr numeric);
+      create function public.set_updated_at() returns trigger language plpgsql as $$ begin new.updated_at=now(); return new; end $$;
+      create function public.can_manage_clinic(p_clinic_id uuid) returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.clinics c where c.id=p_clinic_id and c.owner_id=auth.uid()) $$;
+      create function public.has_admin_permission(text) returns boolean language sql stable as $$ select false $$;
+      grant usage on schema auth to authenticated;
+      grant select on public.public_veterinarians to anon;
+      grant select on public.profiles,public.clinics,public.service_catalog,public.clinic_services,public.clinic_availability,public.clinic_schedule_exceptions,public.clinic_appointment_requests,public.public_veterinarians to authenticated;
+      grant select on public.consultation_preferences to authenticated;
+      insert into public.profiles values ('${vet}'),('${customer}'),('${other}'),('${vetTwo}');
+      insert into auth.users values ('${vet}','vet@example.com'),('${customer}','customer@example.com'),('${other}','other@example.com'),('${vetTwo}','vet2@example.com');
+      insert into public.clinics(id,owner_id) values ('${clinicA}','${vet}'),('${clinicB}','${vet}');
+      insert into public.service_catalog values ('${service}',true);
+      insert into public.public_veterinarians values ('${vet}'),('${vetTwo}');
+      insert into public.consultation_preferences values ('${vet}',true,true,1500);
+      insert into public.clinic_services values ('${clinicA}','${service}',true,true,true,30,500,2500),('${clinicB}','${service}',true,true,true,30,500,2500);
+      insert into public.clinic_members values ('${clinicA}','${vetTwo}','active');
+      insert into public.clinic_appointment_requests values ('${requestA}','${clinicA}','${customer}','${service}','new',null,null,null),('${requestB}','${clinicB}','${customer}','${service}','new',null,null,null),('${requestC}','${clinicA}','${customer}','${service}','new',null,null,null);
+    `);
+    await db.exec(await readFile(new URL("../supabase/migrations/20261129194728_vet_appointment_engine_core.sql", import.meta.url), "utf8"));
+    await db.query(`insert into public.clinic_availability(clinic_id,day_of_week,is_open,is_24_hours,opens_at,closes_at,appointment_enabled,slot_minutes)
+      select c.id, extract(dow from current_date+2)::smallint,true,false,'09:00','18:00',true,30 from public.clinics c`);
+    const date = await futureDate();
+    await db.query(`insert into public.veterinarian_appointment_availability(veterinarian_user_id,day_of_week,is_open,opens_at,closes_at,appointment_enabled,slot_minutes)
+      values ($1,extract(dow from $2::date)::smallint,true,'09:00','18:00',true,30),($3,extract(dow from $2::date)::smallint,true,'09:00','18:00',true,30)`, [vet,date,vetTwo]);
+    await login(vet);
+
+    const schedule = (id, time) => db.query(
+      "select public.confirm_clinic_appointment_request($1,$2,$3::date,$4::time,null,null) as id",
+      [id, vet, date, time],
+    );
+    const first = await schedule(requestA, "10:00");
+    assert.ok(first.rows[0].id);
+    assert.equal((await schedule(requestA, "10:00")).rows[0].id, first.rows[0].id, "retry is idempotent");
+    await assert.rejects(schedule(requestB, "10:20"), /already has an appointment/);
+    assert.ok((await schedule(requestB, "10:30")).rows[0].id, "adjacent appointments do not overlap");
+    const otherProviderBooking=()=>db.query("select public.confirm_clinic_appointment_request($1,$2,$3::date,$4::time,null,null) as id",[requestC,vetTwo,date,"10:00"]);
+    await assert.rejects(otherProviderBooking(),/clinic has reached its appointment capacity/);
+    await db.exec("reset role");
+    await db.query("update public.clinic_availability set appointment_capacity=2 where clinic_id=$1",[clinicA]);
+    await login(vet);
+    assert.ok((await otherProviderBooking()).rows[0].id,"configured clinic capacity permits concurrent distinct clinicians");
+    const openSlots=await db.query("select slot_time::text as slot from public.get_veterinarian_open_slots($1,$2::date)",[vet,date]);
+    assert.ok(!openSlots.rows.some(row=>row.slot.startsWith("10:00")||row.slot.startsWith("10:30")),"public slot lookup excludes clinic bookings");
+
+    await login(customer);
+    const directBooking = () => db.query(`select public.request_veterinarian_appointment($1,$2,$3::date,'13:00','online','Pet owner','owner@example.com',null,'cat','Routine check-up') as id`,[vet,idempotency,date]);
+    const requested = await directBooking();
+    assert.ok(requested.rows[0].id);
+    assert.equal((await directBooking()).rows[0].id,requested.rows[0].id,"duplicate form submission returns the original request");
+    await db.exec("reset role");
+    assert.equal((await db.query("select count(*)::int as n from public.appointment_notification_outbox where appointment_id=$1 and event_type='request_received'",[requested.rows[0].id])).rows[0].n,1,"request email is enqueued once");
+    await login(vet);
+    await db.query("select public.confirm_veterinarian_appointment($1)",[requested.rows[0].id]);
+    await db.exec("reset role");
+    assert.equal((await db.query("select count(*)::int as n from public.appointment_notification_outbox where appointment_id=$1 and event_type='appointment_confirmed'",[requested.rows[0].id])).rows[0].n,1,"confirmation email is enqueued once");
+    await login(vet);
+    await db.query("select public.reschedule_veterinarian_appointment($1,$2::date,'14:00')",[requested.rows[0].id,date]);
+    await assert.rejects(schedule(requestB,"14:00"),/already has an appointment/);
+    await db.exec("reset role");
+    assert.equal((await db.query("select count(*)::int as n from public.appointment_notification_outbox where appointment_id=$1 and event_type='appointment_rescheduled'",[requested.rows[0].id])).rows[0].n,1,"reschedule emits one retry-safe notification");
+    await login(other);
+    assert.equal((await db.query("select count(*)::int as n from public.vet_appointment_events where appointment_id=$1",[requested.rows[0].id])).rows[0].n,0,"unrelated users cannot read appointment history");
+    await login(customer);
+    assert.equal((await db.query("select count(*)::int as n from public.vet_appointment_events where appointment_id=$1",[requested.rows[0].id])).rows[0].n,3,"participants can read the audit trail");
+    await login(vet);
+    assert.ok((await schedule(requestB, "13:00")).rows[0].id,"old slot is released after rescheduling");
+    const postConfirmationSlots=await db.query("select slot_time::text as slot from public.get_veterinarian_open_slots($1,$2::date)",[vet,date]);
+    assert.ok(!postConfirmationSlots.rows.some(row=>row.slot.startsWith("14:00")),"rescheduled direct booking disappears from the new slot lookup");
+    await login(customer);
+    await assert.rejects(db.query(`select public.request_veterinarian_appointment($1,'00000000-0000-4000-8000-000000000042',$2::date,'10:00','online','Pet owner','owner@example.com',null,'cat','Another appointment')`,[vet,date]),/just booked/);
+
+    await db.exec("reset role");
+    await db.query(`insert into public.vet_appointments(id,requester_id,veterinarian_user_id,starts_at,ends_at,status,duration_minutes,booking_mode)
+      values ($1,null,$2,now()+interval '5 days',now()+interval '5 days 30 minutes','requested',30,'online')`,[orphanAppointment,vet]);
+    await login(other);
+    await assert.rejects(db.query("select public.cancel_veterinarian_appointment($1)",[orphanAppointment]),/Not authorized/);
+
+    await db.exec("reset role");
+    await db.query(`insert into public.veterinarian_appointment_exceptions(veterinarian_user_id,exception_date,is_closed,appointment_enabled)
+      values ($1,current_date+3,true,false)`,[vet]);
+    await db.query("update public.consultation_preferences set appointment=false where user_id=$1",[vet]);
+    await db.exec("set role anon");
+    assert.equal((await db.query("select count(*)::int as n from public.veterinarian_appointment_exceptions")).rows[0].n,0,"public cannot see exceptions when provider has opted out");
+    await db.exec("reset role");
+    await db.query("update public.consultation_preferences set appointment=true where user_id=$1",[vet]);
+
+    await db.exec("set role service_role");
+    await db.query("select set_config('request.jwt.claim.role','service_role',false)");
+    const targetNotification=(await db.query("select id from public.appointment_notification_outbox where appointment_id=$1 and event_type='request_received'",[requested.rows[0].id])).rows[0].id;
+    const claimed=await db.query("select id,attempts from public.claim_appointment_notification_batch(5)");
+    assert.ok(claimed.rows.some(row=>row.id===targetNotification),"service worker can claim queued notification");
+    await db.query("select public.finish_appointment_notification($1,null,'temporary test failure')",[targetNotification]);
+    assert.equal((await db.query("select delivery_status from public.appointment_notification_outbox where id=$1",[targetNotification])).rows[0].delivery_status,"pending","failed delivery is retried");
+    await db.query("update public.appointment_notification_outbox set available_at=now() where id=$1",[targetNotification]);
+    await db.query("select public.claim_appointment_notification_batch(5)");
+    await db.query("select public.finish_appointment_notification($1,'provider-message-1',null)",[targetNotification]);
+    assert.equal((await db.query("select delivery_status from public.appointment_notification_outbox where id=$1",[targetNotification])).rows[0].delivery_status,"sent","retry completion is persisted");
+
+    await db.exec("reset role");
+    await db.query("update public.clinic_appointment_requests set status='closed' where id=$1", [requestA]);
+    assert.equal((await db.query("select status from public.vet_appointments where clinic_request_id=$1", [requestA])).rows[0].status, "cancelled");
+    await login(vet);
+    assert.ok((await schedule(requestB, "10:00")).rows[0].id, "released slot can be booked by another request");
+
+    await login(other);
+    await assert.rejects(schedule(requestB, "12:00"), /Not authorized/);
+    await db.exec("reset role; set role anon");
+    await assert.rejects(db.query("select public.confirm_clinic_appointment_request($1,$2,$3::date,$4::time,null,null)", [requestB, vet, date, "12:00"]), /permission denied/);
+  } finally {
+    await db.close();
+  }
+});
