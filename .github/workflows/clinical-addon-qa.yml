@@ -1,0 +1,27 @@
+name: Clinical add-on QA
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VETCONNECT_CLINICAL_PILOT: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Run integration gates
+        run: bash scripts/run-clinical-qa.sh
+      - name: Upload QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clinical-qa-${{ github.sha }}
+          path: qa-results/
+          retention-days: 7

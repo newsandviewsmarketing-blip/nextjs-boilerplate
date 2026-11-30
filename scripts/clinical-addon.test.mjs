@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {approvedSpecies} from '../lib/practice-access.ts';
+import {clinicalFields,cleanClinicalFields} from '../lib/clinical-fields.ts';
+test('dog only does not grant cat or poultry',()=>assert.deepEqual(approvedSpecies([{species:'Dog',status:'approved'}]),['Dog']));
+test('revoked and category grants fail closed',()=>assert.deepEqual(approvedSpecies([{species:'Cat',status:'revoked'},{species:'Poultry',status:'approved'}]),[]));
+test('multiple exact grants deduplicate',()=>assert.deepEqual(approvedSpecies([{species:'Dog',status:'approved'},{species:'Dog',status:'approved'},{species:'Cat',status:'approved'}]),['Dog','Cat']));
+test('species fields differ',()=>{assert.ok(clinicalFields('Broiler').includes('flock_size'));assert.ok(!clinicalFields('Dog').includes('flock_size'));});
+test('unrelated field rejected',()=>assert.throws(()=>cleanClinicalFields('Dog',{flock_size:'100'})));
+test('unknown species rejected',()=>assert.throws(()=>cleanClinicalFields('unknown',{})));
+test('valid field trimmed',()=>assert.deepEqual(cleanClinicalFields('Dog',{history:' test '}),{history:'test'}));

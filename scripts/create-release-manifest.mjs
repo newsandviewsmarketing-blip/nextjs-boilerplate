@@ -27,7 +27,7 @@ walk(root);
 files.sort((a,b)=>a.path.localeCompare(b.path));
 const payload = {
   product: "VetConnect Pakistan",
-  release: "Consolidated RC 2026-08-24",
+  release: "Consolidated source candidate 2026-11-30",
   generated_at_utc: new Date().toISOString(),
   file_count: files.length,
   files,

@@ -1,23 +1,53 @@
 {
   "product": "VetConnect Pakistan",
-  "release": "Consolidated RC 2026-08-24",
-  "generated_at_utc": "2026-08-24T04:52:00.040Z",
-  "file_count": 122,
+  "release": "Consolidated source candidate 2026-11-30",
+  "generated_at_utc": "2026-11-30T08:46:05.625Z",
+  "file_count": 499,
   "files": [
     {
       "path": ".env.example",
-      "bytes": 166,
-      "sha256": "9f2551cc0cd2e81f90906d33fd1f17c9c36690232660d55f63692322c493bc11"
+      "bytes": 392,
+      "sha256": "f72b344179b262aa5e0945dc18ee78074cab666fb73343c6265aeb58ab323a2b"
     },
     {
       "path": ".github/workflows/ci.yml",
       "bytes": 840,
-      "sha256": "ccb5e4f3911530f923425700d88b73dab783e0c44c1b62c9336c31678a4bb410"
+      "sha256": "ec23ffc51508c798386f726ed83d83c9dcc0f636e5780c2ac143b8f7c25a26d7"
+    },
+    {
+      "path": ".github/workflows/clinical-addon-qa.yml",
+      "bytes": 650,
+      "sha256": "76ab494cb1eb75c83c834ec1c2de75ddef3498f95530f53aad7fd16f1f7b52b1"
+    },
+    {
+      "path": ".github/workflows/editor-dossier-trial.yml",
+      "bytes": 534,
+      "sha256": "cdfc025bec5eaa6ff21c4b510b8355be4499544dcd3340af61dda4962d1723cc"
+    },
+    {
+      "path": ".github/workflows/node24-parity-trial.yml",
+      "bytes": 1080,
+      "sha256": "7d91bad231b1222bc61659497536616ba0490de9e386393794670a1518f2d09e"
+    },
+    {
+      "path": ".github/workflows/phase1-security-trial.yml",
+      "bytes": 621,
+      "sha256": "a33a3b685269e7c7ff128c6aa38cd61357c84c37f7063e50b9763f76da5acb7d"
+    },
+    {
+      "path": ".github/workflows/phase2-ui-trial.yml",
+      "bytes": 613,
+      "sha256": "55448bfb52f17ca1bb5b08b66442fdab4386e531266d5a587d22a78889ac8648"
+    },
+    {
+      "path": ".github/workflows/veterinary-credential-trial.yml",
+      "bytes": 549,
+      "sha256": "b78aea8e89fe6943f77010a8dd3a80242490b59692e623e6b0b31c7637aabb59"
     },
     {
       "path": ".gitignore",
-      "bytes": 67,
-      "sha256": "be72219d9c49a4f3122785f48ac23ba7a57b65ee7036fee7aa118ed3a0994cea"
+      "bytes": 113,
+      "sha256": "9ecc32480e83d0fe9aff29841738c19c1a63bb80c5f96b5776c70b61c074b836"
     },
     {
       "path": "AGENTS.md",
@@ -25,9 +55,24 @@
       "sha256": "e3447d84251880fb34cfae09131cb4c57471529bbfe60976a3245793cf621627"
     },
     {
+      "path": "app/about/page.tsx",
+      "bytes": 299,
+      "sha256": "08ad8fa476840b9d61273027f3ea6cde216c09cdf6d8568e82ad9b10e84efff5"
+    },
+    {
       "path": "app/admin/actions.ts",
-      "bytes": 9237,
-      "sha256": "f5d8c8f8b85d5c8547d6668b12ce8fe52a54b59858c5edb1612cae1a83a0d708"
+      "bytes": 28470,
+      "sha256": "bcfa2b4cc8cb7f3db549959b0a83a12cdd9f2eb678c64062b4a64c5b9972f001"
+    },
+    {
+      "path": "app/admin/admin-compact.css",
+      "bytes": 3188,
+      "sha256": "40e71e25fd4383417b1a9c8fdc9498a0ecb71130f44d3c06b07d8434c471e383"
+    },
+    {
+      "path": "app/admin/applications/page.tsx",
+      "bytes": 4157,
+      "sha256": "65169b2ff83be7cfbc7e3bd112ec3f442c17fb7dd0a87bc78493ba34b7a0fcb3"
     },
     {
       "path": "app/admin/audit/page.tsx",
@@ -35,14 +80,144 @@
       "sha256": "4be8ea7c301d362b5264e787f18282588ed2b4a4ddc3846097c2068bb0aba367"
     },
     {
+      "path": "app/admin/clinic-affiliations/page.tsx",
+      "bytes": 2768,
+      "sha256": "7b511c6475726fc946428eadd8eb20a6f56811136b059e0671b8cbd2df56bfab"
+    },
+    {
+      "path": "app/admin/company-profile/[id]/export/page.tsx",
+      "bytes": 2044,
+      "sha256": "145aeee1ec3330da51feebff2de259e01f77e2092dde0aac277113dabc183c30"
+    },
+    {
+      "path": "app/admin/company-profile/[id]/page.tsx",
+      "bytes": 4772,
+      "sha256": "007d28675a11c723b1a41faac02736ac83cb583214515d98d98b7c2de1d31edf"
+    },
+    {
+      "path": "app/admin/company-profile/actions.ts",
+      "bytes": 3372,
+      "sha256": "97d39fe1ff0b578c46f1752a0374acc1f0387e472c6dc7104ab62a42acd646a4"
+    },
+    {
       "path": "app/admin/components/AdminNav.tsx",
-      "bytes": 1368,
-      "sha256": "5419bb76ca3285d421538b500919e0beace890666fe1f928ba642eac93c14639"
+      "bytes": 5100,
+      "sha256": "edabd5e226db6441e74e1b1a6e89dc0ba764784408aeed88a0f83855d0f3535a"
+    },
+    {
+      "path": "app/admin/components/CompanyLogo.tsx",
+      "bytes": 603,
+      "sha256": "a506728c5a0f504243d2299c308b363235d19798aa0be47c380961666688a068"
+    },
+    {
+      "path": "app/admin/consultation/actions.ts",
+      "bytes": 2604,
+      "sha256": "b37254daef1aa83fb8d785938c7a2f83d4492d249ef50b9cd4ff8d28485935aa"
+    },
+    {
+      "path": "app/admin/consultation/page.tsx",
+      "bytes": 3216,
+      "sha256": "c8f8ec982c76dfb05dae8209e226d651abe466329ad17bb103d5b2987d43e59a"
+    },
+    {
+      "path": "app/admin/consultation/ProviderTest.tsx",
+      "bytes": 611,
+      "sha256": "db56e952f23f030fde844d8e0ecfeb6c3df986b0a758a5c365ca5354bb25b1fb"
+    },
+    {
+      "path": "app/admin/consultation/reports/download/route.ts",
+      "bytes": 785,
+      "sha256": "bf438d4a72c19a9268dbeeff5cb3882b107bfac5cdb9e6f81b612b4ba6f7a290"
+    },
+    {
+      "path": "app/admin/consultation/reports/page.tsx",
+      "bytes": 1374,
+      "sha256": "df0a135f67fa0c87aaf733e18503d964b66c1ffd983464d95762fb9bdedbd130"
+    },
+    {
+      "path": "app/admin/create/actions.ts",
+      "bytes": 27516,
+      "sha256": "4c6cc5bea295a25e51be17bb61fcb97b16073916c3ea53727e2768a86c73c163"
+    },
+    {
+      "path": "app/admin/create/bulk-actions.ts",
+      "bytes": 16788,
+      "sha256": "28113d756b97da10a4f71147bc4ae63b7e6288fcbf46c681a572b54056cfa7c7"
+    },
+    {
+      "path": "app/admin/create/JobTerritoryFields.tsx",
+      "bytes": 9471,
+      "sha256": "46a35fbee4c0582c3d94faa6156a2b10198c9242764066856d31a8329f371a76"
+    },
+    {
+      "path": "app/admin/create/page.tsx",
+      "bytes": 21203,
+      "sha256": "295263680e3480e7c2e3a4c556deabfa201cb1db811979fc9dfdd47ed8eac792"
+    },
+    {
+      "path": "app/admin/create/PersistentForm.tsx",
+      "bytes": 6583,
+      "sha256": "370b871087c703d8c5cc60bb53a494fab569206f82bbdc673120fdb59b3efeb6"
+    },
+    {
+      "path": "app/admin/credential-recheck/page.tsx",
+      "bytes": 3524,
+      "sha256": "e24e15cc2ddd153a66113ba5727d213a39071cb81eafc1abf3e751d882922097"
+    },
+    {
+      "path": "app/admin/data/actions.ts",
+      "bytes": 4776,
+      "sha256": "45f1bc0f14d730a6c789486de5d0840922fb86e4e9d6f86b20529421217ca77a"
+    },
+    {
+      "path": "app/admin/data/page.tsx",
+      "bytes": 6501,
+      "sha256": "a37ce92f19a61d0b865553a156b5808bf834c8fa79d0969ed1a28868d763d76d"
+    },
+    {
+      "path": "app/admin/directory/[kind]/[id]/actions.ts",
+      "bytes": 3964,
+      "sha256": "d37f9a0b2979945e75237bfb9d695e83d497cbf0f93a741a890e28b8a9167362"
+    },
+    {
+      "path": "app/admin/directory/[kind]/[id]/page.tsx",
+      "bytes": 20461,
+      "sha256": "29ae219231ba2d7bc957e64b849c337ca95ba830d2981ceb623d30c5c5e3c5cc"
+    },
+    {
+      "path": "app/admin/directory/page.tsx",
+      "bytes": 11706,
+      "sha256": "767659b0cbf20701e18a82dba3f341e2ee1b9edfec8c64abc5a7c270b327c1d3"
+    },
+    {
+      "path": "app/admin/jobs-media/actions.ts",
+      "bytes": 2438,
+      "sha256": "911939bbfc3de85f726b3f742fc7af2398e59f2a7b61395f2c98ceb18a5f855c"
+    },
+    {
+      "path": "app/admin/jobs-media/page.tsx",
+      "bytes": 3985,
+      "sha256": "9c4a866c2a0e1e6a94edcd90d9dc71eb9040169fd8e31eddb2d6f54c3a25a397"
+    },
+    {
+      "path": "app/admin/jobs/[id]/page.tsx",
+      "bytes": 2886,
+      "sha256": "d23d4f583a2000909b0809ce0954e1f310fb4ad98f802565c38abc6b25d5e9ca"
+    },
+    {
+      "path": "app/admin/jobs/page.tsx",
+      "bytes": 7615,
+      "sha256": "231a7cf6f87e988495327996fc0fd678f8be667e7aa9dc8bb8a1d7b108c3735a"
+    },
+    {
+      "path": "app/admin/layout.tsx",
+      "bytes": 1376,
+      "sha256": "f2884e50f134fb95cbc50d4de95f2a984064db0d518e669c90710aeee8643b49"
     },
     {
       "path": "app/admin/page.tsx",
-      "bytes": 6239,
-      "sha256": "176a60af44ccf98cb83e321675afd34c86fd97d3f2aec94534ca1bd7e272223d"
+      "bytes": 28933,
+      "sha256": "b1f2396498a265cffaff2e7bd4ec46daa410052bc87cc1eadd842b9fad466c6a"
     },
     {
       "path": "app/admin/products/[id]/page.tsx",
@@ -65,39 +240,239 @@
       "sha256": "0bed8aeed4fd99b2691dcfd4f91003f7e2af5e45a202de5c25fe77f11041918f"
     },
     {
+      "path": "app/admin/reports/export/route.ts",
+      "bytes": 2162,
+      "sha256": "c7e85d451cc14cccdcd79f7c29e08813719a1a9f5831f2b6b457602a03ec2c45"
+    },
+    {
+      "path": "app/admin/reports/page.tsx",
+      "bytes": 4026,
+      "sha256": "83161f4ea827f8b5b6099b2692dfd2168477762ee8d1ffe333094d956e54365c"
+    },
+    {
+      "path": "app/admin/reports/PrintReportButton.tsx",
+      "bytes": 184,
+      "sha256": "79e9f64f1e44ed518bd8426a4d098c68f4619fa50eb1d8c398df49ce5db6f65e"
+    },
+    {
+      "path": "app/admin/review-summary.css",
+      "bytes": 622,
+      "sha256": "25c9720cc04381d55248fff7480f138bbcbc3dd7122e2b6b860754c62c8721ed"
+    },
+    {
       "path": "app/admin/reviews/page.tsx",
-      "bytes": 22110,
-      "sha256": "d0c7a51399b98137e32055896a145457f2c620d405acb27609d3b2a7f5bb0ae7"
+      "bytes": 44956,
+      "sha256": "8f5b79547d5c13b61251a62087f93628a5427ad25441836c69af3e8a5286f2cb"
+    },
+    {
+      "path": "app/admin/reviews/PrintReviewButton.tsx",
+      "bytes": 1639,
+      "sha256": "0e44f90be164acdfc5d730d9829fcf5578ab27212f4aa7c5ad7ffce44fb7d139"
+    },
+    {
+      "path": "app/admin/reviews/review-workspace.css",
+      "bytes": 2126,
+      "sha256": "b885abb9016adfcff1946755911604d407c4e1370b98e3bdb067944c5fc56d3b"
+    },
+    {
+      "path": "app/admin/reviews/ReviewDocumentsPanel.tsx",
+      "bytes": 1756,
+      "sha256": "09625648176d6d6914575faab68e7f361dded86d51ef6f2754962c9f3a8384a9"
+    },
+    {
+      "path": "app/admin/reviews/ReviewWorkspaceTabs.tsx",
+      "bytes": 2183,
+      "sha256": "95dd071c4766cda87ce010cb72ddc1ae0ce4733a845727c53b6339b436d818a6"
+    },
+    {
+      "path": "app/admin/team/actions.ts",
+      "bytes": 4552,
+      "sha256": "05176d16dc4d385b4813032cf1f8d5032ad6dd41cdde69883a0d15d38a9b9bca"
+    },
+    {
+      "path": "app/admin/team/page.tsx",
+      "bytes": 6502,
+      "sha256": "aebeb98a55deccaf22398c01336763172cdfaeff94355538ba92bd94ed67e54d"
+    },
+    {
+      "path": "app/admin/team/team-admin.module.css",
+      "bytes": 6458,
+      "sha256": "de7b61249890a43eefd12447a99ec66c0bdb3cd2c91a3a6dce0760d4d7318a73"
+    },
+    {
+      "path": "app/admin/team/TeamEditor.tsx",
+      "bytes": 10095,
+      "sha256": "559181ef06ed3c1630349ade203e0cd12a05b05e341b9a071649637cfa47378e"
+    },
+    {
+      "path": "app/admin/team/TeamPageSettings.tsx",
+      "bytes": 2237,
+      "sha256": "56519e91e10b136c378dd55a93a52e89432977841b0a991034e7d1fddd99c51c"
+    },
+    {
+      "path": "app/admin/users/[id]/actions.ts",
+      "bytes": 4933,
+      "sha256": "e2dd78eded04b233ab4d0b1b8ffd2438a1e840b2f243857894f3741f0e83fc33"
+    },
+    {
+      "path": "app/admin/users/[id]/dossier-polish.css",
+      "bytes": 3755,
+      "sha256": "63d8b70fa6f6a3140052e0b17735cf4502a3de8762fe960256dd222e36e0096d"
+    },
+    {
+      "path": "app/admin/users/[id]/DossierSectionTabs.tsx",
+      "bytes": 1586,
+      "sha256": "4ff2eb9c4bb47bfbb2df18cdc5385b7f47041f1be71754db08bbd80761f1c15d"
+    },
+    {
+      "path": "app/admin/users/[id]/page.tsx",
+      "bytes": 27957,
+      "sha256": "dfd1ebedd33f96d896d02d3c5564cc9ee0e9660ce6b4215024d6b0c33d5a79b4"
     },
     {
       "path": "app/admin/users/actions.ts",
-      "bytes": 4182,
-      "sha256": "dfe743a1c776edef32babf4271ddc5b3206d7b5593197545ed9ec00122da4ca9"
+      "bytes": 6131,
+      "sha256": "672cf5e8ca799da9ef925e9728e563364e15589b3888d78a9a3e8ffd2c401fa3"
+    },
+    {
+      "path": "app/admin/users/export/route.ts",
+      "bytes": 4153,
+      "sha256": "605189308a32834d7ec15ce651d0b4e583f46a4e1bfd914efb52e05b30cac61f"
     },
     {
       "path": "app/admin/users/page.tsx",
-      "bytes": 5855,
-      "sha256": "f642e4f6c29f46859048adba5aad02aaa277373229bda420ef9b846bdc0b8584"
+      "bytes": 11366,
+      "sha256": "69e359d12fd9a738d10eaf4a9f81bfd90ee28d2b41b66ebecef1c367ff88fec4"
+    },
+    {
+      "path": "app/admin/website/actions.ts",
+      "bytes": 4448,
+      "sha256": "0a4c9593351138561f142efa6ff46c65e0ac4eabbebd507e77f199250866f0fc"
+    },
+    {
+      "path": "app/admin/website/error.tsx",
+      "bytes": 475,
+      "sha256": "f95499a146ac5563bf7b48c6e987ede41d305df9e68912e1c36e454ea4d50e98"
+    },
+    {
+      "path": "app/admin/website/page.tsx",
+      "bytes": 6191,
+      "sha256": "6ad2a81cd39dbb22a91a7c4f99c1c78cede7136a721c47a7abdde5b0b3e67c13"
+    },
+    {
+      "path": "app/admin/website/website.module.css",
+      "bytes": 1165,
+      "sha256": "971b47d96d75f36141938735d71a627756e999c72dd57598364b7709a7fd0fa6"
+    },
+    {
+      "path": "app/admin/website/WebsiteEditor.tsx",
+      "bytes": 5297,
+      "sha256": "e9de1ff35640d332e0c4a6a8d211f0bacdef4a75dde299793b9c40e779f7847b"
+    },
+    {
+      "path": "app/api/career/documents/[id]/route.ts",
+      "bytes": 1216,
+      "sha256": "d1e486339f5de90b0be54532cf5a49c278d8dee334ad084eb1ae72f8ccdf575e"
+    },
+    {
+      "path": "app/api/cron/appointment-notifications/route.ts",
+      "bytes": 2834,
+      "sha256": "a6d51bc8208dd62c995fabf71690b3f7a9d665537a733e482989ca769f7e206d"
+    },
+    {
+      "path": "app/api/cron/career-alerts/route.ts",
+      "bytes": 2206,
+      "sha256": "96a5d1b598e71d762bd6cf1706b452a1b83f7fc57e0c1a6d35886f186a3f54a1"
+    },
+    {
+      "path": "app/api/jobs/[id]/advertisement/route.ts",
+      "bytes": 1426,
+      "sha256": "796fec9fd826ddb02aa5f28b1515b839dc833439cf6e9c8bdd2094521926f1a8"
+    },
+    {
+      "path": "app/api/master-data/route.ts",
+      "bytes": 1019,
+      "sha256": "cffb1f0d849773098d73e5868b16fea0708f1757caced825d4b24c2e9ba6d34c"
     },
     {
       "path": "app/auth/actions.ts",
-      "bytes": 9849,
-      "sha256": "b08100ea7f560bff7dbe942650f46e94093fe285a9739fda334bf3cfa379fbee"
+      "bytes": 17115,
+      "sha256": "da2060c15df3ca3c1540f307380f4ad54fbb226bf84b713413dc8b27fb61edec"
     },
     {
       "path": "app/auth/confirm/route.ts",
-      "bytes": 1471,
-      "sha256": "6640dc56160a30bc52863e6aebf6de0cb3fb2bf61de473b10e1f495f1171ca67"
+      "bytes": 3774,
+      "sha256": "11965e256e6dba3cfce5d7e0f8512d0e9916c03f30111afebf02ed6156f423ec"
+    },
+    {
+      "path": "app/career/connections/page.tsx",
+      "bytes": 7895,
+      "sha256": "cb4ee19d8a9481443fe41bd4aa0b7dca1dd830565f93561c47a85c84dcff66a3"
+    },
+    {
+      "path": "app/career/cover-letter/actions.ts",
+      "bytes": 1170,
+      "sha256": "f2c2e180fc5c76685e0824f29f5cab012d8b5782144ef73d7d7a3a502dd96bfc"
+    },
+    {
+      "path": "app/career/cover-letter/LetterEditor.tsx",
+      "bytes": 2199,
+      "sha256": "ef3675409887bdd940d6a6c0f26e14d30f527fa29865dcbf9ae116add2534b2b"
+    },
+    {
+      "path": "app/career/cover-letter/page.tsx",
+      "bytes": 1887,
+      "sha256": "46b54e0103a937008b1ed6cf27c06305209ad95f8e692ffdf9631dd1fbdd74d3"
+    },
+    {
+      "path": "app/career/cv/page.tsx",
+      "bytes": 94,
+      "sha256": "6febf12cbd797a17ad2ed8125dfda701fe58aa321f47daf1b83211dc94dcf152"
+    },
+    {
+      "path": "app/career/cv/print/page.tsx",
+      "bytes": 100,
+      "sha256": "d2380f475b87539cfbca22507a32c9eb458219877660bebedca5cfad5ece76d6"
+    },
+    {
+      "path": "app/career/layout.tsx",
+      "bytes": 334,
+      "sha256": "598939fd982c26743c91f3c37ee656bf1b535bf3413f94e9012604390e8d1721"
+    },
+    {
+      "path": "app/career/page.tsx",
+      "bytes": 7804,
+      "sha256": "d0b2b5e0c139481f4706a4f6bdeb72a1036985b9ede0c0c2d98f809978f677af"
+    },
+    {
+      "path": "app/career/preferences/actions.ts",
+      "bytes": 1155,
+      "sha256": "bd37733549511533d74d2f1f2347bdc93ed5455f4e58c4b3b9dd4008893fc3ef"
+    },
+    {
+      "path": "app/career/preferences/page.tsx",
+      "bytes": 8774,
+      "sha256": "ae4d980b5e758737c67268216e27cd312b1b76cbb5dbf2e7eba27985607631e2"
+    },
+    {
+      "path": "app/career/ProfileStart.tsx",
+      "bytes": 2671,
+      "sha256": "59ae73972d77d88342b4d996fab8bbfb6df078ca83dfaea1745efcbfa8d7dd48"
     },
     {
       "path": "app/clinics/[slug]/page.tsx",
-      "bytes": 3871,
-      "sha256": "769b6025fc187ceb3dd64a811499a3315bc9e433806764648f0e49bb139ef1b8"
+      "bytes": 26714,
+      "sha256": "203514f56d957670839346e4bcc4458decdb35558ea8bd4a92221b8c401baaa6"
+    },
+    {
+      "path": "app/clinics/actions.ts",
+      "bytes": 9766,
+      "sha256": "3f2e3ff706ff2286cc68bcd4e2f5ae2b2269ec017966d39c530ce6831b2e4237"
     },
     {
       "path": "app/clinics/page.tsx",
-      "bytes": 5229,
-      "sha256": "8fc7a8158c2627d0f511ba5e67503fdc9cebd9b7e1737af168992d66c5de83fc"
+      "bytes": 5788,
+      "sha256": "18e0ab79f45c2d2c76af872b31a75005b848d9e739f462cdcd9836ae2c08f5be"
     },
     {
       "path": "app/coming-soon/page.tsx",
@@ -106,28 +481,163 @@
     },
     {
       "path": "app/companies/[id]/page.tsx",
-      "bytes": 6433,
-      "sha256": "eb2e8b228ec2e35b8e8f2d5896dd8b3153190360cb899b03cd08caf440f01758"
+      "bytes": 7764,
+      "sha256": "0f919b816ea07cb28d989ba7b39dcf85e523d925365b9c041a4c38654a06f9a4"
+    },
+    {
+      "path": "app/companies/directory.css",
+      "bytes": 2041,
+      "sha256": "dd93228f457cf846d2903c0acd0e74bc4aa9974f6b6b18a4708f0d0fe26630c1"
     },
     {
       "path": "app/companies/page.tsx",
-      "bytes": 6048,
-      "sha256": "4168d8254cea6f051b226a7134b83eed89650131955fe025419f35ed1eb6bd7d"
+      "bytes": 7105,
+      "sha256": "9d60e0576d2c294abb2de867c63da2c84aaed62a83f4acf93a220307501182e0"
+    },
+    {
+      "path": "app/components/AdSenseHomeUnit.tsx",
+      "bytes": 691,
+      "sha256": "1039c66a3793c00d2f0f2a7aafecb706cd1a7e1baee789c176ded9f99c841af1"
+    },
+    {
+      "path": "app/components/CareerChoiceChips.tsx",
+      "bytes": 3496,
+      "sha256": "bddd44339bdd3e1d2616b04ed40d138d1f4f2a5d1e822ea14ac4dc06e23a1e13"
+    },
+    {
+      "path": "app/components/CareerWorkspaceFrame.css",
+      "bytes": 43372,
+      "sha256": "c44e1a87606ee5664663e54e4e636aedca55699a7d8f66d5dc3d893c774f434e"
+    },
+    {
+      "path": "app/components/CareerWorkspaceFrame.tsx",
+      "bytes": 13654,
+      "sha256": "0960a5c7a5c50c2d83bed77f72d90904ef6c8f36fed43537a468b501c75722ad"
+    },
+    {
+      "path": "app/components/CompanyClassificationFields.css",
+      "bytes": 555,
+      "sha256": "e72ace795059709bd7685e74ac0711142dd04a7b70093598e099f4201e68abb9"
+    },
+    {
+      "path": "app/components/CompanyClassificationFields.tsx",
+      "bytes": 3231,
+      "sha256": "2b71117fa3bf3f7fec170e2a105409f034370e95b08aad4d669873be068db63c"
+    },
+    {
+      "path": "app/components/CompanyPrintBody.tsx",
+      "bytes": 5212,
+      "sha256": "1689161b488cb3a35ed2ff527483db7ada1704e5368a457cff0b93df7ad3cbe4"
+    },
+    {
+      "path": "app/components/CompanyPrintButton.tsx",
+      "bytes": 196,
+      "sha256": "12b1c260c5780a043afc7923144fa1de693c511c2e5871079443d85f72022c95"
+    },
+    {
+      "path": "app/components/CompanyProfileFields.css",
+      "bytes": 9172,
+      "sha256": "24cf13c3dfa80ebe40e8037460b78197babf9733617f275975a3d376e330a99a"
+    },
+    {
+      "path": "app/components/CompanyProfileFields.tsx",
+      "bytes": 10693,
+      "sha256": "cec2445c02a2e194c514cf451e16362b8f14b4acf67428ec6b2326eb08d64b17"
+    },
+    {
+      "path": "app/components/CompanyStory.tsx",
+      "bytes": 1996,
+      "sha256": "66b22bae6d66b0efc8c949e6bb0cf236d6eb401703092aa4f4f65be1871555c9"
+    },
+    {
+      "path": "app/components/consultation/PublicOptions.tsx",
+      "bytes": 1407,
+      "sha256": "b4148f9c0dc4d79065676a32e724e2b5acd698bceee9237c5e3a6cff456569a1"
+    },
+    {
+      "path": "app/components/ExternalLinks.tsx",
+      "bytes": 751,
+      "sha256": "614dfe9ade0800b5ab43e5b53a3b8299ac9fa54dee30146e37eab643ff5d4d8f"
+    },
+    {
+      "path": "app/components/FormattedTextEditor.tsx",
+      "bytes": 5112,
+      "sha256": "f0524ed5d2772e0677d6f6feb4813f7bf450253b64d56e4ef56b4c64d8baef39"
     },
     {
       "path": "app/components/FormMessage.tsx",
-      "bytes": 320,
-      "sha256": "6d7e9ff74ddcd91cfba720652bd32b5e2436cfbda8f88f986fa8fb456ff73808"
+      "bytes": 455,
+      "sha256": "3f0aa5e3583c5ca63da362a1ffb6a90e8848a3f05491cb39cdea48bc4a5812eb"
     },
     {
       "path": "app/components/FormSubmitButton.tsx",
-      "bytes": 580,
-      "sha256": "519b50fcbb88bc11bdad372b68e980713f0c7173b4533ab511ca87e78d676e47"
+      "bytes": 636,
+      "sha256": "8684a46195a9552e5d5f252eeec548c41a41f747d515944c68fc92b8bc90b3e2"
+    },
+    {
+      "path": "app/components/HomeAdPlacement.tsx",
+      "bytes": 885,
+      "sha256": "26b388792029c00d92c2e53691aff9c475b4f7bfce759436b973ed7718a5187c"
+    },
+    {
+      "path": "app/components/HomeDirectories.tsx",
+      "bytes": 1532,
+      "sha256": "2ade7c7a01bc48999117a8a2ce8970affdde30e78abe3a09fd1940137ff84e23"
+    },
+    {
+      "path": "app/components/HomeExpertise.tsx",
+      "bytes": 4772,
+      "sha256": "5cd3831e6e81cc3045cbb85457ed8eda513f696253f16bf3c7de8f61543ad638"
+    },
+    {
+      "path": "app/components/HomeMarketLanes.tsx",
+      "bytes": 4572,
+      "sha256": "18734f9dd64c937945f8c7901fee83e7f619f46f93457618857bf3966721d1be"
+    },
+    {
+      "path": "app/components/HomeQuickSearch.tsx",
+      "bytes": 4620,
+      "sha256": "82eea54ffee78d53f1cab1bfc3a06718a91500caf26a06dc9412cb7d13efa9a5"
+    },
+    {
+      "path": "app/components/JobCompensationFields.tsx",
+      "bytes": 1291,
+      "sha256": "66b3eae485d5bd003c2f4548a07a834566d1d8dfdc7706b83ff2b34116252de1"
+    },
+    {
+      "path": "app/components/JobMasterChoice.tsx",
+      "bytes": 1516,
+      "sha256": "c88c3b89313a3ccb96196cc67cdd26737cd841aa2e04653ac4bce2e649d6186d"
+    },
+    {
+      "path": "app/components/JobPosterThumbnail.tsx",
+      "bytes": 1597,
+      "sha256": "b62aeb17f9b760bc81d53d7330a825e540f0e6bfe4ec542918d90d76a1841ff2"
+    },
+    {
+      "path": "app/components/JobSubmissionReceipt.tsx",
+      "bytes": 2403,
+      "sha256": "47e0a2ed6ebadce21889503661a1425a09195dafb9b803bfcb47e2814ccf81a6"
+    },
+    {
+      "path": "app/components/MasterDataInput.tsx",
+      "bytes": 1867,
+      "sha256": "105f7be5d96bd6db3f0fc9a55d81cfd8fc1017768dfc85da2d2c9035bf866ded"
     },
     {
       "path": "app/components/MobileNav.tsx",
-      "bytes": 1706,
-      "sha256": "3de6cfdfa55d30a07a37ce25bbe0b371bd48a1c2c02e90b4e7980e0a51b4521a"
+      "bytes": 2164,
+      "sha256": "39e87cb02f55d281e1b305dba0289ccad2f85f62ee2f37a533c264d133939121"
+    },
+    {
+      "path": "app/components/PakistanLocationFields.tsx",
+      "bytes": 3949,
+      "sha256": "42397205cb06923bfbb7f2e923682f2a58cfdd664041d0b160b06399884f680b"
+    },
+    {
+      "path": "app/components/people-directory.css",
+      "bytes": 946,
+      "sha256": "35451fd85448c6a0b9842b172a8a8fef0813bbd1d17feef723de6b1f26ed3208"
     },
     {
       "path": "app/components/ProductEditorFields.tsx",
@@ -140,44 +650,284 @@
       "sha256": "2cd772913d64b644774e752828a6b75cca78051865788b82230ea742bfce80d8"
     },
     {
+      "path": "app/components/PublicInformation.module.css",
+      "bytes": 3274,
+      "sha256": "e815c18370e9f9adcdb23c87aaf62dbf68cf3332b5beb5b8d5794667bc0100f6"
+    },
+    {
+      "path": "app/components/PublicInformationPage.tsx",
+      "bytes": 3180,
+      "sha256": "8c82bb638b49aa06928bfabf97e5474f6d2b389cd74621cf953b159df2e434d4"
+    },
+    {
+      "path": "app/components/SectorJobSlider.tsx",
+      "bytes": 3374,
+      "sha256": "6e612ab5386f55aab2600f0274ad09e32279a6bdcba4fe06c554307d17d20e34"
+    },
+    {
       "path": "app/components/SiteFooter.tsx",
-      "bytes": 2363,
-      "sha256": "6999f1a30506493abd6e873e8ab67dab0d84d4764b971721d93a30faffcf2666"
+      "bytes": 5673,
+      "sha256": "73cbcabce6364051472cd1aa58a7511ddeb7ad685e9fc7798186c8d195443977"
     },
     {
       "path": "app/components/SiteHeader.tsx",
-      "bytes": 1511,
-      "sha256": "e12196f35716a6a2a6cd951599510f289703d3efc9f751dfa5759bad050b4010"
+      "bytes": 2029,
+      "sha256": "0509b3565e1939cad27bb37b29e1fe84a369edc3331cb6cbd8fcc89d88827576"
+    },
+    {
+      "path": "app/components/VetConnectCvSheet.tsx",
+      "bytes": 1453,
+      "sha256": "7d930dd7c88bfcf8a02d3889328d44b28d3d876d2bc15ef792ccb2c6475a3d54"
+    },
+    {
+      "path": "app/components/VeterinaryProfileFields.tsx",
+      "bytes": 5987,
+      "sha256": "b6101cdacd3643972f3fd47ef023fcb21618a80173971602224a36b4fe1c482a"
+    },
+    {
+      "path": "app/components/workspace-shared.css",
+      "bytes": 1368,
+      "sha256": "548522ef2c75d60322e6aae61e0016e046a3855665381ded3b84abb8a3c611df"
+    },
+    {
+      "path": "app/components/WorkspaceClock.tsx",
+      "bytes": 664,
+      "sha256": "0f51af9d24f9378f7df052ca672c57e659d17f70c98eb5608d8dceaa253221e6"
+    },
+    {
+      "path": "app/components/WorkspaceNavigation.tsx",
+      "bytes": 1071,
+      "sha256": "498e47ffea322502eff34c3a0087e77dc24f606692570dc2d7d4d0e83745ea1a"
+    },
+    {
+      "path": "app/cookies/page.tsx",
+      "bytes": 303,
+      "sha256": "125c8fb43b9a520b89cbeb0f9e33e94d073243c2ff39845b5f0598c624f97bea"
     },
     {
       "path": "app/dashboard/actions.ts",
-      "bytes": 6039,
-      "sha256": "a5df8e5f44de7e966563bd53c3d21ecd50631865a727d024126689a19a0ec96f"
+      "bytes": 12026,
+      "sha256": "4df7c299cc0141a48de491614518037be26cb0af8eaad18c8cecd4fb17507344"
+    },
+    {
+      "path": "app/dashboard/appointments/actions.ts",
+      "bytes": 1863,
+      "sha256": "574922d808e6b279801134a445f955b19f81a3c73d0bcc46b47f3210dfa67ba7"
+    },
+    {
+      "path": "app/dashboard/appointments/appointments.css",
+      "bytes": 3479,
+      "sha256": "6a7056cf6853db9246487806598cfc7c644e2d8ce43710da51fa46fe90f094f5"
+    },
+    {
+      "path": "app/dashboard/appointments/page.tsx",
+      "bytes": 9212,
+      "sha256": "f957f0379375ff329d893b278d5d5269e4f9e869349ffd0c21e652d868327b1a"
+    },
+    {
+      "path": "app/dashboard/career/actions.ts",
+      "bytes": 7746,
+      "sha256": "252a47045ac1443f34900f14d8b7c6a0bd9b0ce216a4c8fbdf4f96663d9c9e4c"
+    },
+    {
+      "path": "app/dashboard/career/cv/CvComposer.tsx",
+      "bytes": 6362,
+      "sha256": "74092d89122a05ea03b1cdecd69477861d86e1d47f33f19eb4efacd00a34cee7"
+    },
+    {
+      "path": "app/dashboard/career/cv/page.tsx",
+      "bytes": 6482,
+      "sha256": "fd349e3aa0ea9c22f86278a3e2f1424188acefb2dc73a2fcf167f8d08c00b918"
+    },
+    {
+      "path": "app/dashboard/career/cv/print/page.tsx",
+      "bytes": 1116,
+      "sha256": "25a01f586c4384b4f6ad1337211900ecaeb1717d8fcbf99e51dfc506b0635fd3"
+    },
+    {
+      "path": "app/dashboard/career/cv/print/PrintButton.tsx",
+      "bytes": 373,
+      "sha256": "49181e0b216df149608a62d5c9a30db1130aedad2f67bfe97009af4c993a220c"
+    },
+    {
+      "path": "app/dashboard/career/page.tsx",
+      "bytes": 18412,
+      "sha256": "27b707861130eaeff2a0f72380f5f38fc9ad75018850a23495f13b019471f46a"
+    },
+    {
+      "path": "app/dashboard/clinical/actions.ts",
+      "bytes": 919,
+      "sha256": "a4cdd47c7d58687d570ab3abd3cf512aa7bae6e70d1971900c1adcda19dcdffa"
+    },
+    {
+      "path": "app/dashboard/clinical/page.tsx",
+      "bytes": 1868,
+      "sha256": "a63cc137ee1eb681a42919cf1c858d42d0d81155fa7f02ee5d2575a09a73ffcc"
+    },
+    {
+      "path": "app/dashboard/clinics/[id]/page.tsx",
+      "bytes": 46378,
+      "sha256": "286ca9a993d4a972757a9d301bf24363969ab70fb15af2d85360c57713e76159"
+    },
+    {
+      "path": "app/dashboard/clinics/actions.ts",
+      "bytes": 33849,
+      "sha256": "123ce053a5b5ff25ccb5195a13ed8104b8ec53cdc8b6dfcd17b157d0daf74482"
+    },
+    {
+      "path": "app/dashboard/clinics/ClinicAppointmentCalendar.tsx",
+      "bytes": 3950,
+      "sha256": "1ea8840670b49a25328f7f3a1a58aa61bdfeece84d4ea34ca2791cc4cb167233"
+    },
+    {
+      "path": "app/dashboard/clinics/ClinicFacilityTypeField.tsx",
+      "bytes": 1199,
+      "sha256": "04856b16def54b5485b02dbfa19f7864a70f06ca1bd11d3862c994017cb00eef"
+    },
+    {
+      "path": "app/dashboard/clinics/ClinicFocusFields.tsx",
+      "bytes": 8141,
+      "sha256": "68905a75ea73005cd2e88c384a99b258ec4c1c65230dd14fe422f7e354c3412a"
+    },
+    {
+      "path": "app/dashboard/clinics/ClinicLegacySection.tsx",
+      "bytes": 722,
+      "sha256": "d967645526450b5500932aa59d86f5ccfc6266cfb7dd74512d11328be0b303b1"
+    },
+    {
+      "path": "app/dashboard/clinics/ClinicRateCard.tsx",
+      "bytes": 7884,
+      "sha256": "4e541a6b1a1ffc836e22fa2885d7571ca93e58bde802ba3b9b2b7aa92279d899"
+    },
+    {
+      "path": "app/dashboard/clinics/ClinicRecords.tsx",
+      "bytes": 3887,
+      "sha256": "9ac443cc2b74485d82e3eddb0dbf117754222918870138004f6a32b6450a0725"
+    },
+    {
+      "path": "app/dashboard/clinics/ClinicUpcomingVisits.tsx",
+      "bytes": 1754,
+      "sha256": "3abf2f1cb8d4d3c1c21ad4d8967e1cb5138f3e64abce9a119c9dd51df29540a6"
+    },
+    {
+      "path": "app/dashboard/clinics/CompactClinicHours.tsx",
+      "bytes": 8452,
+      "sha256": "64afe01de20facd5411874d11f7796c348597093a94fbeb3a13cafb99f1de9a8"
+    },
+    {
+      "path": "app/dashboard/clinics/page.tsx",
+      "bytes": 19373,
+      "sha256": "7b5a6403767809a10f7c03ddb4fef02c69953547d4a81cb05f7e50a5931ceb3b"
     },
     {
       "path": "app/dashboard/company/actions.ts",
-      "bytes": 10926,
-      "sha256": "14569283e1c9ce995c487f8f01983e09426b3f28e770e8f5a5b08a92a0b241ae"
+      "bytes": 22052,
+      "sha256": "e782a82ae31e3a63f47a9a1ea05266df863cf9054e3e963a7541086370506c91"
+    },
+    {
+      "path": "app/dashboard/company/export/page.tsx",
+      "bytes": 1870,
+      "sha256": "cb48316ac40c452d8f1125c5396a468af3f220d5bc4811f19c8e9fcc28197a95"
     },
     {
       "path": "app/dashboard/company/page.tsx",
-      "bytes": 17509,
-      "sha256": "2eace9c94405844750bde61797bd4668dd653fc78a9de02fa69d166dd68ad0d6"
+      "bytes": 34417,
+      "sha256": "7b7b4555995b06a1396fca763cc5af2b41b8708f31e40a558d5788a266c9b760"
     },
     {
       "path": "app/dashboard/company/products/[id]/page.tsx",
-      "bytes": 3037,
-      "sha256": "82a301efa89862fe21ec0858555c229b0b1f017c5b3d6c29527b951123a652a2"
+      "bytes": 10693,
+      "sha256": "dd90c5082b8e1d607ae194ec26640626393f319882a3adcc09e39cf3dafcc859"
+    },
+    {
+      "path": "app/dashboard/company/select/page.tsx",
+      "bytes": 2086,
+      "sha256": "35de26d27478c7156001921b5beb5fa98f579bb94f6f414cffd2d4ad836102c4"
+    },
+    {
+      "path": "app/dashboard/company/workspace.ts",
+      "bytes": 2485,
+      "sha256": "25dc4f98d88dbaacd8ce5471702f36fccc53de4874c698f48d8fb75ffb193cc5"
+    },
+    {
+      "path": "app/dashboard/consultation/actions.ts",
+      "bytes": 5731,
+      "sha256": "130c18ba2e2be5165b4a62bb74ef56043c6ffada2462412cb19f54e477b647da"
+    },
+    {
+      "path": "app/dashboard/consultation/history/actions.ts",
+      "bytes": 3111,
+      "sha256": "9d7a4c1dc0317480d8fb1d3ba211692353a22bf14321187e7a653e0bc4f2b9ed"
+    },
+    {
+      "path": "app/dashboard/consultation/history/Join.tsx",
+      "bytes": 1551,
+      "sha256": "ffe6ae42abe0183bbbdb2b7eebad3bf2efb5fed48960df3194155785969513e8"
+    },
+    {
+      "path": "app/dashboard/consultation/history/page.tsx",
+      "bytes": 2973,
+      "sha256": "ce5d8ca678aeeb33f8c1b77c7a44ca6d4973ac8ca1087252e27087e618bea71d"
+    },
+    {
+      "path": "app/dashboard/consultation/history/Refresh.tsx",
+      "bytes": 501,
+      "sha256": "40f7718307edf675b6e5d630e1d41e26e126d3912fd80827355abc09c3d55759"
+    },
+    {
+      "path": "app/dashboard/consultation/page.tsx",
+      "bytes": 6803,
+      "sha256": "7758d3668ff159f0d8fcfc3b642dddfc3995c8332d0986ceaf9a4021c9b7667e"
+    },
+    {
+      "path": "app/dashboard/consultation/Presence.tsx",
+      "bytes": 1065,
+      "sha256": "67614033f778ffdd5615d6041d1a690007b984f2c721e3398eefed5ef45b5fd1"
+    },
+    {
+      "path": "app/dashboard/laboratory/actions.ts",
+      "bytes": 1251,
+      "sha256": "b406c42f1c4f75d9a92f311d21394470d14c1c0209481e95306c9e7b35f34528"
+    },
+    {
+      "path": "app/dashboard/laboratory/page.tsx",
+      "bytes": 5547,
+      "sha256": "d84cc2823c3386d2b16f0721b423cee4652100819514df80dd29b2706971ed9d"
+    },
+    {
+      "path": "app/dashboard/layout.tsx",
+      "bytes": 1153,
+      "sha256": "fb1bb3a8089dfc51f2fb9817658f4ca272cceb5553ff771517cb319e2900a0b3"
     },
     {
       "path": "app/dashboard/page.tsx",
-      "bytes": 22929,
-      "sha256": "7c0fda74dd0ff24f9e671851fbccf64c94d19241b52a0e77467816068da9f3ef"
+      "bytes": 26877,
+      "sha256": "c1b4badae6211116ac8a4b2609bbd532dc271f12692748a358715e476dd726bc"
     },
     {
-      "path": "app/favicon.ico",
-      "bytes": 25931,
-      "sha256": "2b8ad2d33455a8f736fc3a8ebf8f0bdea8848ad4c0db48a2833bd0f9cd775932"
+      "path": "app/dashboard/professional/actions.ts",
+      "bytes": 13019,
+      "sha256": "462b45ad69d643338b9125615a9799533a07b64205100d3843df1ac676a9ce90"
+    },
+    {
+      "path": "app/dashboard/professional/page.tsx",
+      "bytes": 20804,
+      "sha256": "22c28a706ae75854c63653917133622b7c8bf578ce3a153742eac4bd149db061"
+    },
+    {
+      "path": "app/dashboard/professional/ProfessionalSkillsEdit.tsx",
+      "bytes": 1556,
+      "sha256": "4b4a42e9be800416144be349a1e378da3215d02b9d0b8d6f9cb9fc3459cb8ebe"
+    },
+    {
+      "path": "app/dashboard/professional/ProfileBuilder.tsx",
+      "bytes": 5095,
+      "sha256": "7e81ac54da7675e8e3131a251a198cc0509a305d55787da2acecb4c0b5ffc9fe"
+    },
+    {
+      "path": "app/dashboard/professional/ProfilePhotoStudio.tsx",
+      "bytes": 5033,
+      "sha256": "9350ba5bf8e430eb87787a481a46b4da7a650089a6563d35fd9a77e41e8b4677"
     },
     {
       "path": "app/forgot-password/page.tsx",
@@ -186,38 +936,53 @@
     },
     {
       "path": "app/globals.css",
-      "bytes": 50754,
-      "sha256": "54c8a4a0dffec551149047da4fa59e77694f6642aa679ec80353dfb6a1b6f2d0"
+      "bytes": 115990,
+      "sha256": "cca33673208b64fcb50f0c4c167a1994f773e5ee893a2d57f6f8e9fa3429d25c"
+    },
+    {
+      "path": "app/home-focused.css",
+      "bytes": 33258,
+      "sha256": "166a684cf648a367081035cd5df5760dbdf6dc9846107c85b0f1d6caa76724a3"
+    },
+    {
+      "path": "app/jobs/[slug]/job-detail-upgrade.css",
+      "bytes": 1443,
+      "sha256": "3cbd25f5f018a9353d5c8b4463144ddbac666e9ced0505050e86196fd3b1cf9d"
     },
     {
       "path": "app/jobs/[slug]/page.tsx",
-      "bytes": 3912,
-      "sha256": "dca2f3766ee3125e61389ce903d02d3637ca854b84ad34e7c7c3f681baa21af4"
+      "bytes": 18229,
+      "sha256": "47b3dbab242c446d1a6350928ed8bd1dcb7f76684cd56bba9d25469363205403"
     },
     {
       "path": "app/jobs/actions.ts",
-      "bytes": 1333,
-      "sha256": "1edd72f29ab20b6d4a564fad191b7c47b206d8295416c14910deade2cc5eeb8d"
+      "bytes": 8743,
+      "sha256": "4d37bb70802d79d5291f5fc476e7e2a01a6e35ebc463e2c5d265ac335ddd669e"
     },
     {
       "path": "app/jobs/page.tsx",
-      "bytes": 8045,
-      "sha256": "91c999c97f2713912aee04590b4e3116880931dc2c903215225418f87c8f2ac5"
+      "bytes": 13909,
+      "sha256": "e31daa0b7149746a973ec8f163ce6a2a97007cfd0991adf9a844fd7048b79924"
     },
     {
       "path": "app/labs/[slug]/page.tsx",
-      "bytes": 3944,
-      "sha256": "ded086e63591bd2a170b95360fee7ead042c4c6ce5a5b0ff86d0e6d78c7037d5"
+      "bytes": 5825,
+      "sha256": "76b912a6ed486c11d67a27f2f9bfbfc60ab56e9a7ca09d36f87744c43483070b"
+    },
+    {
+      "path": "app/labs/actions.ts",
+      "bytes": 1207,
+      "sha256": "9901550d4b5c955debd7fde4f1e21d9e549d017fbe66b32e14f931d07d16c470"
     },
     {
       "path": "app/labs/page.tsx",
-      "bytes": 5345,
-      "sha256": "163f98796de8c87a2ad902edc8646d909a82c48288b33c69cb487f84af990da9"
+      "bytes": 5527,
+      "sha256": "e30f29376c8b19a85e5060c1c63a370f1a01ce822ea99f682250c71034b67e2a"
     },
     {
       "path": "app/layout.tsx",
-      "bytes": 1393,
-      "sha256": "c07d8ca0de90361f66459d3880c09955a6ef2728aa0416edd7b8175efa63ab56"
+      "bytes": 3487,
+      "sha256": "b1d235943d1ba43fcf279fc6f133715c6a0a1a03935defd936e30219e6e9681e"
     },
     {
       "path": "app/learn/page.tsx",
@@ -226,8 +991,8 @@
     },
     {
       "path": "app/login/page.tsx",
-      "bytes": 2452,
-      "sha256": "9f3719f5b16a40df72987980809e0ac3886c3c5d8b5ba2f721f01cdbd2318f13"
+      "bytes": 3075,
+      "sha256": "885f6cb96281120254a957b3957f31e80dc9b5cdc14e80e3d0a99fe7baf0c38c"
     },
     {
       "path": "app/manifest.ts",
@@ -236,48 +1001,118 @@
     },
     {
       "path": "app/marketplace/[slug]/page.tsx",
-      "bytes": 12354,
-      "sha256": "e484d76a35f62a7de801fe643bb4f09b5e1b3aa83bcc02b4e8384ca05a84d8c7"
+      "bytes": 12606,
+      "sha256": "7db7d57c145c8d178bce4a45d60bc771574733fb6eaec49391ac60294f2eaa18"
     },
     {
       "path": "app/marketplace/actions.ts",
-      "bytes": 3556,
-      "sha256": "326ee3766c8a73fc7c96d608a78e62060dabe9407732a6b59999033dcb0f6027"
+      "bytes": 3604,
+      "sha256": "7d4a6fff62fbaf17358453b6a1be906d0c3105f45c2e85e4acb7a9885a72942f"
+    },
+    {
+      "path": "app/marketplace/marketplace.css",
+      "bytes": 1371,
+      "sha256": "9022406788a2b3fcf24483fe6a2b66b05bd396d11e04e34d53d3913cfd3f279d"
     },
     {
       "path": "app/marketplace/page.tsx",
-      "bytes": 9073,
-      "sha256": "9d9561acd9f5f385a762ee15a7d7ceb275a644f6973aae40fa6fcb86a957055d"
+      "bytes": 13500,
+      "sha256": "679edd9836c786148d8c006675dae273b448fbfd0ba58705c527df69ce3a19ee"
     },
     {
       "path": "app/page.tsx",
-      "bytes": 20390,
-      "sha256": "31ecfb44603f8ff95177c76d834bdd1e511bd728332b985c48bdd9dbbe5c4877"
+      "bytes": 12986,
+      "sha256": "fac3d9718d8c151d0394b16f6afaaf3a9ee6ef84c5c46ace04cb7606e1bc2b17"
+    },
+    {
+      "path": "app/privacy/page.tsx",
+      "bytes": 303,
+      "sha256": "b7615744c1d7ba896961c183ad3f34a1d3f78a2cc5b9a817c666bcfc92d2e854"
     },
     {
       "path": "app/professionals/[slug]/page.tsx",
-      "bytes": 3905,
-      "sha256": "db3159ece2e5a3be00dc6f7b4ec6dd88933f0507ae1de15987eca862b6b64a58"
+      "bytes": 9874,
+      "sha256": "6ed74391fc30666feb0ff4b3d6a3ced7b682b741de1e0ecfc553b95bf0942b64"
     },
     {
       "path": "app/professionals/page.tsx",
-      "bytes": 6046,
-      "sha256": "4678babcf4c3b46c0d1c4d3bb8429acd6b0a69fac96c4e2574ec15fa985c438e"
+      "bytes": 6082,
+      "sha256": "d07ce0b97dc7a57e60cd652c4c9bee7fdb4ab610980b3eb576e174474a1c24e1"
+    },
+    {
+      "path": "app/register/AwardingInstitutionField.tsx",
+      "bytes": 1862,
+      "sha256": "652888ce614fdff4e3b7de93019d9d7b1b59cd5faa3f8fa3f3ee4a79b98e1651"
+    },
+    {
+      "path": "app/register/complete/actions.ts",
+      "bytes": 7430,
+      "sha256": "d2966d2f42e4bd39fa1f0fc30d103a7977d9d526d9c6d0c15c1cf56d81d5de88"
+    },
+    {
+      "path": "app/register/complete/error.tsx",
+      "bytes": 718,
+      "sha256": "3aeb43e73811d2c4f01c250bc07f648ee0c5a82736bc9545e7b27075fa614d03"
+    },
+    {
+      "path": "app/register/complete/page.tsx",
+      "bytes": 6065,
+      "sha256": "7f68101fc7f4fbd0ad07662f7f69a21e5e76b9df1541cf2dc2c0df337be4f424"
+    },
+    {
+      "path": "app/register/complete/RegistrationEvidenceForm.tsx",
+      "bytes": 3861,
+      "sha256": "40f24c9ce60a456359c3ec54def3db2a70b89e409af9b7f7a3652d121186ec7b"
     },
     {
       "path": "app/register/page.tsx",
-      "bytes": 5509,
-      "sha256": "ebbdf1dddac23c55976383e5cd0b8276900ce704a7b48c8c2a1868f57b1db76a"
+      "bytes": 7199,
+      "sha256": "19f4b2359224e683806d489f9fb764e0885912d5b37b4f9808201d3a68afe528"
+    },
+    {
+      "path": "app/register/RegistrationDetails.tsx",
+      "bytes": 21763,
+      "sha256": "9831ea01bc3e68dcd835a0b13d186c7697c9dda8a67e13748602b7aee76bebba"
+    },
+    {
+      "path": "app/register/RegistrationPathwaySelect.tsx",
+      "bytes": 1110,
+      "sha256": "da8fc73923ace1f811197d2259669dd0a300ed360f1c4168e90ede8a1ebe0b60"
+    },
+    {
+      "path": "app/register/status/page.tsx",
+      "bytes": 2836,
+      "sha256": "47233abb0b68239c388705e49d535d51f419379831158b6025d73a02dcb5e022"
     },
     {
       "path": "app/robots.ts",
-      "bytes": 437,
-      "sha256": "59c4f4c90b7ca5db27383bfa292020aa6bd474179fb73d689c80137b236fa355"
+      "bytes": 494,
+      "sha256": "c88b5d2e2896144799143b3c0d7eb9734572239c658dd632b0574ccc8884ba01"
     },
     {
       "path": "app/sitemap.ts",
-      "bytes": 510,
-      "sha256": "4b8ce167aba1f10ba7b98ca4f39451651068a9b11bf1c42a327a988b8b4d5e03"
+      "bytes": 2156,
+      "sha256": "29a1b33da7e357548a1587509f809fd3b86fee52b85c64ab7b9a537b592c2fef"
+    },
+    {
+      "path": "app/team/[slug]/page.tsx",
+      "bytes": 4919,
+      "sha256": "aa8e7a998240819a2dc27e2d69a584e64ff2097c6de378fa2a11d06401e6f976"
+    },
+    {
+      "path": "app/team/page.tsx",
+      "bytes": 2495,
+      "sha256": "4bbed65351b0ad8cf2f6508a42512462b3b6404c1cc0951a75668d978944f2e4"
+    },
+    {
+      "path": "app/team/team.module.css",
+      "bytes": 2988,
+      "sha256": "e00fb4bb74864409dee8e92eca91b9df15cadac8ee4d681d1df94938c7a1ce41"
+    },
+    {
+      "path": "app/terms/page.tsx",
+      "bytes": 299,
+      "sha256": "6d0881c87537a813409e75576491e6cbfef9c172afb0d7cc72aa324ba42e6d5e"
     },
     {
       "path": "app/update-password/page.tsx",
@@ -291,18 +1126,53 @@
     },
     {
       "path": "app/vets/[id]/page.tsx",
-      "bytes": 5068,
-      "sha256": "fce08b7031b2f1ff4bc0adff37d01b371ae4d45fc9a73f442a57ae5b17091525"
+      "bytes": 6302,
+      "sha256": "74624460d6b079d5a55fb41df34fed1f0ce3770910a1d5849ebc03f0e1453143"
+    },
+    {
+      "path": "app/vets/actions.ts",
+      "bytes": 2724,
+      "sha256": "e1b632dfc98ae83a2677bf6acb0fd906b880df88a232af0bd905658773a9b481"
+    },
+    {
+      "path": "app/vets/appointment-request.css",
+      "bytes": 1802,
+      "sha256": "d522aea9f6addc975abc852cb10a7f42e39075cdce652f67615adced1cf80dab"
+    },
+    {
+      "path": "app/vets/AppointmentRequestForm.tsx",
+      "bytes": 3374,
+      "sha256": "c125d9dc32d62131b67c5136a309aaf634c7e709cc94b21dad8d747dd2469ac9"
     },
     {
       "path": "app/vets/page.tsx",
-      "bytes": 6884,
-      "sha256": "7443be20e5e2984fdd8e446771e9fa3ef7ed6f86a31c027687cdb0084ed76777"
+      "bytes": 14604,
+      "sha256": "569f6cb185a800286f4a59dd908bd0656ac03fe69f1c830e2fa263041b961e65"
     },
     {
       "path": "CLAUDE.md",
       "bytes": 11,
       "sha256": "336cc4fbf19beaada7ccf9986414fa91851a8d7a07dfb3ccbe800a69eed0ab49"
+    },
+    {
+      "path": "CONSULTATION-MASTER-SPEC.md",
+      "bytes": 13936,
+      "sha256": "0f9739908f6af278d7c5530ee20f1f9747280f555f0f2e7c62cd97897dce87e1"
+    },
+    {
+      "path": "CONSULTATION-RELEASE-STATUS.md",
+      "bytes": 3139,
+      "sha256": "e74d3f51108db7813532d5910e28bd20e91f5bfa09aac55e30edb0e1eb784bed"
+    },
+    {
+      "path": "docs/admin-content-editor-spec.md",
+      "bytes": 3225,
+      "sha256": "78d91729c2784a9fd44ca22408d474c2590e6c33dcb057276e09a7099f982f0f"
+    },
+    {
+      "path": "docs/admin-control-v2-canonical-data-plan.md",
+      "bytes": 5500,
+      "sha256": "175a6f5fa5fc04c0d53f4005d03563e3d9bc176d73910228b897194b35dbace4"
     },
     {
       "path": "docs/BACKEND-PHASE1-AUDIT.md",
@@ -325,9 +1195,74 @@
       "sha256": "ba2c18d7f6781c2984c427e23e610d97588f100317edbc2aa26a9deea04e8d5a"
     },
     {
+      "path": "docs/career-alert-deployment.md",
+      "bytes": 2680,
+      "sha256": "e41152dda891e42e25fdbf7a5ac2b1496f3553b12af159a92219c999994498af"
+    },
+    {
+      "path": "docs/category-registration-qa.md",
+      "bytes": 3980,
+      "sha256": "7711583f35374b20993a37044b6de8b9a3d172e15d3e5f5822f6d4954ddc3961"
+    },
+    {
+      "path": "docs/clinic-practice-chain.md",
+      "bytes": 6139,
+      "sha256": "62fefa7abf4f57f20bb1c7c4db68a78a5604ab101de77a364c67eafa82ed3740"
+    },
+    {
+      "path": "docs/clinic-publication-release-gates-2026-11-02.md",
+      "bytes": 5866,
+      "sha256": "a1f2b75523a1df1fc183a6e8c1102e4bd0fa21bac700519f0414e016c100ba1a"
+    },
+    {
+      "path": "docs/clinical-addon/candidate-schema.sql",
+      "bytes": 3124,
+      "sha256": "bc81712fbc61ef0ddc1dac389ba4f2367ace18f269781b8af17a28c506e410d3"
+    },
+    {
+      "path": "docs/clinical-addon/dependency-install.txt",
+      "bytes": 316,
+      "sha256": "6f7f55ce0ec2ec099888993d673ff9aa19a8426a605bd4d66b35d94183a00845"
+    },
+    {
+      "path": "docs/clinical-addon/README.md",
+      "bytes": 3355,
+      "sha256": "b5a0b893e2c92c894272e04ecd45a5ac3f77324e814f8531203ba2a92a6eb7df"
+    },
+    {
+      "path": "docs/clinical-addon/structure-audit.txt",
+      "bytes": 73,
+      "sha256": "4c4898743185d9af7acc6391ed9cee22ea96423cb76fe48c75a00de51ddd8018"
+    },
+    {
+      "path": "docs/clinical-addon/test-results.txt",
+      "bytes": 2912,
+      "sha256": "4c6e79fd6c7f319f5e297b75cc1024c4a7828252d2f7dc28dc7e7586588161d5"
+    },
+    {
+      "path": "docs/company-classification-vc136.md",
+      "bytes": 2894,
+      "sha256": "d1e3fb0e8d99c39b8a09a5c190770e3ecf9124493bfddce18f00f53d7447aa15"
+    },
+    {
+      "path": "docs/DEPLOYMENT-CHECKLIST-2026-08-30.md",
+      "bytes": 1894,
+      "sha256": "71d71062e0fc102257dd4fce1f225563820166926437cf77bb3250e8e2dcea85"
+    },
+    {
       "path": "docs/DEPLOYMENT-STATE-2026-08-24.md",
       "bytes": 2997,
       "sha256": "f120ed61518ad67c412196320c20b918da6dbe7d13dc3e7cfe790a5825c075f6"
+    },
+    {
+      "path": "docs/dvm-institution-rows-qa.md",
+      "bytes": 3232,
+      "sha256": "5d1c5f09e1b4d20c17a42a0d57e846ac265de03d8e9409d3fed7a512bc03a318"
+    },
+    {
+      "path": "docs/editor-dossier-qa.md",
+      "bytes": 2501,
+      "sha256": "e2efebdf6bbaf807c7d99d1019a4df06c5489a2d6a24e5627421885b4cce5ba2"
     },
     {
       "path": "docs/EDITORIAL-AND-ADMIN-ACCOUNTABILITY.md",
@@ -343,6 +1278,36 @@
       "path": "docs/FRONTEND-AUDIT.md",
       "bytes": 1920,
       "sha256": "ba66140ca75060761d641249ec614737b440af00659ed0fb4023958fe4361f4b"
+    },
+    {
+      "path": "docs/guest-job-applications-release-checklist.md",
+      "bytes": 1651,
+      "sha256": "91fd607d2343f90190d9a00dfdba5cb7aebd96a8e06ee213473ed0aad202686b"
+    },
+    {
+      "path": "docs/JOB-POSTER-THUMBNAIL-AUDIT-2026-11-18.md",
+      "bytes": 3875,
+      "sha256": "3cad21eefa24eb93136f16943ec84afb0fe1ba1ee2cd2d698e2449df84a96071"
+    },
+    {
+      "path": "docs/job-seeker-completion-blockers.md",
+      "bytes": 5224,
+      "sha256": "9689716100ac7fa21a8c214ea6ff2547bf508b3be673cdfbd733bc3d4d192ce0"
+    },
+    {
+      "path": "docs/P1-P2-UPDATE-2026-11-30.md",
+      "bytes": 1612,
+      "sha256": "d2e1f28d52c8fc226b97d7f7fec8e7952a157821f6fa80115f4a8465263cb3ad"
+    },
+    {
+      "path": "docs/phase1-security-readiness.md",
+      "bytes": 2328,
+      "sha256": "f0cadc939657a8b2ebb5bc081b0da9d0cd9068ecaf9b3cf9dbd4988e8db8f7f7"
+    },
+    {
+      "path": "docs/phase2-dashboard-readiness.md",
+      "bytes": 1176,
+      "sha256": "2a7061f777590b80255bbca1e5673edd4bb5f50e5e2a33ecdaca8efc1cb75f10"
     },
     {
       "path": "docs/PHASE3-IMPLEMENTATION-AUDIT.md",
@@ -375,9 +1340,89 @@
       "sha256": "cff254b517e7bad083833321b2613a29375ff5c9503d7c9839e58292a3d468a3"
     },
     {
+      "path": "docs/pr53-release-reaudit.md",
+      "bytes": 3446,
+      "sha256": "07ed1ce46085ee491d85a032a865916713e88c3a81dd8cfa7619fb5a62570488"
+    },
+    {
+      "path": "docs/professional-workspace-template.md",
+      "bytes": 5025,
+      "sha256": "483d7a7001e711dbdc29556ca153f9fec5eeeea43ae5baa1c6a87a3cb99f397d"
+    },
+    {
       "path": "docs/PROFILE-IMAGE-INTEGRATION.md",
       "bytes": 1212,
       "sha256": "888dcecd13a5cc322965583336c45d7167a93543953686c0ee6d80794023c066"
+    },
+    {
+      "path": "docs/public-information-pages.md",
+      "bytes": 4040,
+      "sha256": "5b9c370e9fae5b9338e325404d992049112f785f0e1989b24c9ed1b2e261c9c9"
+    },
+    {
+      "path": "docs/qa-addon/CONSOLIDATED-HANDOFF.md",
+      "bytes": 1452,
+      "sha256": "5803f45d11572af1a87a56cb88c6683adafc2316da3215d534588e337d872f66"
+    },
+    {
+      "path": "docs/qa-addon/INTEGRATION-GUIDE.md",
+      "bytes": 3060,
+      "sha256": "1e47cbd0142567e2c159bddf649aa4e86836b223cc81f703f5678c4035e01e9b"
+    },
+    {
+      "path": "docs/qa-addon/MERGE-REGISTER.txt",
+      "bytes": 877,
+      "sha256": "a1e48c144d64e72bb8ec67598f031b7bd18c0d9e5c0a1afdd24bb4a9112c590d"
+    },
+    {
+      "path": "docs/qa-addon/README.md",
+      "bytes": 2018,
+      "sha256": "2ea1ea104c54e0fb381ee7452b41a4473db07d35b528695997680be613ff7ed2"
+    },
+    {
+      "path": "docs/qa-addon/structure-current.txt",
+      "bytes": 73,
+      "sha256": "4c4898743185d9af7acc6391ed9cee22ea96423cb76fe48c75a00de51ddd8018"
+    },
+    {
+      "path": "docs/qa-addon/structure.log",
+      "bytes": 156,
+      "sha256": "f63338caf74377f4128199d2257fa58a810757bb45d49161db33b6842009a718"
+    },
+    {
+      "path": "docs/qa-addon/unit-current.txt",
+      "bytes": 2988,
+      "sha256": "432047ffce287bb721528b6b506d2bccabed5f9532833edcdf08175096632f02"
+    },
+    {
+      "path": "docs/qa-addon/unit.log",
+      "bytes": 2921,
+      "sha256": "663b1e35dd3c8ea67e3c0427ebae9a565c589b4cf47c6f52bbdeed9d3c253056"
+    },
+    {
+      "path": "docs/qa-addon/vc-build.log",
+      "bytes": 84,
+      "sha256": "c1b387e01b52080c5ec6cd29d678aa78a7bec4e542383c99420b46e7c8b444d2"
+    },
+    {
+      "path": "docs/qa-addon/vc-install.log",
+      "bytes": 316,
+      "sha256": "f747ab4c140e65da2db133bdc8375321a47d89c353e049e64d632cfaa924ced5"
+    },
+    {
+      "path": "docs/qa-addon/vc-lint.log",
+      "bytes": 83,
+      "sha256": "b846096a8c965fb09e282c30356f8831372e6e11b15956d459d98b1dfa4496bf"
+    },
+    {
+      "path": "docs/qa-addon/vc-type.log",
+      "bytes": 2010601,
+      "sha256": "1f234b00bf49bba3ad7c9fe086822978ae8b4f2f2ef886852736bde05dce9d3c"
+    },
+    {
+      "path": "docs/registration-province-degrees-qa.md",
+      "bytes": 5114,
+      "sha256": "cf85558ab107c6c0b602cee957486292b1589f016036357ba76cd83efef471b2"
     },
     {
       "path": "docs/ROADMAP-GAP-MATRIX.md",
@@ -385,9 +1430,44 @@
       "sha256": "1d4c86f22360287ebc12449242a20cd57ce6263bfa1b373eacf6e0714481dd63"
     },
     {
+      "path": "docs/security/phase-1-search-path-review.md",
+      "bytes": 1009,
+      "sha256": "809f16347f000a13627d72b7bef3c4228c0f223a6cd2d478f2267f11a334b87a"
+    },
+    {
       "path": "docs/SEO-AND-INDEXING-RELEASE-CHECKLIST.md",
       "bytes": 1881,
       "sha256": "cdf0b4de84cfd2cd9dec3260c3d08ea5b60b3a8a23431b074434c406006d02a6"
+    },
+    {
+      "path": "docs/sql/website-content-editor-upgrade.sql",
+      "bytes": 7792,
+      "sha256": "4b71c9d37ecf5a4dc537112a499b874a5db807dbf3120fb1b4b77ee28afd232b"
+    },
+    {
+      "path": "docs/team-editorial-release-checklist.md",
+      "bytes": 2960,
+      "sha256": "721e7ffabbf70c087fdd9d0ecc6002c56c1c6fdb88a4b2637392e893dc0c64d9"
+    },
+    {
+      "path": "docs/team-profile-linking-seo-sop.md",
+      "bytes": 2897,
+      "sha256": "92b07190c7c00d3661787a9cf25fa7653179d3b6879482270ae9f41955649aaa"
+    },
+    {
+      "path": "docs/THREE-ISSUE-CHECKPOINT.md",
+      "bytes": 1090,
+      "sha256": "0bb9337dacdfff3461e16677ada555f9fb97474339c46cfbce8a23dca8d95df2"
+    },
+    {
+      "path": "docs/UNIFIED-COMPLETION-REGISTER.md",
+      "bytes": 2297,
+      "sha256": "799bdc9145a6cc01ff4cf3d66a4bbe297ff32a1687e46edda36190cb88d07116"
+    },
+    {
+      "path": "docs/unified-workspace-design-system.md",
+      "bytes": 3516,
+      "sha256": "8073e8fb2e18be3c8e53df1778208247119968715e45bd9d2109f0a13a1c6cbe"
     },
     {
       "path": "docs/VERCEL-DEPLOYMENT.md",
@@ -395,34 +1475,244 @@
       "sha256": "f63c897a785ba4dfa8b3ff591f1f73ae4d0dc32e58e5bab2cda8bd6ddce63435"
     },
     {
+      "path": "docs/vercel-preview-trigger-2026-08-30-2.txt",
+      "bytes": 65,
+      "sha256": "1a76e3dfc2a2833fcc5522bd9e27f2764a1948c34d9a138fd6b25679011f7a5e"
+    },
+    {
+      "path": "docs/vercel-preview-trigger-2026-08-30.txt.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/vetconnect-homepage-master-blueprint-20261123.md",
+      "bytes": 6287,
+      "sha256": "2f71c9552cd7b85f94d6d945914cd0d8202bb9dae462bf84ea3bb5264eb316ed"
+    },
+    {
+      "path": "docs/VETCONNECT-MASTER-CLOSURE-2026-08-30.md",
+      "bytes": 6384,
+      "sha256": "62fbf34e13b9f5a7b264ae51520547c6bd99008db91f549ce1ac1b162eb433a6"
+    },
+    {
+      "path": "docs/VETCONNECT-MASTER-CLOSURE-MANIFEST-2026-08-30.json",
+      "bytes": 436,
+      "sha256": "227d26e2fdbbc00250b7c5d547d3740e84b54fc710b65fa355c30562eb404d38"
+    },
+    {
+      "path": "docs/VETCONNECT-MASTER-IMPLEMENTATION-MATRIX-2026-08-30.md",
+      "bytes": 5651,
+      "sha256": "a02fb202a349b5b5a2825bf07783f9aa40b2600331407c428d0b62dba176bd76"
+    },
+    {
+      "path": "docs/vetconnect-online-consultation-provider-confirmation-spec-20261123.md",
+      "bytes": 4527,
+      "sha256": "f04a87dfb3992b403261f6d0f4d2e2b9f09767b41c3c2f4b5bee73b570980ec8"
+    },
+    {
+      "path": "docs/VETCONNECT-UPGRADE-COMPLETION-MATRIX-2026-11-30.md",
+      "bytes": 4488,
+      "sha256": "2393993bb9d56a407722a35256c30c0c1d496ebbc223fa746a605b25582c9dc7"
+    },
+    {
+      "path": "docs/veterinary-credential-recheck.md",
+      "bytes": 2975,
+      "sha256": "8f47cf3c9fe2523dd811030dedd4c12856b8ab57e56dcba50f311bb8313a646f"
+    },
+    {
+      "path": "docs/veterinary-practice-management-implementation-2026-11-03.md",
+      "bytes": 9783,
+      "sha256": "10d2424cb8211f0593a3353f46531277135bf077741a02100e150b60f2910cc4"
+    },
+    {
+      "path": "docs/workspace-consolidation-audit-2026-11-02.md",
+      "bytes": 9307,
+      "sha256": "48c6866abf40743885980d748fc4289fc8a49a71d7dd7f491f65c1fb0d191a11"
+    },
+    {
       "path": "eslint.config.mjs",
       "bytes": 465,
       "sha256": "870f1adccecf3051cbcd9fd307cef51d7633cf510979c181a81f4b1797273493"
     },
     {
+      "path": "lib/admin-uploads.ts",
+      "bytes": 2750,
+      "sha256": "31098cf0bf6c502b064745ae20958833a645c9002893ccd42ddb5dbeef548fe1"
+    },
+    {
       "path": "lib/admin.ts",
-      "bytes": 2793,
-      "sha256": "2cfa1586e80c5c5cb70c6b891c1e3a1c64faf3e38e8355e86f027b04be2d1855"
+      "bytes": 7868,
+      "sha256": "704a5d5fa0f431043db455006e4740d8b3682df72d9a2f037838b2657603e466"
     },
     {
       "path": "lib/auth.ts",
-      "bytes": 2589,
-      "sha256": "da304dbbc8240678d7b6db547015b3564ff65f2db13882cba187bb41fa7ecef9"
+      "bytes": 3052,
+      "sha256": "7dbe509d12b9a69af024a0b39876da952a45a6548ebe184e94fe266f2908075f"
+    },
+    {
+      "path": "lib/career-access.ts",
+      "bytes": 690,
+      "sha256": "98530a645a0fb6ca84269d739f23e8bfd4a5a76d23ab2b2a19d88ea663faf211"
+    },
+    {
+      "path": "lib/career-alert-worker.ts",
+      "bytes": 6234,
+      "sha256": "23238c2889ebad8ac3bc09d0bef8428091e3d3a7150b63476aec03a2980e04e8"
+    },
+    {
+      "path": "lib/career-cv-defaults.ts",
+      "bytes": 1152,
+      "sha256": "f86e2436ec56b8e74ce541763911c85a4247c2332de8ba68966844eb058e1737"
+    },
+    {
+      "path": "lib/career-email-verification.ts",
+      "bytes": 585,
+      "sha256": "02449b4e4b8ca28d5baa84559d2b60a878c47b28d9c72a1f90d3e58d75b58526"
+    },
+    {
+      "path": "lib/career-options.ts",
+      "bytes": 1686,
+      "sha256": "e90478170f630aa9b25f470010fd086d8b250f1c9c1d50738578da55c9f5fb62"
+    },
+    {
+      "path": "lib/career-photo.ts",
+      "bytes": 834,
+      "sha256": "7c19a49c44c008fb5a401c8558448598e5f492ceee6cd2ef05274ba5b47b7de4"
+    },
+    {
+      "path": "lib/career-preferences.ts",
+      "bytes": 6655,
+      "sha256": "7a58e88ff2bacc2d44f921e04d452ecb1d536d353d355c3f58485779a447fd5c"
+    },
+    {
+      "path": "lib/city-normalization.ts",
+      "bytes": 1103,
+      "sha256": "80634d279cbf00577cdc05e7d4947990615a77b13d282b1bed7a4ced834aa442"
+    },
+    {
+      "path": "lib/clinic-facility-options.ts",
+      "bytes": 4500,
+      "sha256": "527bc46afbd25e6f78ebf0e4ac90d6a91caa582140e500063289b4b0a6e0d74d"
+    },
+    {
+      "path": "lib/clinic-practice-readiness.ts",
+      "bytes": 1262,
+      "sha256": "8b0e77da6b3e6c4d89e87d3275b62a07447ff7354dbc4f6da696d796461fa330"
+    },
+    {
+      "path": "lib/clinical-fields.ts",
+      "bytes": 1306,
+      "sha256": "8373caf7f2451bb0dc9a8e1fce1792045c0b50f35613316ac5d1abcd485c329d"
+    },
+    {
+      "path": "lib/company-classification.ts",
+      "bytes": 5414,
+      "sha256": "7c1c2e137dff0c4d4aad09df25909a5696b6823f3a40b938da613a922d359ce6"
+    },
+    {
+      "path": "lib/company-profile-editor.ts",
+      "bytes": 6262,
+      "sha256": "9bd7655d131c492e71aca0c52991567923a206daf0cffd4691cc63b22f4f381e"
+    },
+    {
+      "path": "lib/consultation/daily-rooms.ts",
+      "bytes": 3866,
+      "sha256": "b87fd3b609abf4ae77e5b44b05e652e2a9d9a512fc87d73c689d5767a719c3de"
+    },
+    {
+      "path": "lib/consultation/provider.ts",
+      "bytes": 1795,
+      "sha256": "6ad7ae2922ff255bd551244140e34f9652f9bd4bc6dfee286978c6855ba48233"
+    },
+    {
+      "path": "lib/consultation/public.ts",
+      "bytes": 770,
+      "sha256": "99f503d3b4780a8782d964fc02e40be5d5b573b286176c6705abeff75ee33bb0"
+    },
+    {
+      "path": "lib/consultation/report.ts",
+      "bytes": 1216,
+      "sha256": "29b3594822d15bd121578ebcbe5b285db4695bac68e50b962bdb2b3f5aa2d9ec"
+    },
+    {
+      "path": "lib/consultation/room-policy.ts",
+      "bytes": 1298,
+      "sha256": "6fd08408901a3855f6c461e9404858679070cb3f8bf2a8bf194d3cbf2eea97ef"
+    },
+    {
+      "path": "lib/consultation/session-policy.ts",
+      "bytes": 2141,
+      "sha256": "f0f64aa7ee4c5d94ed7938f8d11f07a69519c368c6e9e201890acb6a3b2b9c4a"
+    },
+    {
+      "path": "lib/consultation/status.ts",
+      "bytes": 779,
+      "sha256": "99c54da558b13d2dbe512394e2ccfbbca920dc396313acb895882f9699ee6e06"
+    },
+    {
+      "path": "lib/consultation/testing.ts",
+      "bytes": 249,
+      "sha256": "794bd47506ce05d046e3eb4b170b3e30375ef43c028a6d49f19a5a6167bd3067"
     },
     {
       "path": "lib/directories.ts",
-      "bytes": 7134,
-      "sha256": "73f590bd19bc281166cf5ae1fb481dc49856e8c9b16b55ac91c4cccd769d6554"
+      "bytes": 8521,
+      "sha256": "f1ddcc8285c228f92eb06a588038fb1c10271ec45ec5e847216b2dc247d2bc25"
+    },
+    {
+      "path": "lib/guest-job-applications.ts",
+      "bytes": 3263,
+      "sha256": "eaa68c92f0a5fbb3392b8e477c58d2f3d0c51373a5b990ae63762ed3cf023ec5"
+    },
+    {
+      "path": "lib/job-advert-image.ts",
+      "bytes": 1235,
+      "sha256": "816947763527e6d0caba69235ede35f20946c207ab0193fce7c9e041a4d57d06"
+    },
+    {
+      "path": "lib/job-compensation.ts",
+      "bytes": 631,
+      "sha256": "d81633d60168489a005ada291f6e39f641966249e31f24cf096c199514848de1"
+    },
+    {
+      "path": "lib/job-import-cleanup.ts",
+      "bytes": 1064,
+      "sha256": "bd83e307c2b598493fc23bc8f065206c3c7017e07a882ca9ffc214f19faa0120"
+    },
+    {
+      "path": "lib/job-location.ts",
+      "bytes": 3441,
+      "sha256": "8540379ab5f3b69a3ac2c310465032d41c142abe9e19f6baea11f49a11c0482a"
+    },
+    {
+      "path": "lib/job-review-helpers.ts",
+      "bytes": 3443,
+      "sha256": "2d249380becdb83304dda5f9eb7fab33fc8fef5fa6147fa57068a77961ef01f0"
     },
     {
       "path": "lib/jobs.ts",
-      "bytes": 1400,
-      "sha256": "4e3ebe67fad437271ed666bc36fd95aa9c22612a46b19d6fe32e701c374633bc"
+      "bytes": 1884,
+      "sha256": "fab27bd25ddd101161e7762f408fdaeb2c26170ed226161a4719fdbb2bb0e1f7"
     },
     {
       "path": "lib/marketplace.ts",
-      "bytes": 7347,
-      "sha256": "ce15e2f0d39a4aa37a9aa4952c70cba905d79e082937d066bcddb6f54e206162"
+      "bytes": 7548,
+      "sha256": "898680ec4d2b55e1abc71762eca9bdcf87131a1c9eef6e324c810c669ed1b805"
+    },
+    {
+      "path": "lib/master-data.ts",
+      "bytes": 1933,
+      "sha256": "9bf3a4ca7b16aa466abafa6e5fd60556258186c153f7d66965f9f9c7a0de7735"
+    },
+    {
+      "path": "lib/pakistan-locations.ts",
+      "bytes": 2241,
+      "sha256": "5d5ef67a2265bb8c94519b59771d9ae666cdc3b13d857cea69d39591fafbada9"
+    },
+    {
+      "path": "lib/practice-access.ts",
+      "bytes": 1645,
+      "sha256": "468601a6adf2ae7ea2331ad943bb50d9747e742a67f17daefe13ce594c174a8f"
     },
     {
       "path": "lib/product-input.ts",
@@ -430,9 +1720,64 @@
       "sha256": "f9f66c402ab5736673920a17530d542ff0892101a64866d652b194379640f913"
     },
     {
+      "path": "lib/professional-progress.ts",
+      "bytes": 2856,
+      "sha256": "e77d4161d8fc5f3e4e023d7a138c2ce003ec9b1aa2e026b00e95ec838ca2f3bb"
+    },
+    {
+      "path": "lib/professional-workspace.ts",
+      "bytes": 1781,
+      "sha256": "c799937a34169fc748559925cc848b9ab8e4a297febd28621046e46ce974d483"
+    },
+    {
+      "path": "lib/profile-name.ts",
+      "bytes": 922,
+      "sha256": "b93e37dd777bc038e151261c421245a4f485087a584810b853bd6b7673f7b943"
+    },
+    {
+      "path": "lib/public-information.ts",
+      "bytes": 30989,
+      "sha256": "814dc34b54355037e85aceb1752756b6d072639122010a5b4de068a0138da42b"
+    },
+    {
+      "path": "lib/registration-categories.ts",
+      "bytes": 13140,
+      "sha256": "2ff59acca8910cf7ec14938ea3bdd785dceff5009aca3b78b74a1a71ca78f337"
+    },
+    {
+      "path": "lib/registration-evidence.ts",
+      "bytes": 2681,
+      "sha256": "9c25fe719692c75f88823ed16c3d33a12f77e81a86ff4ff8341ec9390a80ff3c"
+    },
+    {
+      "path": "lib/registration-institutions.ts",
+      "bytes": 1515,
+      "sha256": "c4632fe21317a5a46dd0bac5defe87fe9d8fd9b69367c8a1cb42ff22fef0a16f"
+    },
+    {
+      "path": "lib/registration-notifications.ts",
+      "bytes": 2559,
+      "sha256": "c4868220fdc08b261077f5e7da4e040564e5045e17f5c13ac95dcf2f8891a00b"
+    },
+    {
+      "path": "lib/registration-persistence.ts",
+      "bytes": 15683,
+      "sha256": "effbaa11443532b02abe3a90199fab752731b07e5654b07c0408a066fbb56a9f"
+    },
+    {
       "path": "lib/seo.ts",
       "bytes": 586,
       "sha256": "b5a338a7bdb0b36451f8457870f678aa3abd8687395343de604554e05b96c547"
+    },
+    {
+      "path": "lib/site-content-document.ts",
+      "bytes": 4360,
+      "sha256": "b7ed4e43e87c14cf3ee1f32e1585cd58b6b21cd37944176245e5c0f2b59a8584"
+    },
+    {
+      "path": "lib/site-content.ts",
+      "bytes": 1304,
+      "sha256": "d76b5d8c11c472cbb8b30e022eb1a3debc0580a31271a9defe6e259bc96b96e4"
     },
     {
       "path": "lib/supabase/client.ts",
@@ -455,24 +1800,54 @@
       "sha256": "8479586be4157a9c54178e02844bb38d21b049fbe9ce9e01615a5cb0610288eb"
     },
     {
+      "path": "lib/tabular-import.ts",
+      "bytes": 5776,
+      "sha256": "8904f64cc150188fdbf4cd04383f6031eaf4b4cfd03b31b09de56f934df03ada"
+    },
+    {
+      "path": "lib/team-groups.ts",
+      "bytes": 318,
+      "sha256": "b94c5def3d8f53ec1a20e1e295aaa5309aca841a84b268dc39ebf15d18a8507b"
+    },
+    {
+      "path": "lib/team-members.ts",
+      "bytes": 1507,
+      "sha256": "275ac98daefe9a5dc521c71c11f69f6a68f8793154c087e0f9548f6e2db664ad"
+    },
+    {
+      "path": "lib/team-references.ts",
+      "bytes": 798,
+      "sha256": "5c31d8341d757f8895e84156f5cf2f3af1469340065650f30d5884239bc192db"
+    },
+    {
+      "path": "lib/veterinary-verification.ts",
+      "bytes": 1970,
+      "sha256": "541557a380c68c0f3276fab63af111e4343f8da460b68379f9b2cc19b33b4667"
+    },
+    {
+      "path": "lib/workspace-navigation.ts",
+      "bytes": 503,
+      "sha256": "32c88c4a06f1e09bc6c42a1c5e0281acc589acf2a59edc396bc18cc65706f945"
+    },
+    {
       "path": "next-env.d.ts",
       "bytes": 288,
       "sha256": "1862ac4bbbc5192d4bf562161df66ea547ed3e67173100656ab606ae9797db2b"
     },
     {
       "path": "next.config.ts",
-      "bytes": 130,
-      "sha256": "c5efcdb15ee66db5a3a749082d8a2d68abdd0555ce251baee0e3fd920b4c55b5"
+      "bytes": 394,
+      "sha256": "6fb9597ecbc0bfd4524fd6c038e00d801968e0f4b8825e538b45d141cb0dfe8a"
     },
     {
       "path": "package-lock.json",
-      "bytes": 242230,
-      "sha256": "eda54fa5ca3d17156750b5cd72cd2980c74008501408d47526dbd27ef4ff5508"
+      "bytes": 247486,
+      "sha256": "98bd745e4040642119541885fe5bdedccee9a5ef8e8986570364bf3bee25627b"
     },
     {
       "path": "package.json",
-      "bytes": 1232,
-      "sha256": "2d45d8d048e41dd5493a329fd3b11004befcdca9fc9a8cf4d9dc55448224e1fb"
+      "bytes": 2294,
+      "sha256": "afc5ae0cccc93f5fa9fa810d84d621f99a2d528de0d8850dac706230bdb0b2ac"
     },
     {
       "path": "postcss.config.mjs",
@@ -485,9 +1860,24 @@
       "sha256": "fc3b6f581102d79a5299eb1f4bf707d95eb0e85c83cd93a040482c4d91371882"
     },
     {
+      "path": "public/ads.txt",
+      "bytes": 59,
+      "sha256": "23372008da2661a0bc1033c0aeadba8afc8e3c0e27cf677df6305a1109f788af"
+    },
+    {
+      "path": "public/data/pakistan-administrative-hierarchy.json",
+      "bytes": 33907,
+      "sha256": "a62a9f414b2662ecdeee151f2188d30a16c59733405906afcc3b6e46d6088c07"
+    },
+    {
+      "path": "public/data/pvmc-dvm-institutions.json",
+      "bytes": 3502,
+      "sha256": "38e56c587ebbb09f553ee64e868c66d8ca6d29e6d5cd9790fe7cb2aecbb63d9f"
+    },
+    {
       "path": "public/favicon.svg",
-      "bytes": 712,
-      "sha256": "e6d2e59b7b5bbb0342e0fb496dfc262decbfe4426bbb7b047aec8d467d1dc6f7"
+      "bytes": 123241,
+      "sha256": "3c1784e8284f3e5efd478205b869ade1f9beb1359e1ddc80780dab43abd327b7"
     },
     {
       "path": "public/file.svg",
@@ -500,6 +1890,26 @@
       "sha256": "b614b9bf183925957661ac851498fe1d8029fd43a62fbfed86f9e2624a57e7cf"
     },
     {
+      "path": "public/images/vetconnect-approved-blueprint-sprite.svg",
+      "bytes": 196004,
+      "sha256": "8a4bf991fc30304bb0ee5c68fed5b1378cc7436dc8fbbaf40414d537cce6f669"
+    },
+    {
+      "path": "public/images/vetconnect-online-vet-booking.svg",
+      "bytes": 4608,
+      "sha256": "32f0d8db7f030b5acb844098035b98b8d4753322384363e2d65a48b19bd3652c"
+    },
+    {
+      "path": "public/images/vetconnect-pakistan-services-photos.svg",
+      "bytes": 185519,
+      "sha256": "f00a20183892501adb6690e56c6fed77e31a62122ad276def15247945860bd95"
+    },
+    {
+      "path": "public/images/vetconnect-product-category-icons.svg",
+      "bytes": 2449,
+      "sha256": "fa7481211711ad6e88cc321cc58ad41a5fe9c827764aa227d2c8432560154fc0"
+    },
+    {
       "path": "public/logo.png",
       "bytes": 92183,
       "sha256": "22fc252a5f5dc93e7098c3cf0c288bfe209693b2a3ee3c4b86f551569c21d580"
@@ -508,6 +1918,41 @@
       "path": "public/next.svg",
       "bytes": 1375,
       "sha256": "55995dfad6ecb4945a1e856ddca03c5e16aa5bf13fd21b4df6a74ae79357bcfc"
+    },
+    {
+      "path": "public/templates/clinics-import-template.csv",
+      "bytes": 380,
+      "sha256": "9018a844a36d916844f16b2cca6ebe8d503e058864e7a6a419ea4eac441f3ff8"
+    },
+    {
+      "path": "public/templates/companies-import-template.csv",
+      "bytes": 427,
+      "sha256": "c2850e426e40e7cd856be722ad39cab81fce9c4ae7dcf202405d9690d3b5909a"
+    },
+    {
+      "path": "public/templates/jobs-import-template.csv",
+      "bytes": 416,
+      "sha256": "d369be24e44af307cc70ec526ccc1d3876002bb713bb95562a233c3ce46d854c"
+    },
+    {
+      "path": "public/templates/jobs-territory-import-template.csv",
+      "bytes": 378,
+      "sha256": "2724595589ee40350a9b8a578ab4379b7a8a2404cbbd1d13e8e3d8c7c5dd47d9"
+    },
+    {
+      "path": "public/templates/laboratories-import-template.csv",
+      "bytes": 420,
+      "sha256": "4c7daf7e09b31731f18137731fc605b745a75cadb02b4c1c18694231be2b5f40"
+    },
+    {
+      "path": "public/templates/products-import-template.csv",
+      "bytes": 520,
+      "sha256": "20a78f2b68ce40107b42a790604da3f5648220e90ad9e8594c0fef1e3073b4b5"
+    },
+    {
+      "path": "public/templates/professionals-import-template.csv",
+      "bytes": 588,
+      "sha256": "e3b6510b20e3663c98019704a5114cbb1189fbe50fce18344a82741982badbc5"
     },
     {
       "path": "public/vercel.svg",
@@ -531,13 +1976,108 @@
     },
     {
       "path": "scripts/audit-structure.mjs",
-      "bytes": 4307,
-      "sha256": "545fed83756507f6c145cfe638b1eb2bf46f276ee063c376e3571f76a4ad6a72"
+      "bytes": 4765,
+      "sha256": "4c4f10392913d506487a7bb58cf91ab4670a5eb67952578e9ed80605610ac467"
+    },
+    {
+      "path": "scripts/career-alerts-db.test.mjs",
+      "bytes": 6664,
+      "sha256": "abe7d16d1d1bfca8e93c2971c0d8ef7c7ce785e02193960c575cabe640fb16e8"
+    },
+    {
+      "path": "scripts/career-cover-letter-db.test.mjs",
+      "bytes": 1867,
+      "sha256": "5cab25496c7a7c1672eb55d7511dc0945e7c27950e14aee6b3b6f38363e45138"
+    },
+    {
+      "path": "scripts/career-cv-defaults.test.mjs",
+      "bytes": 1843,
+      "sha256": "02bc414baee803bc23b7f4c12c2807ee71b4bf98412be988879931b4f9402924"
+    },
+    {
+      "path": "scripts/career-matching.test.mjs",
+      "bytes": 8475,
+      "sha256": "89bfe791e18ae24104605d20153a51be136b45836c118a15589b188e72cd95dc"
+    },
+    {
+      "path": "scripts/check-source-package.mjs",
+      "bytes": 1094,
+      "sha256": "05890f058c2aa210f63af0978b22fe3b0cea0d4a025d9f6b52964184a28be3bd"
+    },
+    {
+      "path": "scripts/clinic-archive.test.mjs",
+      "bytes": 1489,
+      "sha256": "6e9edfc4abd76bb884bc42ce19eb574175e52053267b1e24587da7c3d5d03353"
+    },
+    {
+      "path": "scripts/clinical-addon.test.mjs",
+      "bytes": 1166,
+      "sha256": "649352f58393f05e98dffc905cc8a5e66df7b42c5afbd4dba5e0df61a05902d4"
+    },
+    {
+      "path": "scripts/clinical-integration-preflight.mjs",
+      "bytes": 1119,
+      "sha256": "056ab8d69b430b6808373c86c6b77a5ee1ce4ff9c284a2b0ed48bc94395e2174"
+    },
+    {
+      "path": "scripts/clinical-rls.test.mjs",
+      "bytes": 1951,
+      "sha256": "3c2343516b9f90d77702fd9770ecd717d708420c4da7cfc5a347a73cf430ee4a"
+    },
+    {
+      "path": "scripts/company-profile.test.mjs",
+      "bytes": 3571,
+      "sha256": "4b50a6b92002e65837764c594291b2db8c24c1ce48f31b7eb56bca2ee193937c"
+    },
+    {
+      "path": "scripts/consultation-candidate.test.mjs",
+      "bytes": 1834,
+      "sha256": "cd2ee0a16d543ed6f6ff0a7fe915ab106deaeae0b30bac8d529c6e80faa9c129"
+    },
+    {
+      "path": "scripts/consultation-db.test.mjs",
+      "bytes": 4545,
+      "sha256": "d2c6d3ab6c4d7d40990912a481320e3f8ac2f2a53178b0fd1e8cab70ec620972"
+    },
+    {
+      "path": "scripts/consultation-room-policy.test.mjs",
+      "bytes": 1143,
+      "sha256": "a91575db73ab0b110962930815c045e87012589a2c9872c808a75b099379b3fe"
+    },
+    {
+      "path": "scripts/consultation-session-policy.test.mjs",
+      "bytes": 2168,
+      "sha256": "a0a9f2c9924c10b29582378faac39460783f379ad51bd4035e21b9559356fcbc"
     },
     {
       "path": "scripts/create-release-manifest.mjs",
-      "bytes": 1172,
-      "sha256": "d5b7d05e6ea526e6bb252cf5dc07aa4d7d03137788c486d055a55135a6a519ab"
+      "bytes": 1186,
+      "sha256": "55ec4f19d69d966ec971ad0337e6e1b289289f853ad64d3b97077717120c2706"
+    },
+    {
+      "path": "scripts/editor-dossier.test.mjs",
+      "bytes": 2692,
+      "sha256": "5447eef9b21fdc14245c54f5253833318eed8aac4702b795d870137767963526"
+    },
+    {
+      "path": "scripts/managed-clinic-records.test.mjs",
+      "bytes": 4230,
+      "sha256": "bc4c244be4f5a41db4bd5a4262fd5fc63a1117336f539e16d35edeb83e6cc30d"
+    },
+    {
+      "path": "scripts/phase1-security.test.mjs",
+      "bytes": 2987,
+      "sha256": "40c24a4a7dffbcecdc6553119c2bf098f7f5b8938ec9e97c36200027ec5e19b1"
+    },
+    {
+      "path": "scripts/practice-access.test.mjs",
+      "bytes": 1207,
+      "sha256": "49ca0c2021bb56f44b05a9ea3913ce7ab0806537be8615c94611dfb9714374e4"
+    },
+    {
+      "path": "scripts/registration-category.test.mjs",
+      "bytes": 26678,
+      "sha256": "e26f6fce9dc49690fa345d80e1b49c2c5f705ca41142f0442acffaa9e5019cdf"
     },
     {
       "path": "scripts/release-gate.mjs",
@@ -545,9 +2085,34 @@
       "sha256": "983146064fdc32155c3c68f348a2415da56bf8fe7874e739e2c55c8513fb7020"
     },
     {
+      "path": "scripts/run-clinical-qa.sh",
+      "bytes": 1183,
+      "sha256": "199247e593ef712d7c76e393fd3a80228c1df5f7e2630ce68906d131e0318f23"
+    },
+    {
+      "path": "scripts/site-content.test.mjs",
+      "bytes": 5286,
+      "sha256": "f683698aefbbdac8f864daa41af6f691ca2f3533bbe5d35851abeacbed3d8a53"
+    },
+    {
       "path": "scripts/source.test.mjs",
-      "bytes": 7169,
-      "sha256": "100f2f651f7b5d80570c03471ace3d6cd4ef78cb13cae65522dd3cc078dec44f"
+      "bytes": 45810,
+      "sha256": "ab71a9cc7d8aba699d723b5db69228b738b63f71a9aa790f90b8fde32145fe79"
+    },
+    {
+      "path": "scripts/vet-appointment-engine.test.mjs",
+      "bytes": 13754,
+      "sha256": "f33dfafc66cd88fcdb504a5fbe395cb8464184fabcb9d4a7accd5e4fe04864ac"
+    },
+    {
+      "path": "scripts/veterinary-credential.test.mjs",
+      "bytes": 3629,
+      "sha256": "b50da7325dd7815403d44e22b8c56fcc4f2381adebc942e3d725b4685cfc6fd3"
+    },
+    {
+      "path": "scripts/workspace-navigation.test.mjs",
+      "bytes": 3933,
+      "sha256": "027ce34b1979ac8ef3f75f6d5004a01017461b116a261e91c3106e520ca14ab2"
     },
     {
       "path": "START-HERE.md",
@@ -595,6 +2160,301 @@
       "sha256": "27a16e941389e9e8943bf2e96d03a36b03840bcaf8582145f4fdb6e513ba91ac"
     },
     {
+      "path": "supabase/migrations/202608270001_harden_veterinarian_pvmc_verification.sql",
+      "bytes": 667,
+      "sha256": "06c6b98d7df7cc7ecd668f7011e28dd002fabba3845600bca6443b68bc75baa3"
+    },
+    {
+      "path": "supabase/migrations/202608280001_professional_identity_foundation.sql",
+      "bytes": 2214,
+      "sha256": "5c3d20e479cf27b5829baf1350ca1961bc231543b8fc397f961be89574d023df"
+    },
+    {
+      "path": "supabase/migrations/202608280002_company_membership_foundation.sql",
+      "bytes": 7743,
+      "sha256": "5967f42c2a3419733d9337f7a15423bd06adec190d1f5337ca08ddbdef974818"
+    },
+    {
+      "path": "supabase/migrations/202608280003_company_membership_permissions.sql",
+      "bytes": 19426,
+      "sha256": "5b566507ea5a309656e85ade4a4636cde70882b9907f40d3fb7ad8cfbafdf7f2"
+    },
+    {
+      "path": "supabase/migrations/202608280004_professional_company_linkage.sql",
+      "bytes": 16231,
+      "sha256": "0a352e0fb2d86f9681d1f14244a52d731ebf4ae6016d2675b65ee6b0d4c31f60"
+    },
+    {
+      "path": "supabase/migrations/202608280005_generic_master_foundation.sql",
+      "bytes": 10841,
+      "sha256": "44be6fc2e887163b4b2ecaa725a2c4a350ca172e8b2e9eb361aba16f7de8dc16"
+    },
+    {
+      "path": "supabase/migrations/202608280006_product_knowledge_hardening.sql",
+      "bytes": 13896,
+      "sha256": "8f78b0c0f9d2d406904be2058353e7ee274019937d63edb59fa8aa8e653a06e6"
+    },
+    {
+      "path": "supabase/migrations/202608290001_product_evidence_foundation.sql",
+      "bytes": 20358,
+      "sha256": "0772b5856155010b9d8aff916f5f755c33397fa4302fff658fd0aa88b0e1132c"
+    },
+    {
+      "path": "supabase/migrations/202608290002_product_evidence_fk_hardening.sql",
+      "bytes": 2750,
+      "sha256": "6868f24350efddd87b2b6ffa2c571c0b8bf28cef3e4f33fac4efd5bb75b143d3"
+    },
+    {
+      "path": "supabase/migrations/202608290003_jobs_company_membership_foundation.sql",
+      "bytes": 9221,
+      "sha256": "54ba961fdb1f37d729b1e403f0b8b31df6dc4353166066c9473fdabc99db439e"
+    },
+    {
+      "path": "supabase/migrations/202608290004_jobs_moderation_insert_hardening.sql",
+      "bytes": 4293,
+      "sha256": "d15b05e0d09c6b2c2e98815943e903264ec1ead5a535596aadcdda7ecd37b9c6"
+    },
+    {
+      "path": "supabase/migrations/202608290005_job_application_workflow_hardening.sql",
+      "bytes": 7393,
+      "sha256": "23a9c23ae86829cf5360786a9f3597bb69fd306c9c799833f2affab746403967"
+    },
+    {
+      "path": "supabase/migrations/202608290006_clinic_review_hardening.sql",
+      "bytes": 4202,
+      "sha256": "ee681f5b8ffcfa0071ba2035f2ac0de235bfef8405b99d0b94a0fd4552f0de3a"
+    },
+    {
+      "path": "supabase/migrations/202608290007_clinic_membership_foundation.sql",
+      "bytes": 19002,
+      "sha256": "73e341998e3096f0f06f6f5db65572d73bd8502b124ccad941e8d5c63b9589f3"
+    },
+    {
+      "path": "supabase/migrations/202608290008_clinic_services_foundation.sql",
+      "bytes": 8895,
+      "sha256": "e151a280749d63650a3fed88bc7d56a2bc583ee8de462724097bbc6b55d70f6d"
+    },
+    {
+      "path": "supabase/migrations/202608290009_v1_final_security_hardening.sql",
+      "bytes": 10655,
+      "sha256": "db73f780f01533efbed36f2530a190ec15e0f76dcd8c3de768ab9f7ebe1afbca"
+    },
+    {
+      "path": "supabase/migrations/202608290010_v1_company_workspace_bridge.sql",
+      "bytes": 22925,
+      "sha256": "f864fe168f9a401713465d985dfbb41995c16b12b8432eb66a2309ae5cf576ad"
+    },
+    {
+      "path": "supabase/migrations/202608290011_restrict_legacy_company_mapping_helper",
+      "bytes": 374,
+      "sha256": "6484cb17c8ea9dbe3f0729cd8c33f8c1dbabdd82b863d93c1e951bca5faeca3c"
+    },
+    {
+      "path": "supabase/migrations/202608300001_profile_standardization.sql",
+      "bytes": 1836,
+      "sha256": "9cad65ca148bcd018c06117e9b08f68063ea6a4e9a6b20ee75b5de2748f02ae9"
+    },
+    {
+      "path": "supabase/migrations/202608300002_workspaces_and_media.sql",
+      "bytes": 8256,
+      "sha256": "07637e6057cdbad3a8d482f75719957aead731aaa56179fdfb491d056b27d9b6"
+    },
+    {
+      "path": "supabase/migrations/202608300003_master_closure_operations.sql",
+      "bytes": 32924,
+      "sha256": "b215d8d91c62d4c8210590a14bb6b4016c0b4b626003ccbb77c4ed01a608504f"
+    },
+    {
+      "path": "supabase/migrations/202608300004_release_closure_uploads.sql",
+      "bytes": 7446,
+      "sha256": "2fe830496368b1ab9ebb1c0ea0d5b896660602cb13a6300c86d214f63f05f2f3"
+    },
+    {
+      "path": "supabase/migrations/202608310001_clinic_availability_and_team_closure.sql",
+      "bytes": 6004,
+      "sha256": "92416e789442dd0534a8d57cc1bc2fab0fc119dd5d19b13771f40824272595e5"
+    },
+    {
+      "path": "supabase/migrations/20261022160740_job_recruitment_territories_20261022.sql",
+      "bytes": 10017,
+      "sha256": "02f75b34beb0809c53b299c96678e3783f3711f0b7f88a7cb2d69d963da00207"
+    },
+    {
+      "path": "supabase/migrations/20261022163519_job_location_optional_levels_20261022.sql",
+      "bytes": 950,
+      "sha256": "161f8a5a2a4d73e8ae2005b2ed5592e27d1ffa03d5029ab707b41af6c35a8364"
+    },
+    {
+      "path": "supabase/migrations/20261022164537_geo_district_reference_seed_20261022.sql",
+      "bytes": 5489,
+      "sha256": "ba3c4f551d379a32a59feef5c52deaaa3b5e9fb509b7289bdca1371c973f7ef3"
+    },
+    {
+      "path": "supabase/migrations/20261023065621_job_master_suggestions_review_outbox_20261023.sql",
+      "bytes": 5543,
+      "sha256": "229eb725a23ec97e8ba310f431c70f0c4777e6a76811838b7aeb2cec296d222a"
+    },
+    {
+      "path": "supabase/migrations/20261023071009_approved_city_reference_options_20261023.sql",
+      "bytes": 1232,
+      "sha256": "c7274d942111a4c5fa49d34cdec420708efefeadf77fc3688eb7eedd7781803d"
+    },
+    {
+      "path": "supabase/migrations/20261023071532_queue_existing_pending_jobs_20261023.sql",
+      "bytes": 280,
+      "sha256": "8356b5047216628ccc3ac4bb2815c4a57bd35f68dad10dbf7161bf62f8b17009"
+    },
+    {
+      "path": "supabase/migrations/20261023093527_job_cv_application_images_20261023.sql",
+      "bytes": 3626,
+      "sha256": "f9cff74fc4d86e13b2e717954ed540d3e3e74ec5665c14040f2c5da6f4e6176b"
+    },
+    {
+      "path": "supabase/migrations/20261023093710_job_application_cv_employer_access_20261023.sql",
+      "bytes": 361,
+      "sha256": "475203005612d736795633d5f40a1a2ea8a38b9ffd8e9b4cfdcbb71e25b70e47"
+    },
+    {
+      "path": "supabase/migrations/20261023102527_guest_job_cv_email_verification_20261023.sql",
+      "bytes": 2870,
+      "sha256": "44cfd1ab106ac3847ff712ad9237f4c6a7c9effc576ba737d85c14fd6080885d"
+    },
+    {
+      "path": "supabase/migrations/20261023103508_allow_image_cv_in_career_bucket_20261023.sql",
+      "bytes": 391,
+      "sha256": "817cdd43162b74215d3b693a1be2292e5c0364297d941d49f3e5ad7c28eb35ec"
+    },
+    {
+      "path": "supabase/migrations/20261023105536_guest_cv_login_only_lockdown.sql",
+      "bytes": 482,
+      "sha256": "7547a50a06e67cadc431a7d2eade50ff16bc004f2f6fb816085f1f9779920acc"
+    },
+    {
+      "path": "supabase/migrations/20261027120000_private_registration_evidence.sql",
+      "bytes": 10381,
+      "sha256": "d17f34f2646d04b4a543f42d04d028f3e1c93fe31fe9906c601369a83f048b85"
+    },
+    {
+      "path": "supabase/migrations/20261027130000_registration_clinic_profile_fields.sql",
+      "bytes": 1104,
+      "sha256": "af831e9e8234195739cd7ff7fa2ded618c67f1a469d12b2ee1a5bdbc53e4af73"
+    },
+    {
+      "path": "supabase/migrations/20261027140000_registration_profile_details.sql",
+      "bytes": 2653,
+      "sha256": "03d4c50a74d6f22b67124e953b824e6e4a6503a01c1fa928c954e979bac7a9c4"
+    },
+    {
+      "path": "supabase/migrations/20261027150000_public_clinic_service_cities.sql",
+      "bytes": 571,
+      "sha256": "70b9fd83d634bed96d128a4eeac0b691e5f198e22206093e477896aa4762c728"
+    },
+    {
+      "path": "supabase/migrations/202610280001_registration_review_workflow.sql",
+      "bytes": 22407,
+      "sha256": "b4aea95c8b4a804144b927595104b152526fa37a9a98984013ebaa682acb42fb"
+    },
+    {
+      "path": "supabase/migrations/20261101073352_registration_completion_dependencies_repair.sql",
+      "bytes": 36538,
+      "sha256": "5db3d971f0352b2d42eb84bf43dd67e626f215f7876345f119a49aa6535a4e5b"
+    },
+    {
+      "path": "supabase/migrations/20261101073714_job_seeker_preferences_alerts.sql",
+      "bytes": 9426,
+      "sha256": "1642883bb90770a5847af065e6fe02895ea19dfc09e76616c84b5bc025aede0c"
+    },
+    {
+      "path": "supabase/migrations/20261101083011_private_career_cover_letter.sql",
+      "bytes": 1457,
+      "sha256": "90788ab3a53c01883f37731be0fb57c513675598909090ca13577b62d359495b"
+    },
+    {
+      "path": "supabase/migrations/20261101162000_separate_clinic_publication_from_registration.sql",
+      "bytes": 21494,
+      "sha256": "adefa6466d5ef3ace948148fe18d57589227ea5ba27b0137dbfb7fca16f38709"
+    },
+    {
+      "path": "supabase/migrations/202611030003_clinic_schedule_date_exceptions.sql",
+      "bytes": 3427,
+      "sha256": "cfa52862dcdc541012cb8df1649e4520b3f942da9c41009f75d84c103f250714"
+    },
+    {
+      "path": "supabase/migrations/20261103070000_unified_company_profile_supplement.sql",
+      "bytes": 11308,
+      "sha256": "bfcdcac39300afbe6c7aa18ed445de693a3d3be5a5f6c5ad284e5a76557c59e4"
+    },
+    {
+      "path": "supabase/migrations/20261103083500_job_application_activity.sql",
+      "bytes": 1978,
+      "sha256": "949e5cd3dafa1d93020088717ec57606d5f98491bb1944a36686013854f49e53"
+    },
+    {
+      "path": "supabase/migrations/202611200001_public_team_profiles.sql",
+      "bytes": 3473,
+      "sha256": "c87e4362d596c3c5616c6184d31487b7c0aa4cdf55443724045bedb90c062abd"
+    },
+    {
+      "path": "supabase/migrations/202611200002_website_editor_permission_compatibility.sql",
+      "bytes": 415,
+      "sha256": "a4f44a867278ae9ecad84081e99662e9f9ac6d631a2b80d9942dc62da6fbfa5f"
+    },
+    {
+      "path": "supabase/migrations/202611200003_site_content_schema_v2_compatibility.sql",
+      "bytes": 3742,
+      "sha256": "2b085c5f34163e253cfddf1658cd32e6222a41bbc73e4ec6e6a151b5c0e33068"
+    },
+    {
+      "path": "supabase/migrations/202611200004_team_access_privileges.sql",
+      "bytes": 199,
+      "sha256": "7184ced412485b3c734e0beaf23e51b610bfe5ee645011691f116fba20505733"
+    },
+    {
+      "path": "supabase/migrations/202611200005_team_profile_design_seo.sql",
+      "bytes": 1219,
+      "sha256": "0d58794b86a19deb1764b93cdcb37b32245e41a848ce0436a665b7afd8a7e583"
+    },
+    {
+      "path": "supabase/migrations/202611200006_team_super_admin_only.sql",
+      "bytes": 1904,
+      "sha256": "a29207228c477bcb80d2207e60ee77c42d96786bca0f10005e0bda0e7baf099f"
+    },
+    {
+      "path": "supabase/migrations/20261125000300_private_registered_directory_contacts.sql",
+      "bytes": 1554,
+      "sha256": "bd14694ec79d5a6c353fd2b8c813de416548cb713ba46c5d59778613b572f080"
+    },
+    {
+      "path": "supabase/migrations/20261125000400_managed_clinic_records.sql",
+      "bytes": 6637,
+      "sha256": "5fbbe33cded09591fd6a13b3f16975be4165236162dcdbd3e492e29f4d941e6d"
+    },
+    {
+      "path": "supabase/migrations/20261125000500_clinic_archive_lifecycle.sql",
+      "bytes": 1158,
+      "sha256": "2b75894fe8cc3e9c0c31fc3d06de61f130c4883cebbbd64d0a419709df0a8f36"
+    },
+    {
+      "path": "supabase/migrations/20261125000600_require_clinic_booking_login.sql",
+      "bytes": 416,
+      "sha256": "4dd9b90ab0baee477281fbbe4cc70c973376145b17a8560704227da1355165ac"
+    },
+    {
+      "path": "supabase/migrations/20261127123000_consultation_foundation.sql",
+      "bytes": 4741,
+      "sha256": "510f293757a0b7b607493137027472d1befbf38c2cbd67a221b9096cbabb63d2"
+    },
+    {
+      "path": "supabase/migrations/20261127183000_consultation_operations.sql",
+      "bytes": 14371,
+      "sha256": "976137b9294225364dea0f62cf32cd04f435bcb1d246e9f74b3164412bd80fbb"
+    },
+    {
+      "path": "supabase/migrations/20261129194728_vet_appointment_engine_core.sql",
+      "bytes": 51362,
+      "sha256": "9a1071805c5a9830d10add1f38ab05e0e00e05301d0f959de2237ce4983ea536"
+    },
+    {
       "path": "supabase/preflight/20260824_post_migration_validation.sql",
       "bytes": 1650,
       "sha256": "bc0a2cd840435e31feccde75277de251de13bef6de161a7940a38ca8f00532b2"
@@ -605,6 +2465,11 @@
       "sha256": "920e9484f4e9442c4be620c30ac91b64a02d2967bc8d0f2df11dcdcb2f7d72b0"
     },
     {
+      "path": "supabase/RELEASE-CLOSURE-PREFLIGHT.sql",
+      "bytes": 1731,
+      "sha256": "a64c91273c1b8445417bb989fb71d683e5275ad64055a7aaf7d47ef440b50c69"
+    },
+    {
       "path": "tsconfig.json",
       "bytes": 666,
       "sha256": "be18523b23b78b6e1a876ddd107d330f0168bddf09d751b57e0b5edce69c66f3"
@@ -613,6 +2478,26 @@
       "path": "types/index.ts",
       "bytes": 1070,
       "sha256": "54dc8dfc29c811136b0241fb19679e85d669933aad6fd046c6bc332e2d9b7e1d"
+    },
+    {
+      "path": "UPDATE-INSTRUCTIONS.txt",
+      "bytes": 2253,
+      "sha256": "581e18a55783d4be9effffb861f553f43406726113e4a206c845ff7a0895a762"
+    },
+    {
+      "path": "vercel.json",
+      "bytes": 166,
+      "sha256": "e1c18d1047ef31702e4d7676b3295fc3ab7e4abbf2a06a8d8bbc445dd7d7907a"
+    },
+    {
+      "path": "vetconnect-batch1-workspaces-2026-08-30.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "VetConnect-Source-Update (1).patch",
+      "bytes": 41598,
+      "sha256": "37f7faf0467149d4b7d3b182aeab749139b8a66d6b6f8b4419b25cb0244ec11d"
     }
   ]
 }
