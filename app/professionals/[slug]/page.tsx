@@ -162,7 +162,7 @@ export default async function ProfessionalDetailPage({ params }: { params: Promi
               <span>{profile.professional_type}</span>
               <span>{profile.city || "Pakistan"}</span>
               <span>{profile.years_experience} years experience</span>
-              {profile.profile_verified && <span>VetConnect verified</span>}
+              {profile.profile_verified && <span>Vet‑Connect Verified</span>}
             </div>
           </div>
         </div>

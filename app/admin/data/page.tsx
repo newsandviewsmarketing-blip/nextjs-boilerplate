@@ -61,6 +61,8 @@ export default async function AdminDataPage({ searchParams }: { searchParams: Pr
         </form>
 
         <div className="management-links master-data-filters">
+          <a className="button button-secondary" href={`/admin/data/export${selected === "all" ? "" : `?category=${encodeURIComponent(selected)}`}`}>Download option list (CSV)</a>
+          <a className="button button-secondary" href="/admin/data/export?category=institution-reference">Download institution reference (CSV)</a>
           <a className={`button ${selected === "all" ? "button-primary" : "button-secondary"}`} href="/admin/data">All</a>
           {masterDataCategories.map(([value,label]) => <a className={`button ${selected === value ? "button-primary" : "button-secondary"}`} href={`/admin/data?category=${encodeURIComponent(value)}`} key={value}>{label}</a>)}
         </div>

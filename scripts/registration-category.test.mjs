@@ -208,7 +208,7 @@ test("Additional DVM qualifications retain paired institutions without granting 
  assert.equal(result.error,undefined);
  assert.equal(result.data.pvmc_number,undefined);
  assert.deepEqual(Array.from(result.data.additional_qualifications),["MPhil","DVM"]);
- assert.deepEqual(Array.from(result.data.additional_institutions),["UAF","University of Veterinary and Animal Sciences, Lahore"]);
+ assert.deepEqual(Array.from(result.data.additional_institutions),["University of Agriculture, Faisalabad","University of Veterinary and Animal Sciences, Lahore"]);
  form.delete("additional_qualification_index");form.append("additional_qualification_index","0");
  assert.equal(validate(form,"professional","").error,undefined);
 });
