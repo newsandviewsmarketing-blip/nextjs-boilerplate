@@ -1,0 +1,37 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { getCurrentIdentity } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { parseVetServiceForm } from "@/lib/vet-practice-services";
+
+const workspace = "/dashboard/veterinary-services";
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function result(status: string): never {
+  redirect(`${workspace}?service_status=${status}#service-catalog`);
+}
+
+export async function saveVetServiceItem(form: FormData) {
+  const identity = await getCurrentIdentity();
+  if (!identity) redirect("/login?next=%2Fdashboard%2Fveterinary-services");
+  if (!identity.roles.includes("veterinarian") || identity.profile?.account_status !== "active") {
+    redirect("/dashboard");
+  }
+
+  const service = parseVetServiceForm(form);
+  const id = form.get("id");
+  if (!service || (id !== null && (typeof id !== "string" || !uuid.test(id)))) result("invalid");
+
+  const db = await createClient();
+  const save = id === null
+    ? db.from("vet_practice_service_items").insert({ veterinarian_user_id: identity.userId, ...service })
+    : db.from("vet_practice_service_items").update(service).eq("id", id).eq("veterinarian_user_id", identity.userId);
+  const { data, error } = await save.select("id").maybeSingle();
+  if (error || !data) result("unavailable");
+
+  revalidatePath(workspace);
+  revalidatePath(`/vets/${identity.userId}`);
+  result("saved");
+}
