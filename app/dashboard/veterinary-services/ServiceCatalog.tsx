@@ -12,7 +12,7 @@ export default async function ServiceCatalog({ status }: { status?: string } = {
 
   const db = await createClient();
   const { data, error } = await db.from("vet_practice_service_items")
-    .select("id,veterinarian_user_id,service_name,sector,specialty,specialty_other,delivery_mode,price_mode,fee_pkr,is_active")
+    .select("id,veterinarian_user_id,service_name,sector,specialty,specialty_other,categories,species,delivery_mode,price_mode,fee_pkr,is_active")
     .eq("veterinarian_user_id", identity.userId)
     .order("created_at", { ascending: false })
     .limit(100);
@@ -21,9 +21,9 @@ export default async function ServiceCatalog({ status }: { status?: string } = {
   return (
     <section id="service-catalog" className="backend-form-card" aria-labelledby="service-catalog-heading">
       <h2 id="service-catalog-heading">My veterinary service catalogue</h2>
-      <p>List services you are authorized to provide. Your veterinary profile supplies the service area. Listings do not change appointment prices or collect payments.</p>
+      <p>Add a separate listing for each sector or separately priced service. Selecting a category or species does not grant authorization to practise. Your veterinary profile supplies the service area. Listings do not change appointment prices or collect payments.</p>
       {status === "saved" && <p role="status">Service saved.</p>}
-      {status === "invalid" && <p role="alert">Check the service name, sector, specialty, delivery method and price before saving again.</p>}
+      {status === "invalid" && <p role="alert">Check the service name, sector, categories, species, delivery method and price before saving again.</p>}
       {status === "unavailable" && <p role="alert">The service could not be saved. Please try again later.</p>}
       {error ? <p role="status">The service catalogue is temporarily unavailable.</p> : <>
         {items.length === 0 && <p>No services added yet.</p>}
