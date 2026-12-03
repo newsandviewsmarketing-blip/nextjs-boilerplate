@@ -49,7 +49,9 @@ create view public.public_vet_practice_service_items with (security_barrier = tr
 select s.id, s.veterinarian_user_id, s.service_name, s.sector, s.delivery_mode, s.price_mode, s.fee_pkr
 from public.vet_practice_service_items s
 join public.public_veterinarians v on v.user_id = s.veterinarian_user_id
-where s.is_active and v.profile_verified and v.pvmc_verified;
+join public.veterinarian_profiles credential on credential.user_id = s.veterinarian_user_id
+where s.is_active and v.profile_verified and v.pvmc_verified
+  and nullif(btrim(credential.pvmc_number), '') is not null;
 
 revoke all on public.public_vet_practice_service_items from public, anon, authenticated;
 grant select on public.public_vet_practice_service_items to anon, authenticated;

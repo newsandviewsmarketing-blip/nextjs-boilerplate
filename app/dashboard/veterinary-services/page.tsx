@@ -20,7 +20,7 @@ export default async function VeterinaryServicesPage({
   const [intent, profile] = await Promise.all([
     db.rpc("get_my_vet_practice_intent"),
     db.from("veterinarian_profiles")
-      .select("verification_status,pvmc_verification_status")
+      .select("verification_status,pvmc_verification_status,pvmc_number")
       .eq("user_id", identity.userId)
       .maybeSingle(),
   ]);
@@ -28,7 +28,8 @@ export default async function VeterinaryServicesPage({
   const preferenceAvailable = !intent.error && typeof intent.data === "boolean";
   const offersServices = preferenceAvailable && intent.data === true;
   const credentialsApproved = profile.data?.verification_status === "approved"
-    && profile.data.pvmc_verification_status === "approved";
+    && profile.data.pvmc_verification_status === "approved"
+    && Boolean(profile.data.pvmc_number?.trim());
   const region = [identity.profile.city, identity.profile.district, identity.profile.province]
     .filter((part): part is string => Boolean(part));
   return (
