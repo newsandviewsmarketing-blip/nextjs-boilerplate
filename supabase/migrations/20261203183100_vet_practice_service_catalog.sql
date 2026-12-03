@@ -11,18 +11,44 @@ create table if not exists public.vet_practice_service_items (
   sector text not null,
   specialty text not null,
   specialty_other text,
-  constraint vet_practice_service_items_sector_specialty_check check (
-    (sector = 'pets' and specialty in ('surgery', 'medicine', 'nutrition', 'preventive_care', 'other'))
-    or     (sector = 'poultry' and specialty in ('flock_health', 'consultancy', 'nutrition', 'biosecurity', 'other'))
-    or     (sector = 'dairy' and specialty in ('herd_health', 'reproduction', 'vaccination', 'nutrition', 'other'))
-    or     (sector = 'livestock' and specialty in ('herd_health', 'medicine', 'reproduction', 'vaccination', 'nutrition', 'other'))
-    or     (sector = 'aquaculture' and specialty in ('fish_health', 'production_advisory', 'water_quality', 'nutrition', 'other'))
-    or     (sector = 'agriculture' and specialty in ('farm_advisory', 'farm_management', 'biosecurity', 'other'))
-    or     (sector = 'other' and specialty in ('other'))
+  categories text[] not null,
+  species text[] not null,
+  constraint vet_practice_service_items_categories_check check (
+    coalesce(array_ndims(categories) = 1, false)
+    and array_lower(categories, 1) = 1
+    and cardinality(categories) between 1 and 8
+    and array_position(categories, null) is null
+    and specialty = categories[1]
+    and categories <@ case sector
+      when 'pets' then array['diagnostics', 'surgery', 'medicine', 'nutrition', 'preventive_care', 'other']::text[]
+      when 'poultry' then array['flock_health', 'consultancy', 'nutrition', 'biosecurity', 'other']::text[]
+      when 'dairy' then array['diagnostics', 'herd_health', 'reproduction', 'vaccination', 'nutrition', 'other']::text[]
+      when 'livestock' then array['diagnostics', 'herd_health', 'medicine', 'reproduction', 'vaccination', 'nutrition', 'other']::text[]
+      when 'aquaculture' then array['fish_health', 'production_advisory', 'water_quality', 'nutrition', 'other']::text[]
+      when 'agriculture' then array['farm_advisory', 'farm_management', 'biosecurity', 'other']::text[]
+      when 'other' then array['other']::text[]
+      else array[]::text[]
+    end
+  ),
+  constraint vet_practice_service_items_species_check check (
+    coalesce(array_ndims(species) = 1, false)
+    and array_lower(species, 1) = 1
+    and cardinality(species) between 1 and 8
+    and array_position(species, null) is null
+    and species <@ case sector
+      when 'pets' then array['dogs', 'cats', 'rabbits', 'pet_birds', 'other_pets']::text[]
+      when 'poultry' then array['chickens', 'ducks', 'turkeys', 'quail', 'other_poultry']::text[]
+      when 'dairy' then array['cattle', 'buffalo', 'goats', 'sheep']::text[]
+      when 'livestock' then array['cattle', 'buffalo', 'goats', 'sheep', 'camels', 'equines', 'other_livestock']::text[]
+      when 'aquaculture' then array['finfish', 'shrimp', 'other_aquatic']::text[]
+      when 'agriculture' then array['not_species_specific']::text[]
+      when 'other' then array['not_species_specific', 'other_animals']::text[]
+      else array[]::text[]
+    end
   ),
   constraint vet_practice_service_items_other_check check (
-    (specialty <> 'other' and specialty_other is null)
-    or (specialty = 'other' and specialty_other is not null
+    (not ('other' = any(categories)) and specialty_other is null)
+    or (('other' = any(categories)) and specialty_other is not null
         and char_length(specialty_other) between 3 and 60
         and specialty_other = btrim(specialty_other)
         and specialty_other !~ '[[:cntrl:]]')
@@ -44,8 +70,8 @@ create index if not exists vet_practice_service_items_owner_created_idx
 alter table public.vet_practice_service_items enable row level security;
 revoke all on public.vet_practice_service_items from public, anon, authenticated;
 grant select on public.vet_practice_service_items to authenticated;
-grant insert (veterinarian_user_id,service_name,sector,specialty,specialty_other,delivery_mode,price_mode,fee_pkr,is_active),
-      update (service_name,sector,specialty,specialty_other,delivery_mode,price_mode,fee_pkr,is_active)
+grant insert (veterinarian_user_id,service_name,sector,specialty,specialty_other,categories,species,delivery_mode,price_mode,fee_pkr,is_active),
+      update (service_name,sector,specialty,specialty_other,categories,species,delivery_mode,price_mode,fee_pkr,is_active)
   on public.vet_practice_service_items to authenticated;
 
 create policy vet_practice_service_items_owner_read on public.vet_practice_service_items
@@ -64,7 +90,7 @@ create policy vet_practice_service_items_owner_update on public.vet_practice_ser
 -- Only the existing reviewed, opted-in veterinary directory may supply the provider.
 -- This projection grants no access to inactive items or to private profile/account data.
 create view public.public_vet_practice_service_items with (security_barrier = true) as
-select s.id, s.veterinarian_user_id, s.service_name, s.sector, s.specialty, s.specialty_other, s.delivery_mode, s.price_mode, s.fee_pkr
+select s.id, s.veterinarian_user_id, s.service_name, s.sector, s.specialty, s.specialty_other, s.delivery_mode, s.price_mode, s.fee_pkr, s.categories, s.species
 from public.vet_practice_service_items s
 join public.public_veterinarians v on v.user_id = s.veterinarian_user_id
 join public.veterinarian_profiles credential on credential.user_id = s.veterinarian_user_id
