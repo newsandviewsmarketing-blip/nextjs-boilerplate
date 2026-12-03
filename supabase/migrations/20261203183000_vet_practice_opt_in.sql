@@ -110,6 +110,7 @@ from public.veterinarian_profiles v join public.profiles p on p.id=v.user_id
 left join public.vet_practice_preferences vet_choice on vet_choice.user_id=v.user_id
 left join public.registration_profile_details vet_registration on vet_registration.user_id=v.user_id
 where p.account_status='active' and v.verification_status='approved' and v.pvmc_verification_status='approved'
+  and v.pvmc_number ~ '[^[:space:]]'
   and coalesce(vet_choice.offers_services,
     case when jsonb_typeof(vet_registration.category_details->'offer_veterinary_services')='boolean'
       then (vet_registration.category_details->>'offer_veterinary_services')::boolean
@@ -124,6 +125,7 @@ from public.managed_people m
 left join public.vet_practice_preferences managed_choice on managed_choice.user_id=m.claimed_by
 left join public.registration_profile_details managed_registration on managed_registration.user_id=m.claimed_by
 where profile_kind='veterinarian' and is_published and verification_status='approved' and pvmc_verification_status='approved'
+  and m.pvmc_number ~ '[^[:space:]]'
   and coalesce(managed_choice.offers_services,
     case when jsonb_typeof(managed_registration.category_details->'offer_veterinary_services')='boolean'
       then (managed_registration.category_details->>'offer_veterinary_services')::boolean
@@ -138,14 +140,15 @@ returns boolean language sql stable security definer set search_path='' as $$
     select 1 from public.managed_people m where m.id=p_managed_id
       and m.profile_kind='veterinarian' and m.is_published
       and m.verification_status='approved' and m.pvmc_verification_status='approved'
+      and m.pvmc_number ~ '[^[:space:]]'
       and (m.claimed_by is null or private.vet_practice_intent(m.claimed_by))
   )
 $$;
 revoke all on function private.managed_veterinarian_publicly_visible(uuid) from public, anon, authenticated;
 grant execute on function private.managed_veterinarian_publicly_visible(uuid) to anon, authenticated;
 
--- A claimed staff record must not bypass an account holder's opt-out via the
--- anonymous table API. Existing staff review access stays available.
+-- A staff record must not bypass a missing PVMC number or a linked vet's
+-- opt-out via the anonymous API. Existing staff review access stays available.
 create policy managed_veterinarian_practice_intent_anon on public.managed_people
   as restrictive for select to anon
   using (profile_kind<>'veterinarian' or private.managed_veterinarian_publicly_visible(id));
@@ -168,9 +171,9 @@ alter policy veterinarian_appointment_availability_owner_update on public.veteri
 alter policy veterinarian_appointment_exceptions_owner_manage on public.veterinarian_appointment_exceptions
   with check (veterinarian_user_id=(select auth.uid()) and private.current_veterinarian_has_active_credential());
 
--- Booking and public presence require a real PVMC registration number in
--- addition to the existing approval flags. Audit legacy directory-only records
--- without a number separately; do not rewrite their credentials here.
+-- Public listing, booking and presence require a recorded PVMC number plus
+-- approval. Incomplete legacy records are hidden, not rewritten or deleted.
+-- Allied professional profiles and existing authorized visit history are unchanged.
 
 
 create or replace view public.public_veterinarian_appointment_offers with (security_barrier=true) as
