@@ -263,6 +263,8 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     assert.equal((await reviewedRequest(offers[0].revision)).rows[0].id,booked,"identical retries return existing snapshot");
     await assert.rejects(reviewedRequest(offers[0].revision,"cats"),/already bound/);
     assert.deepEqual((await getSnapshot()).rows[0],before,"old visits keep original service and fee");
+    await login(vet);
+    await assert.rejects(db.query("select public.confirm_veterinarian_appointment($1)",[booked]),/no longer matches the reviewed offer/);
   } finally {
     await db.close();
   }

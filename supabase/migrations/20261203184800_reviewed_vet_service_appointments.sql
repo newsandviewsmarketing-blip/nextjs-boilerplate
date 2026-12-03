@@ -24,7 +24,7 @@ create function public.review_vet_practice_service_scope(p_offer_id uuid,p_speci
 returns void language plpgsql security definer set search_path='' as $$
 declare v_actor uuid := auth.uid(); v_offer public.vet_practice_service_items%rowtype;
 begin
-  if v_actor is null or not public.has_admin_permission('regulatory.review') then
+  if v_actor is null or not coalesce(public.has_admin_permission('regulatory.review'),false) then
     raise exception 'Regulatory review permission is required';
   end if;
   if p_species is null or p_decision is null or p_decision not in ('approved','revoked') or coalesce(char_length(btrim(p_reason)),0) not between 25 and 1000 then
@@ -59,7 +59,7 @@ create function public.list_vet_practice_service_scope_queue()
 returns table(offer_id uuid, provider_name text, service_name text, species text, review_state text)
 language plpgsql stable security definer set search_path='' as $$
 begin
-  if auth.uid() is null or not public.has_admin_permission('regulatory.review') then
+  if auth.uid() is null or not coalesce(public.has_admin_permission('regulatory.review'),false) then
     raise exception 'Regulatory review permission is required';
   end if;
   return query
@@ -218,7 +218,7 @@ begin
     v_requester,p_veterinarian_user_id,v_start,v_end,'Asia/Karachi','requested',v_duration,coalesce(v_fee,0),
     'online',left(btrim(p_contact_name),160),nullif(btrim(p_contact_email),''),nullif(btrim(p_contact_phone),''),
     nullif(left(btrim(coalesce(p_animal_species,'')),80),''),btrim(p_reason),p_idempotency_key,p_offer_id,
-    jsonb_build_object('name',v_offer.service_name,'sector',v_offer.sector,'species',p_animal_species,'delivery','online','fee_pkr',v_fee,'currency','PKR')
+    jsonb_build_object('name',v_offer.service_name,'sector',v_offer.sector,'species',p_animal_species,'delivery','online','fee_pkr',v_fee,'currency','PKR','revision',p_expected_revision)
   ) on conflict (requester_id,idempotency_key) where idempotency_key is not null do nothing;
   select * into v_existing from public.vet_appointments
    where requester_id=v_requester and idempotency_key=p_idempotency_key;
@@ -236,5 +236,72 @@ end;
 $$;
 revoke all on function public.request_reviewed_vet_service_appointment(uuid,uuid,date,time,uuid,text,text,text,text,text,text) from public, anon, authenticated;
 grant execute on function public.request_reviewed_vet_service_appointment(uuid,uuid,date,time,uuid,text,text,text,text,text,text) to authenticated;
+
+-- Recheck before confirmation of a newly requested selected service only.
+create or replace function public.confirm_veterinarian_appointment(p_appointment_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_actor uuid:=auth.uid();
+  v_appointment public.vet_appointments%rowtype;
+  v_availability public.veterinarian_appointment_availability%rowtype;
+  v_exception record;
+  v_enabled boolean:=false;
+  v_is_closed boolean:=false;
+  v_opens time;
+  v_closes time;
+  v_break_start time;
+  v_break_end time;
+  v_local_start timestamp;
+  v_local_end timestamp;
+begin
+  if v_actor is null then raise exception 'Authentication required'; end if;
+  select * into v_appointment from public.vet_appointments where id=p_appointment_id for update;
+  if not found or v_appointment.clinic_request_id is not null then raise exception 'Independent appointment request not found'; end if;
+  if v_appointment.veterinarian_user_id<>v_actor then raise exception 'Not authorized to confirm this appointment'; end if;
+  if v_appointment.status<>'requested' then raise exception 'Appointment request is no longer awaiting confirmation'; end if;
+  if not private.veterinarian_has_active_credential(v_actor)
+    or not private.vet_appointment_opted_in(v_actor)
+    then raise exception 'Veterinarian is not currently eligible to accept appointments'; end if;
+  if v_appointment.service_offer_id is not null and not exists (
+    select 1 from public.public_reviewed_vet_service_offers offer
+    where offer.id=v_appointment.service_offer_id
+      and offer.veterinarian_user_id=v_actor
+      and offer.species=v_appointment.animal_species
+      and offer.revision=v_appointment.service_offer_snapshot->>'revision'
+  ) then raise exception 'This service no longer matches the reviewed offer; request a new appointment'; end if;
+  v_local_start:=v_appointment.starts_at at time zone 'Asia/Karachi';
+  v_local_end:=v_appointment.ends_at at time zone 'Asia/Karachi';
+  select * into v_availability from public.veterinarian_appointment_availability a
+   where a.veterinarian_user_id=v_actor and a.day_of_week=extract(dow from v_local_start)::smallint;
+  v_enabled:=coalesce(v_availability.is_open and v_availability.appointment_enabled,false);
+  v_opens:=v_availability.opens_at; v_closes:=v_availability.closes_at;
+  v_break_start:=v_availability.break_start; v_break_end:=v_availability.break_end;
+  select e.is_closed,e.opens_at,e.closes_at,e.appointment_enabled into v_exception
+    from public.veterinarian_appointment_exceptions e
+   where e.veterinarian_user_id=v_actor and e.exception_date=v_local_start::date;
+  if found then
+    v_is_closed:=v_exception.is_closed; v_enabled:=not v_exception.is_closed and v_exception.appointment_enabled;
+    v_opens:=v_exception.opens_at; v_closes:=v_exception.closes_at; v_break_start:=null; v_break_end:=null;
+  end if;
+  if v_is_closed or not v_enabled or v_opens is null or v_closes is null
+     or v_local_start::time<v_opens or v_local_end::time>v_closes then
+    raise exception 'Appointment no longer fits the veterinarian schedule';
+  end if;
+  if v_break_start is not null and v_local_start::time<v_break_end and v_local_end::time>v_break_start then
+    raise exception 'Appointment no longer fits the veterinarian break';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(v_actor::text,0));
+  if exists(select 1 from public.vet_appointments a where a.veterinarian_user_id=v_actor and a.status='scheduled'
+    and a.id<>v_appointment.id and a.starts_at<v_appointment.ends_at and a.ends_at>v_appointment.starts_at) then
+    raise exception 'This veterinarian already has an appointment during that time';
+  end if;
+  update public.vet_appointments set status='scheduled' where id=v_appointment.id;
+  return v_appointment.id;
+end;
+$$;
 
 commit;

@@ -33,6 +33,14 @@ export default async function VeterinarianAppointmentsPage({ searchParams }: { s
     db.from("vet_appointments").select(fields).gte("starts_at",localMidnight(selectedWeek)).lt("starts_at",localMidnight(weekAfter)).order("starts_at").limit(300),
   ]);
   const appointments = (data ?? []) as Appointment[];
+  const appointmentIds=appointments.map((row)=>row.id);
+  const snapshotResult=appointmentIds.length
+    ? await db.from("vet_appointments").select("id,service_offer_snapshot").in("id",appointmentIds)
+    : {data:[]};
+  const serviceNames=new Map<string,string>();
+  for (const row of snapshotResult.data??[]) {
+    if (typeof row.service_offer_snapshot?.name==="string") serviceNames.set(row.id,row.service_offer_snapshot.name);
+  }
   const calendarAppointments=(weekData??[]) as Appointment[];
   const incoming = appointments.filter(a => a.veterinarian_user_id === identity.userId && a.status === "requested");
   const outgoing = appointments.filter(a => a.requester_id === identity.userId && a.status === "requested");
@@ -47,6 +55,7 @@ export default async function VeterinarianAppointmentsPage({ searchParams }: { s
       <div className="profile-chips"><span>{a.clinic_id?isCustomer?"Your clinic booking":"Clinic booking":isProvider ? "Appointment request" : "Your appointment"}</span><span>{a.status}</span><span>{a.booking_mode.replaceAll("_", " ")}</span></div>
       <h3>{new Date(a.starts_at).toLocaleString("en-PK", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" })} PKT</h3>
       <p>{a.duration_minutes} minutes · PKR {Number(a.fee_pkr).toLocaleString("en-PK")}</p>
+      {serviceNames.has(a.id) && <p><strong>Service:</strong> {serviceNames.get(a.id)}</p>}
       {a.animal_species && <p><strong>Animal:</strong> {a.animal_species}</p>}
       {a.reason && <p><strong>Reason:</strong> {a.reason}</p>}
       {!isCustomer && (isProvider||a.clinic_id!==null) && <div><p><strong>Contact:</strong> {a.contact_name || "Customer"}</p>{a.contact_email && <p><a href={`mailto:${a.contact_email}`}>{a.contact_email}</a></p>}{a.contact_phone && <p><a href={`tel:${a.contact_phone}`}>{a.contact_phone}</a></p>}</div>}
