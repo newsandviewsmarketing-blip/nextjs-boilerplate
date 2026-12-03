@@ -25,11 +25,12 @@ const serviceSuggestions: Record<VetServiceSector, readonly string[]> = {
   other: ["General consultation"],
 };
 
-export default function ServiceFields({ item, draftAccount, clearDraftToken, accountDraft }: {
+export default function ServiceFields({ item, draftAccount, clearDraftToken, accountDraft, accountDraftUnavailable }: {
   item?: Service;
   draftAccount?: string;
   clearDraftToken?: string;
   accountDraft?: ServiceDraft | null;
+  accountDraftUnavailable?: boolean;
 }) {
   const serviceOptionsId = useId();
   const [sector, setSector] = useState<VetServiceSector | "">(item?.sector ?? "");
@@ -49,6 +50,7 @@ export default function ServiceFields({ item, draftAccount, clearDraftToken, acc
   const clearedToken = useRef("");
   const remoteRevision = useRef<string | null>(accountDraft?.token ?? null);
   const initialDraft = useRef(accountDraft);
+  const initialDraftUnavailable = useRef(accountDraftUnavailable);
   const [accountStatus, setAccountStatus] = useState<"saved" | "conflict" | "unavailable" | null>(null);
   const conflict = useRef(false);
   const submitting = useRef(false);
@@ -105,7 +107,10 @@ export default function ServiceFields({ item, draftAccount, clearDraftToken, acc
           const base = JSON.parse(raw)?.baseRevision;
           const baseline = typeof base === "string" && serviceDraftTokenPattern.test(base) ? base : null;
           // A newer account draft is never overwritten by a divergent local draft.
-          if (sameTab.token !== remote?.token && baseline !== (remote?.token ?? null)) {
+          if (initialDraftUnavailable.current) {
+            remoteRevision.current = baseline;
+            setAccountStatus("unavailable");
+          } else if (sameTab.token !== remote?.token && baseline !== (remote?.token ?? null)) {
             conflict.current = true;
             setAccountStatus("conflict");
           }
