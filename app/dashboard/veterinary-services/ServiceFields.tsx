@@ -5,6 +5,7 @@ import {
   VET_SERVICE_DELIVERY_MODES,
   VET_SERVICE_SECTORS,
   VET_SERVICE_SPECIALTIES,
+  VET_SERVICE_SPECIES,
   type PublicVetPracticeService,
   type VetServiceSector,
 } from "@/lib/vet-practice-services";
@@ -13,7 +14,8 @@ type Service = PublicVetPracticeService & { is_active: boolean };
 
 export default function ServiceFields({ item }: { item?: Service }) {
   const [sector, setSector] = useState<VetServiceSector | "">(item?.sector ?? "");
-  const [specialty, setSpecialty] = useState(item?.specialty ?? "");
+  const [categories, setCategories] = useState<string[]>(item?.categories ?? (item?.specialty ? [item.specialty] : []));
+  const [species, setSpecies] = useState<string[]>(item?.species ?? []);
   const [other, setOther] = useState(item?.specialty_other ?? "");
   const [name, setName] = useState(item?.service_name ?? "");
   const [delivery, setDelivery] = useState<string>(item?.delivery_mode ?? "");
@@ -21,18 +23,26 @@ export default function ServiceFields({ item }: { item?: Service }) {
   const [fee, setFee] = useState(String(item?.fee_pkr ?? ""));
   const [active, setActive] = useState(item?.is_active ?? false);
   const choices = sector ? VET_SERVICE_SPECIALTIES[sector] : null;
-  const showDetails = Boolean(choices && Object.hasOwn(choices, specialty));
+  const speciesChoices = sector ? VET_SERVICE_SPECIES[sector] : null;
+  const showOther = categories.includes("other");
+  const showSpecificService = categories.length > 0 && (!showOther || other.trim().length >= 3);
+  const showDelivery = species.length > 0 && name.trim().length >= 3;
+  const toggle = (values: string[], value: string) =>
+    values.includes(value) ? values.filter((entry) => entry !== value) : [...values, value];
 
   return (
     <fieldset>
       <legend>{item ? "Edit service" : "New service"}</legend>
       {item && <input type="hidden" name="id" value={item.id} />}
+      <fieldset>
+      <legend>1. Choose the sector</legend>
       <label>Animal sector or practice area
         <select name="sector" required value={sector} onChange={(event) => {
           const value = event.target.value;
           if (value === "" || Object.hasOwn(VET_SERVICE_SECTORS, value)) {
             setSector(value as VetServiceSector | "");
-            setSpecialty("");
+            setCategories([]);
+            setSpecies([]);
             setOther("");
           }
         }}>
@@ -40,22 +50,31 @@ export default function ServiceFields({ item }: { item?: Service }) {
           {Object.entries(VET_SERVICE_SECTORS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
-      {choices && <label>Specialty
-        <select name="specialty" required value={specialty} onChange={(event) => {
-          setSpecialty(event.target.value);
-          setOther("");
-        }}>
-          <option value="" disabled>Choose a specialty</option>
-          {Object.entries(choices).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-      </label>}
-      {showDetails && <>
-        {specialty === "other" && <label>Other specialty (up to 60 characters)
+      </fieldset>
+      {choices && <fieldset>
+        <legend>2. Choose one or more categories</legend>
+        {Object.entries(choices).map(([value, label]) => <label className="checkbox-line" key={value}>
+          <input type="checkbox" name="categories" value={value} checked={categories.includes(value)} onChange={() => {
+            setCategories(toggle(categories, value));
+            if (value === "other" && categories.includes(value)) setOther("");
+          }} />{label}
+        </label>)}
+        {showOther && <label>Other category (up to 60 characters)
           <input name="specialty_other" minLength={3} maxLength={60} required value={other} onChange={(event) => setOther(event.target.value)} />
         </label>}
-        <label>Service name
+      </fieldset>}
+      {showSpecificService && speciesChoices && <fieldset>
+        <legend>3. Choose species and name the specific service</legend>
+        {Object.entries(speciesChoices).map(([value, label]) => <label className="checkbox-line" key={value}>
+          <input type="checkbox" name="species" value={value} checked={species.includes(value)}
+            onChange={() => setSpecies(toggle(species, value))} />{label}
+        </label>)}
+        <label>Specific service (for example, ultrasound)
           <input name="service_name" required minLength={3} maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />
         </label>
+      </fieldset>}
+      {showSpecificService && showDelivery && <fieldset>
+        <legend>4. Set delivery, fee and visibility</legend>
         <label>How you deliver it
           <select name="delivery_mode" required value={delivery} onChange={(event) => setDelivery(event.target.value)}>
             <option value="" disabled>Choose a delivery method</option>
@@ -77,7 +96,7 @@ export default function ServiceFields({ item }: { item?: Service }) {
           Show this service when my public veterinary listing is eligible
         </label>
         <button className="button button-secondary" type="submit">{item ? "Save changes" : "Add service"}</button>
-      </>}
+      </fieldset>}
     </fieldset>
   );
 }
