@@ -82,7 +82,14 @@ type PublicProfessionalBrief = {
   image_url: string | null;
 };
 
+type PublicVetAffiliation = {
+  veterinarian_user_id: string;
+  veterinarian_name: string;
+  is_primary: boolean;
+};
+
 type PublicTeamMember = PublicMemberRow & {
+  vet_id?: string;
   slug?: string;
   full_name?: string;
   professional_type?: string;
@@ -172,6 +179,7 @@ async function loadClinic(
     { data: catalogRows },
     { data: availabilityRows },
     { data: memberRows },
+    { data: veterinarianRows },
     {data:exceptionRows},
   ] = await Promise.all([
     supabase
@@ -202,6 +210,11 @@ async function loadClinic(
       .eq("membership_status", "active")
       .eq("is_public", true)
       .order("is_primary", { ascending: false }),
+    supabase.from("public_clinic_veterinarian_affiliations")
+      .select("veterinarian_user_id,veterinarian_name,is_primary")
+      .eq("clinic_id", clinic.id)
+      .order("is_primary", { ascending: false })
+      .limit(100),
     supabase.from("clinic_schedule_exceptions")
       .select("exception_date,repeat_monthly,repeat_until,is_closed,opens_at,closes_at,reason,appointment_enabled")
       .eq("clinic_id",clinic.id)
@@ -247,14 +260,31 @@ async function loadClinic(
       .map((row) => [row.user_id as string, row]),
   );
 
-  const team: PublicTeamMember[] = publicMembers.map(
-    (membership) => ({
+  const publicVets = (veterinarianRows ?? []) as PublicVetAffiliation[];
+  const publicVetMap = new Map(publicVets.map((vet) => [vet.veterinarian_user_id, vet]));
+  const team: PublicTeamMember[] = publicMembers.map((membership) => {
+    const professional = professionalMap.get(membership.professional_user_id);
+    const veterinarian = publicVetMap.get(membership.professional_user_id);
+    return {
       ...membership,
-      ...professionalMap.get(
-        membership.professional_user_id,
-      ),
-    }),
-  );
+      ...professional,
+      full_name: professional?.full_name ?? veterinarian?.veterinarian_name,
+      vet_id: veterinarian?.veterinarian_user_id,
+    };
+  });
+  const visibleTeamIds = new Set(team.map((member) => member.professional_user_id));
+  for (const veterinarian of publicVets) {
+    if (!visibleTeamIds.has(veterinarian.veterinarian_user_id)) {
+      team.push({
+        professional_user_id: veterinarian.veterinarian_user_id,
+        designation: null,
+        is_primary: veterinarian.is_primary,
+        full_name: veterinarian.veterinarian_name,
+        vet_id: veterinarian.veterinarian_user_id,
+      });
+    }
+  }
+  team.sort((a, b) => Number(b.is_primary) - Number(a.is_primary));
 
   return {
     clinic,
@@ -601,6 +631,15 @@ export default async function ClinicDetailPage({
                       "Professional affiliation"}
                   </p>
 
+                  {member.vet_id && (
+                    <Link
+                      className="button button-secondary button-full"
+                      href={`/vets/${encodeURIComponent(member.vet_id)}`}
+                      aria-label={`Find a Vet profile for ${member.full_name ?? "clinic veterinarian"}`}
+                    >
+                      View Find a Vet profile
+                    </Link>
+                  )}
                   {member.slug && (
                     <Link
                       className="button button-secondary button-full"
