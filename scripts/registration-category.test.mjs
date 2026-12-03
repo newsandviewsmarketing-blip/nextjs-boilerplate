@@ -134,6 +134,7 @@ test("First registration migration declares the role variable and review status 
 async function registrationModules() {
  const ts=(await import("typescript")).default;
  const {runInNewContext}=await import("node:vm");
+ const crypto=await import("node:crypto");
  const cache=new Map();
  const load=(path)=>{
   if(cache.has(path))return cache.get(path);
@@ -141,6 +142,7 @@ async function registrationModules() {
   const compiled=ts.transpileModule(read(path),{compilerOptions:{module:ts.ModuleKind.CommonJS,
    target:ts.ScriptTarget.ES2022,esModuleInterop:true,resolveJsonModule:true}}).outputText;
   runInNewContext(compiled,{module:exported,exports:exported.exports,FormData,console,require:(name)=>{
+   if(name==="node:crypto")return crypto;
    if(name.startsWith("../public/data/") && name.endsWith(".json"))return JSON.parse(read(name.replace("../","")));
    if(name.startsWith("@/lib/"))return load(name.replace("@/","" )+".ts");
    throw new Error("Unexpected import: "+name);
@@ -225,8 +227,9 @@ test("Invalid additional degree submissions cannot bypass bounds or institution 
 });
 test("Veterinarian persistence retains DVM, additional degrees and private details",async()=>{
  const {persist}=await registrationModules();
- let saved,vet;
- const db={from(table){
+ let saved,vet,education;
+ const db={auth:{getUser:async()=>({data:{user:{id:"owner"}},error:null})},from(table){
+  if(table==="professional_education")return {select:()=>({eq:async()=>({data:[],error:null})}),upsert:async(rows)=>{education=rows;return {error:null};}};
   if(table==="profiles")return {select:()=>({eq:()=>({maybeSingle:async()=>({data:{primary_role:"veterinarian"}})})}),update:()=>({eq:async()=>({})})};
   if(table==="registration_profile_details")return {select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})}),upsert:async(row)=>{saved=row;return {};}};
   if(table==="master_data_items")return {select:()=>({in:()=>({eq:async()=>({data:[{id:"sector-dairy",category:"veterinary_sector",label:"Dairy / Cattle"}],error:null})})})};
@@ -238,11 +241,14 @@ test("Veterinarian persistence retains DVM, additional degrees and private detai
  assert.equal(issue,null);
  assert.match(vet.qualifications,/DVM.*MPhil.*PhD/);
  assert.deepEqual(Array.from(saved.category_details.additional_institutions),["UAF","UVAS"]);
+ assert.deepEqual(Array.from(education, row=>row.institution),["University of Agriculture, Faisalabad","University of Agriculture, Faisalabad","University of Veterinary and Animal Sciences, Lahore"]);
+ assert.ok(education.every(row=>row.professional_user_id==="owner"&&row.visibility==="owner_only"));
 });
 
 function veterinarianDraftDb(existingDetails) {
  const writes=[];
- const db={from(table){
+ const db={auth:{getUser:async()=>({data:{user:{id:"owner"}},error:null})},from(table){
+  if(table==="professional_education")return {select:()=>({eq:async()=>({data:[],error:null})}),upsert:async()=>({error:null})};
   if(table==="profiles")return {select:()=>({eq:()=>({maybeSingle:async()=>({data:{primary_role:"veterinarian"}})})}),update:()=>({eq:async()=>({})})};
   if(table==="registration_profile_details")return {
    select:()=>({eq:()=>({maybeSingle:async()=>({data:existingDetails?{category_details:existingDetails}:null})})}),

@@ -1,6 +1,7 @@
 import {parseCompanyClassification} from "@/lib/company-classification";
 import {isPakistanLocationInProvince} from "@/lib/pakistan-locations";
 import {createClient} from "@/lib/supabase/server";
+import {syncOwnedRegistrationEducation} from "@/lib/registration-education";
 import {PRACTICE_AREAS,SPECIALIZATIONS,PROFESSIONAL_CATEGORIES} from "@/lib/registration-categories";
 
 type Db=Awaited<ReturnType<typeof createClient>>;
@@ -111,6 +112,16 @@ export async function persistRegisteredCategoryDetails(supabase:Db,userId:string
       services:areas.map(x=>"Practice area: "+x),
     }).eq("user_id",userId);
     if(error)return "Unable to save veterinary profile details: "+error.message;
+    const extraSources=Array.isArray(meta.additional_institution_sources)?meta.additional_institution_sources:[];
+    const educationError=await syncOwnedRegistrationEducation(supabase,userId,[
+      {degree:qualification,institution,institutionSource:str(meta,"institution_source",120)},
+      ...degrees.map((degree,index)=>({
+        degree:String(degree),
+        institution:String(institutions[index]),
+        institutionSource:typeof extraSources[index]==="string"?extraSources[index]:undefined,
+      })),
+    ]);
+    if(educationError)return educationError;
   }else if(role==="professional"||role==="candidate"){
     const track=str(meta,"student_track",36);
     const student=role==="candidate"&&track&&track!=="job_seeker";
