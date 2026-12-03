@@ -12,7 +12,7 @@ export default async function ServiceCatalog({ status }: { status?: string } = {
   if (!identity?.roles.includes("veterinarian") || identity.profile?.account_status !== "active") return null;
 
   const db = await createClient();
-  const [{ data, error }, {data: accountDraftRow}] = await Promise.all([db.from("vet_practice_service_items")
+  const [{ data, error }, {data: accountDraftRow, error: accountDraftError}] = await Promise.all([db.from("vet_practice_service_items")
     .select("id,veterinarian_user_id,service_name,sector,specialty,specialty_other,categories,species,delivery_mode,price_mode,fee_pkr,is_active")
     .eq("veterinarian_user_id", identity.userId)
     .order("created_at", { ascending: false })
@@ -44,7 +44,7 @@ export default async function ServiceCatalog({ status }: { status?: string } = {
             </li>
           ))}
         </ul>
-        <ServiceFields key={identity.userId} draftAccount={identity.userId} clearDraftToken={clearDraftToken} accountDraft={accountDraft?.token === accountDraftRow?.revision ? accountDraft : null} />
+        <ServiceFields key={identity.userId} draftAccount={identity.userId} clearDraftToken={clearDraftToken} accountDraft={accountDraft?.token === accountDraftRow?.revision ? accountDraft : null} accountDraftUnavailable={Boolean(accountDraftError)} />
       </>}
     </section>
   );
