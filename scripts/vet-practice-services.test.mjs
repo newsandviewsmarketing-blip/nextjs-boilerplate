@@ -56,3 +56,12 @@ test("exact fees require a valid amount; a quote is not a zero fee", () => {
   assert.equal(parseVetServiceForm(form({ price_mode: "exact", fee_pkr: "1200.50" })).fee_pkr, 1200.5);
   assert.equal(parseVetServiceForm(form({ price_mode: "quote" })).fee_pkr, null);
 });
+
+test("home and farm offerings retain independently listed rates", () => {
+  const home = parseVetServiceForm(form({ delivery_mode: "home", price_mode: "exact", fee_pkr: "1500" }));
+  const farm = parseVetServiceForm(form({ sector: "livestock", categories: ["diagnostics"], species: ["goats"], delivery_mode: "farm", price_mode: "exact", fee_pkr: "2500" }));
+  assert.equal(home.delivery_mode, "home");
+  assert.equal(home.fee_pkr, 1500);
+  assert.equal(farm.delivery_mode, "farm");
+  assert.equal(farm.fee_pkr, 2500);
+});

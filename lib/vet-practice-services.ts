@@ -106,7 +106,9 @@ export const VET_SERVICE_SPECIES: Record<keyof typeof VET_SERVICE_SECTORS, Reado
 export const VET_SERVICE_DELIVERY_MODES = {
   online: "Online",
   clinic: "At the clinic",
-  on_site: "On-site visit",
+  home: "Home visit",
+  farm: "Farm visit",
+  on_site: "Other on-site visit",
 } as const;
 
 export type VetServiceSector = keyof typeof VET_SERVICE_SECTORS;

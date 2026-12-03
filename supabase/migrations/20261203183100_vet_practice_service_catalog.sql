@@ -53,7 +53,7 @@ create table if not exists public.vet_practice_service_items (
         and specialty_other = btrim(specialty_other)
         and specialty_other !~ '[[:cntrl:]]')
   ),
-  delivery_mode text not null check (delivery_mode in ('online','clinic','on_site')),
+  delivery_mode text not null check (delivery_mode in ('online','clinic','home','farm','on_site')),
   price_mode text not null check (price_mode in ('exact','quote')),
   fee_pkr numeric(10,2),
   is_active boolean not null default false,
