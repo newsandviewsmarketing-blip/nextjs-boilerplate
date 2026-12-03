@@ -25,7 +25,7 @@ export default function AwardingInstitutionField({ id, name, degree }: { id: str
       <input id={id + "-custom"} name={name} required maxLength={180}
         aria-describedby={id + "-help"} placeholder="Enter full university / institution name" />
     </>}
-    <small id={id + "-help">{dvm
+    <small id={id + "-help"}>{dvm
       ? <>{selected?.reviewNote || "Institution and relevant study batch are reviewed separately."} <a href={DVM_INSTITUTIONS_SOURCE} target="_blank" rel="noreferrer">PVMC source</a></>
       : "Choose a known institution or add yours below the list. Selection does not verify this qualification or grant practice rights."}</small>
   </div>;

@@ -7,14 +7,14 @@ import ts from "typescript";
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const source = read("lib/registration-institutions.ts");
 const reference = JSON.parse(read("public/data/pvmc-dvm-institutions.json"));
-const module = { exports: {} };
+const cjsModule = { exports: {} };
 runInNewContext(ts.transpileModule(source, { compilerOptions: {
   module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true,
-}}).outputText, { module, exports: module.exports, require(name) {
+}}).outputText, { module: cjsModule, exports: cjsModule.exports, require(name) {
   assert.equal(name, "../public/data/pvmc-dvm-institutions.json");
   return reference;
 }});
-const { matchRegistrationInstitution, registrationInstitution } = module.exports;
+const { matchRegistrationInstitution, registrationInstitution } = cjsModule.exports;
 const form = (details) => {
   const input = new FormData();
   for (const [key, value] of Object.entries(details)) input.set(key, value);
