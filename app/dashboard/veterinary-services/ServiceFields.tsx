@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   VET_SERVICE_DELIVERY_MODES,
   VET_SERVICE_SECTORS,
@@ -10,7 +10,8 @@ import {
   type VetServiceSector,
 } from "@/lib/vet-practice-services";
 
-import { parseServiceDraft, serviceDraftKey } from "./service-draft";
+import { parseServiceDraft, serviceDraftKey, serviceDraftTokenPattern, type ServiceDraft } from "./service-draft";
+import { saveVetServiceItem, syncNewVetServiceDraft } from "./service-actions";
 
 type Service = PublicVetPracticeService & { is_active: boolean };
 
@@ -24,10 +25,11 @@ const serviceSuggestions: Record<VetServiceSector, readonly string[]> = {
   other: ["General consultation"],
 };
 
-export default function ServiceFields({ item, draftAccount, clearDraftToken }: {
+export default function ServiceFields({ item, draftAccount, clearDraftToken, accountDraft }: {
   item?: Service;
   draftAccount?: string;
   clearDraftToken?: string;
+  accountDraft?: ServiceDraft | null;
 }) {
   const serviceOptionsId = useId();
   const [sector, setSector] = useState<VetServiceSector | "">(item?.sector ?? "");
@@ -45,18 +47,74 @@ export default function ServiceFields({ item, draftAccount, clearDraftToken }: {
   const [token, setToken] = useState("");
   const currentToken = useRef("");
   const clearedToken = useRef("");
+  const remoteRevision = useRef<string | null>(accountDraft?.token ?? null);
+  const initialDraft = useRef(accountDraft);
+  const [accountStatus, setAccountStatus] = useState<"saved" | "conflict" | "unavailable" | null>(null);
+  const conflict = useRef(false);
+  const submitting = useRef(false);
+  const inFlight = useRef<Promise<void> | null>(null);
+
+  function draftJson() {
+    return JSON.stringify({ token, sector, categories, species, other, name, delivery, price, fee: price === "exact" ? fee : "" });
+  }
+
+  const syncDraft = useCallback(async (raw: string, revision: string) => {
+    if (!draftKey || conflict.current || !parseServiceDraft(raw) || revision === remoteRevision.current) return;
+    let result: "saved" | "conflict" | "unavailable";
+    try {
+      result = await syncNewVetServiceDraft(raw, remoteRevision.current);
+    } catch {
+      result = "unavailable";
+    }
+    if (result === "saved") {
+      remoteRevision.current = revision;
+      try {
+        const local = parseServiceDraft(window.sessionStorage.getItem(draftKey));
+        if (local) window.sessionStorage.setItem(draftKey, JSON.stringify({ ...local, baseRevision: revision }));
+      } catch { /* Same-tab storage is optional. */ }
+    }
+    if (result === "conflict") conflict.current = true;
+    if (currentToken.current === revision || result === "conflict") setAccountStatus(result);
+  }, [draftKey]);
+
+  async function submitNewService(form: FormData) {
+    submitting.current = true;
+    try {
+      await inFlight.current;
+      const submitted = form.get("service_draft_token");
+      if (typeof submitted === "string" && submitted && submitted === currentToken.current && submitted === token) {
+        await syncDraft(draftJson(), submitted);
+      }
+      await saveVetServiceItem(form);
+    } finally {
+      submitting.current = false;
+    }
+  }
   useEffect(() => {
     if (!draftKey) return;
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
       try {
-        const draft = parseServiceDraft(window.sessionStorage.getItem(draftKey));
+        let raw: string | null = null;
+        try { raw = window.sessionStorage.getItem(draftKey); } catch { /* Use the account draft if available. */ }
+        const sameTab = parseServiceDraft(raw);
+        const remote = initialDraft.current;
+        const draft = sameTab ?? remote;
+        if (sameTab && raw) {
+          const base = JSON.parse(raw)?.baseRevision;
+          const baseline = typeof base === "string" && serviceDraftTokenPattern.test(base) ? base : null;
+          // A newer account draft is never overwritten by a divergent local draft.
+          if (sameTab.token !== remote?.token && baseline !== (remote?.token ?? null)) {
+            conflict.current = true;
+            setAccountStatus("conflict");
+          }
+        }
         const shouldClear = Boolean(clearDraftToken && clearedToken.current !== clearDraftToken &&
           (currentToken.current ? currentToken.current === clearDraftToken : draft?.token === clearDraftToken));
         if (shouldClear) {
           clearedToken.current = clearDraftToken ?? "";
-          window.sessionStorage.removeItem(draftKey);
+          try { window.sessionStorage.removeItem(draftKey); } catch { /* Browser may not expose tab storage. */ }
           currentToken.current = "";
           setToken("");
           setSector("");
@@ -69,6 +127,10 @@ export default function ServiceFields({ item, draftAccount, clearDraftToken }: {
           setFee("");
           setActive(false);
           setSavedInTab(false);
+          if (remoteRevision.current === clearDraftToken) remoteRevision.current = null;
+          if (initialDraft.current?.token === clearDraftToken) initialDraft.current = null;
+          conflict.current = Boolean(remote && remote.token !== clearDraftToken);
+          setAccountStatus(conflict.current ? "conflict" : null);
         } else if (draft && currentToken.current === "") {
           currentToken.current = draft.token;
           setToken(draft.token);
@@ -80,7 +142,8 @@ export default function ServiceFields({ item, draftAccount, clearDraftToken }: {
           setDelivery(draft.delivery);
           setPrice(draft.price);
           setFee(draft.fee);
-          setSavedInTab(true);
+          setSavedInTab(Boolean(sameTab));
+          if (draft.token === remote?.token) setAccountStatus("saved");
         }
       } catch {
         // Browser storage may be disabled. The ordinary save action still works.
@@ -101,14 +164,21 @@ export default function ServiceFields({ item, draftAccount, clearDraftToken }: {
         return;
       }
       try {
-        window.sessionStorage.setItem(draftKey, raw);
+        window.sessionStorage.setItem(draftKey, JSON.stringify({ ...JSON.parse(raw), baseRevision: remoteRevision.current }));
         setSavedInTab(true);
       } catch {
         setSavedInTab(false);
       }
     });
-    return () => { cancelled = true; };
-  }, [draftKey, ready, token, sector, categories, species, other, name, delivery, price, fee]);
+    const timer = window.setTimeout(async () => {
+      await inFlight.current;
+      if (cancelled || submitting.current || conflict.current || currentToken.current !== token) return;
+      const task = syncDraft(JSON.stringify({ token, sector, categories, species, other, name, delivery, price, fee: price === "exact" ? fee : "" }), token);
+      inFlight.current = task;
+      try { await task; } finally { if (inFlight.current === task) inFlight.current = null; }
+    }, 850);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [draftKey, ready, token, sector, categories, species, other, name, delivery, price, fee, syncDraft]);
 
   function changed() {
     if (!draftKey || typeof window.crypto.randomUUID !== "function") return;
@@ -116,6 +186,7 @@ export default function ServiceFields({ item, draftAccount, clearDraftToken }: {
     currentToken.current = revision;
     setToken(revision);
     setSavedInTab(false);
+    if (!conflict.current) setAccountStatus(null);
   }
 
   const choices = sector ? VET_SERVICE_SPECIALTIES[sector] : null;
@@ -126,14 +197,17 @@ export default function ServiceFields({ item, draftAccount, clearDraftToken }: {
   const toggle = (values: string[], value: string) =>
     values.includes(value) ? values.filter((entry) => entry !== value) : [...values, value];
 
-  return (
+  const fields = (
     <fieldset>
       <legend>{item ? "Edit service" : "New service"}</legend>
       {item && <input type="hidden" name="id" value={item.id} />}
       {draftKey && <>
         <input type="hidden" name="service_draft_token" value={token} />
-        <p className="form-help">Draft recovery is limited to this browser tab and account. Do not enter patient or client details.</p>
-        <p role="status">{savedInTab ? "Draft saved in this tab. It has not been submitted." : ""}</p>
+        <p className="form-help">Drafts are private and are not submitted or published automatically. Do not enter patient or client details.</p>
+        <p role="status">{accountStatus === "saved" ? "Draft saved to your account." :
+          accountStatus === "conflict" ? "Another session may have changed your account draft. This tab has not overwritten it." :
+          accountStatus === "unavailable" ? "Account draft unavailable. Your progress remains in this tab if browser storage is available." :
+          savedInTab ? "Draft saved in this tab." : ""}</p>
       </>}
       <fieldset>
       <legend>1. Choose the sector</legend>
@@ -205,4 +279,5 @@ export default function ServiceFields({ item, draftAccount, clearDraftToken }: {
       </fieldset>}
     </fieldset>
   );
+  return item ? fields : <form action={submitNewService}>{fields}</form>;
 }
