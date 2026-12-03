@@ -8,6 +8,7 @@ test("clinic confirmations reserve provider time atomically and release it on cl
   const migration = (name) => readFile(new URL(`../supabase/migrations/${name}.sql`, import.meta.url), "utf8");
   const vet = "00000000-0000-4000-8000-000000000001";
   const vetTwo = "00000000-0000-4000-8000-000000000004";
+  const incompleteVet = "00000000-0000-4000-8000-000000000005";
   const customer = "00000000-0000-4000-8000-000000000002";
   const other = "00000000-0000-4000-8000-000000000003";
   const clinicA = "00000000-0000-4000-8000-000000000011";
@@ -41,7 +42,7 @@ test("clinic confirmations reserve provider time atomically and release it on cl
       create table public.profiles(id uuid primary key,full_name text,city text,province text,district text,tehsil text,account_status text not null default 'active');
       create table public.veterinarian_profiles(user_id uuid primary key,qualifications text,specialization text,years_experience integer,city text,services text[],image_url text,veterinary_sector text,province text,district text,tehsil text,pvmc_number text,verification_status text,pvmc_verification_status text);
       create table public.registration_profile_details(user_id uuid primary key,category_details jsonb not null);
-      create table public.managed_people(id uuid primary key,full_name text,qualifications text,specialization text,years_experience integer,city text,services text[],image_url text,veterinary_sector text,province text,district text,tehsil text,public_phone text,contact_email text,address text,google_maps_url text,profile_kind text,verification_status text,pvmc_verification_status text,is_published boolean,claimed_by uuid);
+      create table public.managed_people(id uuid primary key,full_name text,qualifications text,specialization text,years_experience integer,city text,services text[],image_url text,veterinary_sector text,province text,district text,tehsil text,public_phone text,contact_email text,address text,google_maps_url text,profile_kind text,pvmc_number text,verification_status text,pvmc_verification_status text,is_published boolean,claimed_by uuid);
       alter table public.managed_people enable row level security;
       create policy fixture_managed_read on public.managed_people for select to anon,authenticated using(true);
       grant select(id,full_name) on public.managed_people to anon,authenticated;
@@ -60,13 +61,15 @@ test("clinic confirmations reserve provider time atomically and release it on cl
       create function public.has_admin_permission(text) returns boolean language sql stable as $$ select false $$;
       grant usage on schema auth to authenticated;
       grant select on public.profiles,public.clinics,public.service_catalog,public.clinic_services,public.clinic_availability,public.clinic_schedule_exceptions,public.clinic_appointment_requests to authenticated;
-      insert into public.profiles(id,full_name) values ('${vet}','First veterinarian'),('${customer}','Customer'),('${other}','Other'),('${vetTwo}','Second veterinarian');
+      insert into public.profiles(id,full_name) values ('${vet}','First veterinarian'),('${customer}','Customer'),('${other}','Other'),('${vetTwo}','Second veterinarian'),('${incompleteVet}','Legacy veterinarian without a number');
       insert into public.veterinarian_profiles(user_id,pvmc_number,verification_status,pvmc_verification_status)
-        values('${vet}','fixture-pvmc-1','approved','approved'),('${vetTwo}','fixture-pvmc-2','approved','approved');
+        values('${vet}','fixture-pvmc-1','approved','approved'),('${vetTwo}','fixture-pvmc-2','approved','approved'),('${incompleteVet}',E' \\t ','approved','approved');
       insert into public.registration_profile_details values ('${vetTwo}','{"offer_veterinary_services":false}'::jsonb);
-      insert into public.managed_people(id,full_name,profile_kind,verification_status,pvmc_verification_status,is_published,claimed_by) values
-        ('00000000-0000-4000-8000-000000000061','Claimed vet profile','veterinarian','approved','approved',true,'${vet}'),
-        ('00000000-0000-4000-8000-000000000062','Legacy unclaimed vet profile','veterinarian','approved','approved',true,null);
+      insert into public.managed_people(id,full_name,profile_kind,pvmc_number,verification_status,pvmc_verification_status,is_published,claimed_by) values
+        ('00000000-0000-4000-8000-000000000061','Claimed vet profile','veterinarian','fixture-pvmc-1','approved','approved',true,'${vet}'),
+        ('00000000-0000-4000-8000-000000000062','Legacy unclaimed vet profile','veterinarian','fixture-pvmc-unclaimed','approved','approved',true,null),
+        ('00000000-0000-4000-8000-000000000063','Unclaimed vet with no number','veterinarian',null,'approved','approved',true,null),
+        ('00000000-0000-4000-8000-000000000064','Allied professional with no number','professional',null,'approved','pending',true,null);
       insert into auth.users values ('${vet}','vet@example.com'),('${customer}','customer@example.com'),('${other}','other@example.com'),('${vetTwo}','vet2@example.com');
       insert into public.clinics(id,owner_id) values ('${clinicA}','${vet}'),('${clinicB}','${vet}');
       insert into public.service_catalog values ('${service}',true);
@@ -86,7 +89,9 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     await db.query("insert into public.consultation_sessions(id,requester,veterinarian,mode,state,expires_at) values ($1,$2,$3,'audio','ready',now()+interval '10 minutes')",[existingCall,customer,vet]);
     await db.exec(await migration("20261129194728_vet_appointment_engine_core"));
     await db.exec(await migration("20261203183000_vet_practice_opt_in"));
-    assert.deepEqual((await db.query("select user_id from public.public_veterinarians")).rows,[{user_id:vet}],"explicit registration No hides the second vet without flipping the existing legacy choice");
+    assert.deepEqual((await db.query("select user_id from public.public_veterinarians")).rows,[{user_id:vet}],"explicit No or a whitespace-only PVMC record is excluded; the eligible legacy account stays public");
+    assert.deepEqual((await db.query("select full_name from public.public_managed_veterinarians order by full_name")).rows.map(row=>row.full_name),
+      ["Claimed vet profile","Legacy unclaimed vet profile"],"a managed vet with a missing number never becomes public through legacy approval alone");
     await db.query(`insert into public.clinic_availability(clinic_id,day_of_week,is_open,is_24_hours,opens_at,closes_at,appointment_enabled,slot_minutes)
       select c.id, extract(dow from current_date+2)::smallint,true,false,'09:00','18:00',true,30 from public.clinics c`);
     const date = await futureDate();
@@ -129,7 +134,9 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     assert.equal((await db.query("select user_id from public.public_veterinarians")).rows.length,0);
     assert.equal((await db.query("select user_id from public.public_veterinarian_appointment_offers")).rows.length,0);
     assert.equal((await db.query("select user_id from public.public_managed_veterinarians")).rows.length,1,"only unclaimed staff listing remains");
-    assert.equal((await db.query("select id from public.managed_people")).rows.length,1,"raw anonymous staff view cannot bypass opt-out");
+    assert.deepEqual((await db.query("select full_name from public.managed_people order by full_name")).rows.map(row=>row.full_name),
+      ["Allied professional with no number","Legacy unclaimed vet profile"],
+      "raw anonymous views cannot bypass veterinary controls and allied professionals do not require PVMC");
     await assert.rejects(db.query("select public.get_my_vet_practice_intent()"),/permission denied/);
     await assert.rejects(db.query("select private.vet_practice_intent($1)",[vet]),/permission denied/);
     await login(customer);
