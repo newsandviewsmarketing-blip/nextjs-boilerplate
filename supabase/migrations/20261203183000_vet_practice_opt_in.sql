@@ -68,14 +68,14 @@ $$;
 revoke all on function private.veterinarian_has_active_credential(uuid) from public, anon, authenticated;
 -- RLS requires a callable predicate, but callers may only query their own eligibility.
 create function private.current_veterinarian_has_active_credential()
-returns boolean language sql stable security definer set search_path='' as $
+returns boolean language sql stable security definer set search_path='' as $$
   select private.veterinarian_has_active_credential(auth.uid())
-$;
+$$;
 revoke all on function private.current_veterinarian_has_active_credential() from public, anon, authenticated;
 grant execute on function private.current_veterinarian_has_active_credential() to authenticated;
 
 create function public.get_my_vet_practice_intent()
-returns boolean language sql stable security definer set search_path='' as $
+returns boolean language sql stable security definer set search_path='' as $$
   select case when auth.uid() is not null
               and exists(select 1 from public.veterinarian_profiles v where v.user_id=auth.uid())
          then private.vet_practice_intent(auth.uid()) else null end
@@ -133,14 +133,14 @@ where profile_kind='veterinarian' and is_published and verification_status='appr
 -- For raw table RLS, expose only the ordinary public visibility of an existing
 -- managed veterinarian record, not a preference or eligibility check by account ID.
 create function private.managed_veterinarian_publicly_visible(p_managed_id uuid)
-returns boolean language sql stable security definer set search_path='' as $
+returns boolean language sql stable security definer set search_path='' as $$
   select exists (
     select 1 from public.managed_people m where m.id=p_managed_id
       and m.profile_kind='veterinarian' and m.is_published
       and m.verification_status='approved' and m.pvmc_verification_status='approved'
       and (m.claimed_by is null or private.vet_practice_intent(m.claimed_by))
   )
-$;
+$$;
 revoke all on function private.managed_veterinarian_publicly_visible(uuid) from public, anon, authenticated;
 grant execute on function private.managed_veterinarian_publicly_visible(uuid) to anon, authenticated;
 
