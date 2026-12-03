@@ -47,7 +47,7 @@ test("clinic confirmations reserve provider time atomically and release it on cl
       grant select(id,full_name) on public.managed_people to anon,authenticated;
       grant select on public.veterinarian_profiles to authenticated;
       grant usage on schema auth to anon;
-      create function public.is_super_admin() returns boolean language sql stable as $ select false $;
+      create function public.is_super_admin() returns boolean language sql stable as $$ select false $$;
       create table public.clinics(id uuid primary key, owner_id uuid not null, is_published boolean not null default true, verification_status text not null default 'approved');
       create table public.service_catalog(id uuid primary key, is_active boolean not null default true, slug text default 'tele-veterinary-consultation');
       create table public.clinic_services(clinic_id uuid,service_id uuid,is_active boolean,is_public boolean,booking_enabled boolean,duration_minutes integer,fee_min numeric,fee_max numeric);
