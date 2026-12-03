@@ -14,6 +14,7 @@ import {isSuspiciousProfileName} from "@/lib/profile-name";
 import {credentialDataFlags} from "@/lib/veterinary-verification";
 import {correctUserDossierAction,correctSpecialistDossierAction} from "./actions";
 import {updateUserStatusAction,updateStaffRolesAction,updateUserPermissionsAction} from "../actions";
+import {reviewNonclinicalProfileExceptionAction} from "../nonclinical-actions";
 import {reviewProfileAction,reviewVeterinarianCredentialAction,reopenVeterinaryCredentialAction} from "../../actions";
 
 export const dynamic="force-dynamic";
@@ -45,6 +46,31 @@ const fieldNames:Record<string,string>={
 const labelFor=(key:string)=>fieldNames[key]??key.replaceAll("_"," ");
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+function NonclinicalExceptionPanel({id,data,unavailable}:{id:string;data:unknown;unavailable:boolean}){
+ const record=data&&typeof data==="object"&&!Array.isArray(data)?data as Item:null;
+ const state=record?.state==="approved"?"approved":record?.state==="revoked"?"revoked":"none";
+ const eligible=record?.eligible===true;
+ const decidedAt=typeof record?.decided_at==="string"?record.decided_at:null;
+ return <section className="vc-editor-action" aria-labelledby="nonclinical-exception-heading">
+   <h3 id="nonclinical-exception-heading">Non-clinical professional listing exception</h3>
+   <p>This profile-only decision does not activate an account, verify PVMC, show the person in Find a Vet, or enable treatment or veterinary booking.</p>
+   {unavailable?<p role="status">The non-clinical review could not be loaded.</p>:<>
+     {typeof record?.display_name==="string"&&<p><strong>{safeName(record.display_name)}</strong></p>}
+     <p>Decision: {state==="none"?"Not recorded":state==="approved"?"Approved":"Revoked"}{decidedAt?` · ${stamp(decidedAt)}`:""}</p>
+     {!eligible&&<p>Approval requires an active account and an existing pending professional profile whose owner has chosen public visibility.</p>}
+     {(eligible||state==="approved")&&<form className="vc-editor-decision" action={reviewNonclinicalProfileExceptionAction}>
+       <input type="hidden" name="user_id" value={id}/>
+       <label htmlFor="nonclinical-exception-reason">Private audit reason (25–1500 characters)</label>
+       <textarea id="nonclinical-exception-reason" name="reason" minLength={25} maxLength={1500} required/>
+       <div className="vc-editor-buttons">
+         {eligible&&<FormSubmitButton className="button button-primary" name="decision" value="approved" pendingLabel="Saving decision…">Approve non-clinical listing</FormSubmitButton>}
+         {state==="approved"&&<button className="button button-secondary" type="submit" name="decision" value="revoked">Revoke non-clinical exception</button>}
+       </div>
+     </form>}
+   </>}
+ </section>;
+}
+
 export default async function AdminUserDossier({params,searchParams}:Props){
  const {id}=await params, notices=await searchParams;
  if(!uuid.test(id))notFound();
@@ -52,14 +78,23 @@ export default async function AdminUserDossier({params,searchParams}:Props){
  if(!identity)redirect("/login?next="+encodeURIComponent("/admin/users/"+id));
  const rights=await getEffectiveAdminPermissions(identity);
  const canView=rights.has("users.manage")||rights.has("directories.manage");
- if(!canView)redirect("/dashboard?error=Admin%20access%20is%20required");
+ const canReviewNonclinical=identity.profile?.account_status==="active"&&identity.userId!==id&&rights.has("profiles.nonclinical_exception");
+ if(!canView&&!canReviewNonclinical)redirect("/dashboard?error=Admin%20access%20is%20required");
+ const supabase=await createClient();
+ const exception=canReviewNonclinical
+   ? await supabase.rpc("get_nonclinical_profile_exception",{p_user_id:id})
+   : {data:null,error:null};
+ if(!canView)return <main className="shell">
+   <h1>Non-clinical profile review</h1>
+   <FormMessage error={notices.error} message={notices.message}/>
+   <NonclinicalExceptionPanel id={id} data={exception.data} unavailable={Boolean(exception.error)}/>
+ </main>;
  const isSuperAdmin=identity.roles.includes("super_admin");
  const canManage=isSuperAdmin&&rights.has("users.manage");
  const canReview=rights.has("profiles.review");
  const canRegulatory=rights.has("regulatory.review");
  const canInspectPrivate=canManage||canReview||canRegulatory;
  const canInspectEvidence=canManage||canReview;
- const supabase=await createClient();
  const [profile,vet,professional,company,staffRoles,permissions,credentials,memberships,audit,verification,uploads,careerFiles,education,experience]=await Promise.all([
   supabase.from("profiles").select("*").eq("id",id).maybeSingle(),
   supabase.from("veterinarian_profiles").select("*").eq("user_id",id).maybeSingle(),
@@ -248,6 +283,7 @@ export default async function AdminUserDossier({params,searchParams}:Props){
          <FormSubmitButton className="button button-secondary" pendingLabel="Reopening review…">Reopen PVMC verification</FormSubmitButton>
        </form>
      </div>}
+     {canReviewNonclinical&&<NonclinicalExceptionPanel id={id} data={exception.data} unavailable={Boolean(exception.error)}/>}
      {canManage&&<div className="vc-editor-action"><h3>Account access</h3><p>Suspension blocks VetConnect account use. It does not delete data or change previous audit entries.</p>
         {accountStatus==="active"?<form action={updateUserStatusAction} className="vc-editor-decision">
           <input type="hidden" name="user_id" value={id}/><input type="hidden" name="return_to" value={`/admin/users/${id}`}/><input type="hidden" name="account_status" value="suspended"/>
@@ -268,7 +304,7 @@ export default async function AdminUserDossier({params,searchParams}:Props){
          <label><input type="checkbox" name="revoked_permissions" value={option.value} defaultChecked={revoked.has(option.value)}/> Revoke</label>
        </div>)}</div><FormSubmitButton className="button button-primary" pendingLabel="Updating permissions…">Save permission overrides</FormSubmitButton>
      </form></details>}
-     {!canManage&&!canReview&&!canRegulatory&&<p>You have directory viewing permissions but no mutation rights.</p>}
+     {!canManage&&!canReview&&!canRegulatory&&!canReviewNonclinical&&<p>You have directory viewing permissions but no mutation rights.</p>}
    </section>
    <section className="vc-admin-panel" id="history"><div className="vc-panel-header"><div><span className="section-kicker">ACCOUNTABILITY</span><h2>Review history & audit trail</h2>
      <p>Records are displayed only where previously logged. An empty log does not prove that no changes occurred.</p></div></div>
