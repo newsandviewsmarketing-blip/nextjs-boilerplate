@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getCurrentIdentity } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { parseVetServiceForm } from "@/lib/vet-practice-services";
+import { serviceDraftTokenPattern } from "./service-draft";
 
 const workspace = "/dashboard/veterinary-services";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -33,5 +34,9 @@ export async function saveVetServiceItem(form: FormData) {
 
   revalidatePath(workspace);
   revalidatePath(`/vets/${identity.userId}`);
+  const draftToken = form.get("service_draft_token");
+  if (id === null && typeof draftToken === "string" && serviceDraftTokenPattern.test(draftToken)) {
+    result("created." + draftToken);
+  }
   result("saved");
 }
