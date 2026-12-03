@@ -18,6 +18,7 @@ test("clinic confirmations reserve provider time atomically and release it on cl
   const requestC = "00000000-0000-4000-8000-000000000033";
   const idempotency = "00000000-0000-4000-8000-000000000041";
   const orphanAppointment = "00000000-0000-4000-8000-000000000051";
+  const existingCall = "00000000-0000-4000-8000-000000000052";
   const futureDate = async () => (await db.query("select (current_date + 2)::text as d")).rows[0].d;
   const login = async (id) => {
     await db.exec("reset role; set role authenticated");
@@ -79,7 +80,10 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     await db.exec("grant select on public.public_veterinarians,public.public_managed_veterinarians to anon,authenticated;");
     await db.exec(await migration("20261127123000_consultation_foundation"));
     await db.exec(await migration("20261127183000_consultation_operations"));
-    await db.query("insert into public.consultation_preferences(user_id,enabled,appointment,fee_pkr) values ($1,true,true,1500)",[vet]);
+    await db.query("insert into public.consultation_preferences(user_id,enabled,appointment,availability,audio,fee_pkr) values ($1,true,true,'appointment',true,1500)",[vet]);
+    await db.query("update public.consultation_settings set enabled=true where id");
+    await db.query("insert into public.consultation_test_accounts values ($1),($2)",[vet,customer]);
+    await db.query("insert into public.consultation_sessions(id,requester,veterinarian,mode,state,expires_at) values ($1,$2,$3,'audio','ready',now()+interval '10 minutes')",[existingCall,customer,vet]);
     await db.exec(await migration("20261129194728_vet_appointment_engine_core"));
     await db.exec(await migration("20261203183000_vet_practice_opt_in"));
     assert.deepEqual((await db.query("select user_id from public.public_veterinarians")).rows,[{user_id:vet}],"explicit registration No hides the second vet without flipping the existing legacy choice");
@@ -127,7 +131,11 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     assert.equal((await db.query("select user_id from public.public_managed_veterinarians")).rows.length,1,"only unclaimed staff listing remains");
     assert.equal((await db.query("select id from public.managed_people")).rows.length,1,"raw anonymous staff view cannot bypass opt-out");
     await assert.rejects(db.query("select public.get_my_vet_practice_intent()"),/permission denied/);
+    await assert.rejects(db.query("select private.vet_practice_intent($1)",[vet]),/permission denied/);
     await login(customer);
+    await assert.rejects(db.query("select private.veterinarian_has_active_credential($1)",[vet]),/permission denied/);
+    assert.equal((await db.query("select id from public.consultation_joinable($1)",[existingCall])).rows.length,1,"existing authorized call remains joinable after unlisting");
+    await assert.rejects(db.query("select public.consultation_request($1,'audio',null)",[vet]),/Unavailable/);
     await assert.rejects(db.query("select * from public.get_veterinarian_open_slots($1,$2::date)",[vet,date]),/not accepting appointment requests/);
     await assert.rejects(db.query(`select public.request_veterinarian_appointment($1,'00000000-0000-4000-8000-000000000049',$2::date,'15:00','online','Pet owner','owner@example.com',null,'cat','New request')`,[vet,date]),/not accepting appointment requests/);
     await login(vet);
