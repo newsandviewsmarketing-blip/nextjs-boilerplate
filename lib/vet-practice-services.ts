@@ -10,6 +10,7 @@ export const VET_SERVICE_SECTORS = {
 
 export const VET_SERVICE_SPECIALTIES: Record<keyof typeof VET_SERVICE_SECTORS, Readonly<Record<string, string>>> = {
   "pets": {
+    "diagnostics": "Diagnostics & imaging",
     "surgery": "Surgery",
     "medicine": "Medicine",
     "nutrition": "Nutrition",
@@ -24,6 +25,7 @@ export const VET_SERVICE_SPECIALTIES: Record<keyof typeof VET_SERVICE_SECTORS, R
     "other": "Other"
   },
   "dairy": {
+    "diagnostics": "Diagnostics & imaging",
     "herd_health": "Herd health",
     "reproduction": "Reproduction",
     "vaccination": "Vaccination",
@@ -31,6 +33,7 @@ export const VET_SERVICE_SPECIALTIES: Record<keyof typeof VET_SERVICE_SECTORS, R
     "other": "Other"
   },
   "livestock": {
+    "diagnostics": "Diagnostics & imaging",
     "herd_health": "Herd health",
     "medicine": "Medicine",
     "reproduction": "Reproduction",
@@ -56,6 +59,50 @@ export const VET_SERVICE_SPECIALTIES: Record<keyof typeof VET_SERVICE_SECTORS, R
   }
 };
 
+export const VET_SERVICE_SPECIES: Record<keyof typeof VET_SERVICE_SECTORS, Readonly<Record<string, string>>> = {
+  "pets": {
+    "dogs": "Dogs",
+    "cats": "Cats",
+    "rabbits": "Rabbits",
+    "pet_birds": "Pet birds",
+    "other_pets": "Other pets"
+  },
+  "poultry": {
+    "chickens": "Chickens",
+    "ducks": "Ducks",
+    "turkeys": "Turkeys",
+    "quail": "Quail",
+    "other_poultry": "Other poultry"
+  },
+  "dairy": {
+    "cattle": "Cattle",
+    "buffalo": "Buffalo",
+    "goats": "Goats",
+    "sheep": "Sheep"
+  },
+  "livestock": {
+    "cattle": "Cattle",
+    "buffalo": "Buffalo",
+    "goats": "Goats",
+    "sheep": "Sheep",
+    "camels": "Camels",
+    "equines": "Equines",
+    "other_livestock": "Other livestock"
+  },
+  "aquaculture": {
+    "finfish": "Finfish",
+    "shrimp": "Shrimp",
+    "other_aquatic": "Other aquatic species"
+  },
+  "agriculture": {
+    "not_species_specific": "Not species-specific"
+  },
+  "other": {
+    "not_species_specific": "Not species-specific",
+    "other_animals": "Other animals"
+  }
+};
+
 export const VET_SERVICE_DELIVERY_MODES = {
   online: "Online",
   clinic: "At the clinic",
@@ -72,6 +119,8 @@ export type PublicVetPracticeService = {
   sector: VetServiceSector;
   specialty: string;
   specialty_other: string | null;
+  categories: string[];
+  species: string[];
   delivery_mode: VetServiceDeliveryMode;
   price_mode: "exact" | "quote";
   fee_pkr: number | null;
@@ -81,6 +130,27 @@ export function vetServiceSpecialtyLabel(item: Pick<PublicVetPracticeService, "s
   const specialties = VET_SERVICE_SPECIALTIES[item.sector];
   if (!specialties || !Object.hasOwn(specialties, item.specialty)) return "";
   return item.specialty === "other" ? item.specialty_other ?? specialties.other : specialties[item.specialty];
+}
+
+export function vetServiceCategoryLabels(item: Pick<PublicVetPracticeService, "sector" | "specialty" | "specialty_other"> & { categories?: readonly string[] }) {
+  return (item.categories?.length ? item.categories : [item.specialty])
+    .map((specialty) => vetServiceSpecialtyLabel({ ...item, specialty }))
+    .filter(Boolean);
+}
+
+export function vetServiceSpeciesLabels(item: Pick<PublicVetPracticeService, "sector"> & { species?: readonly string[] }) {
+  const choices = VET_SERVICE_SPECIES[item.sector];
+  return (item.species ?? []).filter((entry) => choices && Object.hasOwn(choices, entry)).map((entry) => choices[entry]);
+}
+
+function selectedOptions(values: FormDataEntryValue[], choices: Readonly<Record<string, string>>, max: number): string[] | null {
+  if (values.length === 0 || values.length > max) return null;
+  const result: string[] = [];
+  for (const value of values) {
+    if (typeof value !== "string" || !Object.hasOwn(choices, value) || result.includes(value)) return null;
+    result.push(value);
+  }
+  return result;
 }
 
 function hasControlCharacters(value: string) {
@@ -93,7 +163,6 @@ function hasControlCharacters(value: string) {
 export function parseVetServiceForm(form: FormData) {
   const serviceName = form.get("service_name");
   const sector = form.get("sector");
-  const specialty = form.get("specialty");
   const other = form.get("specialty_other");
   const deliveryMode = form.get("delivery_mode");
   const priceMode = form.get("price_mode");
@@ -111,10 +180,13 @@ export function parseVetServiceForm(form: FormData) {
   ) return null;
 
   const typedSector = sector as VetServiceSector;
-  if (typeof specialty !== "string" || !Object.hasOwn(VET_SERVICE_SPECIALTIES[typedSector], specialty)) return null;
+  const categories = selectedOptions(form.getAll("categories"), VET_SERVICE_SPECIALTIES[typedSector], 8);
+  const species = selectedOptions(form.getAll("species"), VET_SERVICE_SPECIES[typedSector], 8);
+  if (!categories || !species) return null;
+  const includesOther = categories.includes("other");
   const otherText = typeof other === "string" ? other.trim() : "";
-  if (specialty === "other" && (otherText.length < 3 || otherText.length > 60 || typeof other !== "string" || hasControlCharacters(other))) return null;
-  if (specialty !== "other" && (typeof other !== "string" ? other !== null : otherText !== "")) return null;
+  if (includesOther && (otherText.length < 3 || otherText.length > 60 || typeof other !== "string" || hasControlCharacters(other))) return null;
+  if (!includesOther && (typeof other !== "string" ? other !== null : otherText !== "")) return null;
 
   if (priceMode === "exact" &&
       (typeof fee !== "string" || !/^\d{1,8}(?:\.\d{1,2})?$/.test(fee.trim()))
@@ -123,8 +195,10 @@ export function parseVetServiceForm(form: FormData) {
   return {
     service_name: serviceName.trim(),
     sector: typedSector,
-    specialty,
-    specialty_other: specialty === "other" ? otherText : null,
+    specialty: categories[0],
+    specialty_other: includesOther ? otherText : null,
+    categories,
+    species,
     delivery_mode: deliveryMode as VetServiceDeliveryMode,
     price_mode: priceMode,
     fee_pkr: priceMode === "exact" ? Number(String(fee).trim()) : null,
