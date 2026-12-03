@@ -5,6 +5,7 @@ import { PGlite } from "@electric-sql/pglite";
 
 test("clinic confirmations reserve provider time atomically and release it on closure", async () => {
   const db = new PGlite();
+  const migration = (name) => readFile(new URL(`../supabase/migrations/${name}.sql`, import.meta.url), "utf8");
   const vet = "00000000-0000-4000-8000-000000000001";
   const vetTwo = "00000000-0000-4000-8000-000000000004";
   const customer = "00000000-0000-4000-8000-000000000002";
@@ -36,34 +37,52 @@ test("clinic confirmations reserve provider time atomically and release it on cl
         select current_setting('request.jwt.claim.role',true)
       $$;
       create table auth.users(id uuid primary key,email text);
-      create table public.profiles(id uuid primary key);
+      create table public.profiles(id uuid primary key,full_name text,city text,province text,district text,tehsil text,account_status text not null default 'active');
+      create table public.veterinarian_profiles(user_id uuid primary key,qualifications text,specialization text,years_experience integer,city text,services text[],image_url text,veterinary_sector text,province text,district text,tehsil text,pvmc_number text,verification_status text,pvmc_verification_status text);
+      create table public.registration_profile_details(user_id uuid primary key,category_details jsonb not null);
+      create table public.managed_people(id uuid primary key,full_name text,qualifications text,specialization text,years_experience integer,city text,services text[],image_url text,veterinary_sector text,province text,district text,tehsil text,public_phone text,contact_email text,address text,google_maps_url text,profile_kind text,verification_status text,pvmc_verification_status text,is_published boolean,claimed_by uuid);
+      alter table public.managed_people enable row level security;
+      create policy fixture_managed_read on public.managed_people for select to anon,authenticated using(true);
+      grant select(id,full_name) on public.managed_people to anon,authenticated;
+      grant select on public.veterinarian_profiles to authenticated;
+      grant usage on schema auth to anon;
+      create function public.is_super_admin() returns boolean language sql stable as $ select false $;
       create table public.clinics(id uuid primary key, owner_id uuid not null, is_published boolean not null default true, verification_status text not null default 'approved');
-      create table public.service_catalog(id uuid primary key, is_active boolean not null default true);
+      create table public.service_catalog(id uuid primary key, is_active boolean not null default true, slug text default 'tele-veterinary-consultation');
       create table public.clinic_services(clinic_id uuid,service_id uuid,is_active boolean,is_public boolean,booking_enabled boolean,duration_minutes integer,fee_min numeric,fee_max numeric);
       create table public.clinic_members(clinic_id uuid,professional_user_id uuid,membership_status text);
       create table public.clinic_availability(id uuid primary key default gen_random_uuid(),clinic_id uuid,day_of_week smallint,is_open boolean,is_24_hours boolean,opens_at time,closes_at time,break_start time,break_end time,appointment_enabled boolean,slot_minutes integer);
       create table public.clinic_schedule_exceptions(clinic_id uuid,exception_date date,repeat_monthly boolean,is_closed boolean,opens_at time,closes_at time,appointment_enabled boolean,repeat_until date);
       create table public.clinic_appointment_requests(id uuid primary key,clinic_id uuid,requester_id uuid,service_id uuid,status text,scheduled_date date,scheduled_time time,owner_note text);
-      create table public.public_veterinarians(user_id uuid primary key);
-      create table public.consultation_preferences(user_id uuid primary key,enabled boolean,appointment boolean,fee_pkr numeric);
       create function public.set_updated_at() returns trigger language plpgsql as $$ begin new.updated_at=now(); return new; end $$;
       create function public.can_manage_clinic(p_clinic_id uuid) returns boolean language sql stable security definer set search_path='' as $$ select exists(select 1 from public.clinics c where c.id=p_clinic_id and c.owner_id=auth.uid()) $$;
       create function public.has_admin_permission(text) returns boolean language sql stable as $$ select false $$;
       grant usage on schema auth to authenticated;
-      grant select on public.public_veterinarians to anon;
-      grant select on public.profiles,public.clinics,public.service_catalog,public.clinic_services,public.clinic_availability,public.clinic_schedule_exceptions,public.clinic_appointment_requests,public.public_veterinarians to authenticated;
-      grant select on public.consultation_preferences to authenticated;
-      insert into public.profiles values ('${vet}'),('${customer}'),('${other}'),('${vetTwo}');
+      grant select on public.profiles,public.clinics,public.service_catalog,public.clinic_services,public.clinic_availability,public.clinic_schedule_exceptions,public.clinic_appointment_requests to authenticated;
+      insert into public.profiles(id,full_name) values ('${vet}','First veterinarian'),('${customer}','Customer'),('${other}','Other'),('${vetTwo}','Second veterinarian');
+      insert into public.veterinarian_profiles(user_id,pvmc_number,verification_status,pvmc_verification_status)
+        values('${vet}','fixture-pvmc-1','approved','approved'),('${vetTwo}','fixture-pvmc-2','approved','approved');
+      insert into public.registration_profile_details values ('${vetTwo}','{"offer_veterinary_services":false}'::jsonb);
+      insert into public.managed_people(id,full_name,profile_kind,verification_status,pvmc_verification_status,is_published,claimed_by) values
+        ('00000000-0000-4000-8000-000000000061','Claimed vet profile','veterinarian','approved','approved',true,'${vet}'),
+        ('00000000-0000-4000-8000-000000000062','Legacy unclaimed vet profile','veterinarian','approved','approved',true,null);
       insert into auth.users values ('${vet}','vet@example.com'),('${customer}','customer@example.com'),('${other}','other@example.com'),('${vetTwo}','vet2@example.com');
       insert into public.clinics(id,owner_id) values ('${clinicA}','${vet}'),('${clinicB}','${vet}');
       insert into public.service_catalog values ('${service}',true);
-      insert into public.public_veterinarians values ('${vet}'),('${vetTwo}');
-      insert into public.consultation_preferences values ('${vet}',true,true,1500);
       insert into public.clinic_services values ('${clinicA}','${service}',true,true,true,30,500,2500),('${clinicB}','${service}',true,true,true,30,500,2500);
       insert into public.clinic_members values ('${clinicA}','${vetTwo}','active');
       insert into public.clinic_appointment_requests values ('${requestA}','${clinicA}','${customer}','${service}','new',null,null,null),('${requestB}','${clinicB}','${customer}','${service}','new',null,null,null),('${requestC}','${clinicA}','${customer}','${service}','new',null,null,null);
     `);
-    await db.exec(await readFile(new URL("../supabase/migrations/20261129194728_vet_appointment_engine_core.sql", import.meta.url), "utf8"));
+    const oldView = (source, name) => source.match(new RegExp(`create or replace view public\\.${name}\\b[^;]+;`, "i"))[0];
+    await db.exec(oldView(await migration("20261125000300_private_registered_directory_contacts"), "public_veterinarians"));
+    await db.exec(oldView(await migration("202608300003_master_closure_operations"), "public_managed_veterinarians"));
+    await db.exec("grant select on public.public_veterinarians,public.public_managed_veterinarians to anon,authenticated;");
+    await db.exec(await migration("20261127123000_consultation_foundation"));
+    await db.exec(await migration("20261127183000_consultation_operations"));
+    await db.query("insert into public.consultation_preferences(user_id,enabled,appointment,fee_pkr) values ($1,true,true,1500)",[vet]);
+    await db.exec(await migration("20261129194728_vet_appointment_engine_core"));
+    await db.exec(await migration("20261203183000_vet_practice_opt_in"));
+    assert.deepEqual((await db.query("select user_id from public.public_veterinarians")).rows,[{user_id:vet}],"explicit registration No hides the second vet without flipping the existing legacy choice");
     await db.query(`insert into public.clinic_availability(clinic_id,day_of_week,is_open,is_24_hours,opens_at,closes_at,appointment_enabled,slot_minutes)
       select c.id, extract(dow from current_date+2)::smallint,true,false,'09:00','18:00',true,30 from public.clinics c`);
     const date = await futureDate();
@@ -97,11 +116,29 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     await db.exec("reset role");
     assert.equal((await db.query("select count(*)::int as n from public.appointment_notification_outbox where appointment_id=$1 and event_type='request_received'",[requested.rows[0].id])).rows[0].n,1,"request email is enqueued once");
     await login(vet);
+    assert.equal((await db.query("select public.get_my_vet_practice_intent() as enabled")).rows[0].enabled,true,"existing approved legacy visibility does not change");
+    assert.equal((await db.query("select public.set_my_vet_practice_intent(false) as enabled")).rows[0].enabled,false);
+    assert.equal((await db.query("select public.get_my_vet_practice_intent() as enabled")).rows[0].enabled,false,"own saved choice takes priority");
+    await assert.rejects(db.query("insert into public.vet_practice_preferences(user_id,offers_services) values($1,true)",[vetTwo]),/row-level security/);
+    assert.equal((await db.query("update public.consultation_preferences set fee_pkr=1600 where user_id=$1 returning fee_pkr",[vet])).rows.length,1,"hidden verified vet can still edit private settings");
+    await db.exec("reset role; set role anon");
+    assert.equal((await db.query("select user_id from public.public_veterinarians")).rows.length,0);
+    assert.equal((await db.query("select user_id from public.public_veterinarian_appointment_offers")).rows.length,0);
+    assert.equal((await db.query("select user_id from public.public_managed_veterinarians")).rows.length,1,"only unclaimed staff listing remains");
+    assert.equal((await db.query("select id from public.managed_people")).rows.length,1,"raw anonymous staff view cannot bypass opt-out");
+    await assert.rejects(db.query("select public.get_my_vet_practice_intent()"),/permission denied/);
+    await login(customer);
+    await assert.rejects(db.query("select * from public.get_veterinarian_open_slots($1,$2::date)",[vet,date]),/not accepting appointment requests/);
+    await assert.rejects(db.query(`select public.request_veterinarian_appointment($1,'00000000-0000-4000-8000-000000000049',$2::date,'15:00','online','Pet owner','owner@example.com',null,'cat','New request')`,[vet,date]),/not accepting appointment requests/);
+    await login(vet);
     await db.query("select public.confirm_veterinarian_appointment($1)",[requested.rows[0].id]);
+    // An already accepted booking must still be manageable after unlisting.
+    assert.equal((await db.query("select public.get_my_vet_practice_intent() as enabled")).rows[0].enabled,false);
     await db.exec("reset role");
     assert.equal((await db.query("select count(*)::int as n from public.appointment_notification_outbox where appointment_id=$1 and event_type='appointment_confirmed'",[requested.rows[0].id])).rows[0].n,1,"confirmation email is enqueued once");
     await login(vet);
     await db.query("select public.reschedule_veterinarian_appointment($1,$2::date,'14:00')",[requested.rows[0].id,date]);
+    assert.equal((await db.query("select public.set_my_vet_practice_intent(true) as enabled")).rows[0].enabled,true,"owner can opt back in without a circular public gate");
     await assert.rejects(schedule(requestB,"14:00"),/already has an appointment/);
     await db.exec("reset role");
     assert.equal((await db.query("select count(*)::int as n from public.appointment_notification_outbox where appointment_id=$1 and event_type='appointment_rescheduled'",[requested.rows[0].id])).rows[0].n,1,"reschedule emits one retry-safe notification");
