@@ -74,7 +74,7 @@ test("clinic confirmations reserve provider time atomically and release it on cl
       insert into public.clinics(id,owner_id) values ('${clinicA}','${vet}'),('${clinicB}','${vet}');
       insert into public.service_catalog values ('${service}',true);
       insert into public.clinic_services values ('${clinicA}','${service}',true,true,true,30,500,2500),('${clinicB}','${service}',true,true,true,30,500,2500);
-      insert into public.clinic_members values ('${clinicA}','${vetTwo}','active');
+      insert into public.clinic_members values ('${clinicA}','${vetTwo}','active'),('${clinicA}','${incompleteVet}','active');
       insert into public.clinic_appointment_requests values ('${requestA}','${clinicA}','${customer}','${service}','new',null,null,null),('${requestB}','${clinicB}','${customer}','${service}','new',null,null,null),('${requestC}','${clinicA}','${customer}','${service}','new',null,null,null);
     `);
     const oldView = (source, name) => source.match(new RegExp(`create or replace view public\\.${name}\\b[^;]+;`, "i"))[0];
@@ -103,9 +103,22 @@ test("clinic confirmations reserve provider time atomically and release it on cl
       "select public.confirm_clinic_appointment_request($1,$2,$3::date,$4::time,null,null) as id",
       [id, vet, date, time],
     );
+    const assignIncompleteVet = (id) => db.query(
+      "select public.confirm_clinic_appointment_request($1,$2,$3::date,'10:00',null,null)",
+      [id,incompleteVet,date],
+    );
+    await assert.rejects(assignIncompleteVet(requestA),/recorded PVMC registration number is required/);
     const first = await schedule(requestA, "10:00");
     assert.ok(first.rows[0].id);
     assert.equal((await schedule(requestA, "10:00")).rows[0].id, first.rows[0].id, "retry is idempotent");
+    await assert.rejects(assignIncompleteVet(requestA),/recorded PVMC registration number is required/);
+    await db.exec("reset role");
+    await db.query("update public.veterinarian_profiles set pvmc_number=null where user_id=$1",[vet]);
+    await login(vet);
+    assert.equal((await schedule(requestA,"10:00")).rows[0].id,first.rows[0].id,"already scheduled same-provider visit remains intact if legacy registration number is incomplete");
+    await db.exec("reset role");
+    await db.query("update public.veterinarian_profiles set pvmc_number='fixture-pvmc-1' where user_id=$1",[vet]);
+    await login(vet);
     await assert.rejects(schedule(requestB, "10:20"), /already has an appointment/);
     assert.ok((await schedule(requestB, "10:30")).rows[0].id, "adjacent appointments do not overlap");
     const otherProviderBooking=()=>db.query("select public.confirm_clinic_appointment_request($1,$2,$3::date,$4::time,null,null) as id",[requestC,vetTwo,date,"10:00"]);
