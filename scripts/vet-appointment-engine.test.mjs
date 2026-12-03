@@ -40,7 +40,8 @@ test("clinic confirmations reserve provider time atomically and release it on cl
       $$;
       create table auth.users(id uuid primary key,email text);
       create table public.profiles(id uuid primary key,full_name text,city text,province text,district text,tehsil text,account_status text not null default 'active');
-      create table public.veterinarian_profiles(user_id uuid primary key,qualifications text,specialization text,years_experience integer,city text,services text[],image_url text,veterinary_sector text,province text,district text,tehsil text,pvmc_number text,verification_status text,pvmc_verification_status text);
+      create type public.approval_status as enum ('pending','approved','rejected');
+      create table public.veterinarian_profiles(user_id uuid primary key,qualifications text,specialization text,years_experience integer,city text,services text[],image_url text,veterinary_sector text,province text,district text,tehsil text,pvmc_number text,verification_status public.approval_status,pvmc_verification_status text);
       create table public.registration_profile_details(user_id uuid primary key,category_details jsonb not null);
       create table public.managed_people(id uuid primary key,full_name text,qualifications text,specialization text,years_experience integer,city text,services text[],image_url text,veterinary_sector text,province text,district text,tehsil text,public_phone text,contact_email text,address text,google_maps_url text,profile_kind text,pvmc_number text,verification_status text,pvmc_verification_status text,is_published boolean,claimed_by uuid);
       alter table public.managed_people enable row level security;
@@ -265,6 +266,92 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     assert.deepEqual((await getSnapshot()).rows[0],before,"old visits keep original service and fee");
     await login(vet);
     await assert.rejects(db.query("select public.confirm_veterinarian_appointment($1)",[booked]),/no longer matches the reviewed offer/);
+
+    // Full synthetic journey on this isolated database. Execute the exact live-candidate
+    // registration functions from their checked-in migration against fixture relations.
+    await db.exec(`
+      reset role;
+      alter table public.profiles add column primary_role text;
+      alter table public.veterinarian_profiles add column rejection_reason text,
+        add column verified_at timestamptz, add column verified_by uuid;
+      create type public.profile_visibility as enum ('owner_only','public');
+      create table public.registration_completion_gate (
+        user_id uuid primary key, registration_intent text, student_track text,
+        completed_at timestamptz, submitted_at timestamptz, review_status text not null default 'pending',
+        review_note text, reviewed_at timestamptz, reviewed_by uuid
+      );
+      create table public.registration_evidence (
+        id uuid primary key default gen_random_uuid(), user_id uuid not null, document_type text not null,
+        verification_status text not null default 'draft', created_at timestamptz not null default now(),
+        reviewed_at timestamptz, reviewed_by uuid
+      );
+      create or replace function public.has_admin_permission(text) returns boolean language sql stable
+       as $$ select $1 in ('regulatory.review','profiles.review') and auth.uid()='${other}'::uuid $$;
+    `);
+    const registrationSql=await migration("20261101162000_separate_clinic_publication_from_registration");
+    for (const name of ["complete_registration_submission","review_registration_submission"]) {
+      const begin=registrationSql.indexOf("CREATE OR REPLACE FUNCTION public."+name+"(");
+      const opened=registrationSql.indexOf("$function$",begin);
+      const closed=registrationSql.indexOf("$function$",opened+10);
+      const endOfFunction=registrationSql.indexOf(";",closed);
+      assert.ok(begin>=0 && opened>begin && closed>opened && endOfFunction>closed, `latest registration migration contains ${name}`);
+      await db.exec(registrationSql.slice(begin,endOfFunction+1));
+    }
+    await db.exec(`
+      revoke all on function public.complete_registration_submission() from public;
+      grant execute on function public.complete_registration_submission() to authenticated;
+      revoke all on function public.review_registration_submission(uuid,text,text,uuid,text) from public;
+      grant execute on function public.review_registration_submission(uuid,text,text,uuid,text) to authenticated;
+    `);
+    await db.exec(await migration("20261203183200_vet_practice_service_drafts"));
+    const journeyVet="00000000-0000-4000-8000-000000000081";
+    const draftToken="00000000-0000-4000-8000-000000000083";
+    const newerToken="00000000-0000-4000-8000-000000000084";
+    const journeyKey="00000000-0000-4000-8000-000000000085";
+    // Test identity/evidence rows only: no real Supabase Auth, Storage or email.
+    await db.query("insert into auth.users values ($1,'vet-journey@example.invalid')",[journeyVet]);
+    await db.query("insert into public.profiles(id,full_name,primary_role) values ($1,'Synthetic Vet Journey','veterinarian')",[journeyVet]);
+    await db.query("insert into public.veterinarian_profiles(user_id,pvmc_number,verification_status,pvmc_verification_status) values ($1,'synthetic-only','pending','pending')",[journeyVet]);
+    await db.query("insert into public.registration_completion_gate(user_id) values ($1)",[journeyVet]);
+    await db.query("insert into public.registration_profile_details values ($1,'{\"offer_veterinary_services\":true}'::jsonb)",[journeyVet]);
+    const draftPayload=(token)=>({token,sector:"livestock",categories:["medicine"],species:["goats"],other:"",name:"Clinical consultation",delivery:"online",price:"exact",fee:"900"});
+    await login(journeyVet);
+    await assert.rejects(db.query("select public.complete_registration_submission()"),/Required document is missing/);
+    await db.exec("reset role");
+    await db.query("insert into public.registration_evidence(user_id,document_type) select $1,unnest(array['profile_photo','degree_certificate','pvmc_registration'])",[journeyVet]);
+    await login(journeyVet);
+    await db.query("select public.complete_registration_submission()");
+    await db.query("insert into public.vet_practice_service_drafts(veterinarian_user_id,revision,draft) values($1,$2,$3)",[journeyVet,draftToken,JSON.stringify(draftPayload(draftToken))]);
+    await login(customer);
+    assert.equal((await db.query("select * from public.vet_practice_service_drafts")).rows.length,0,"customer cannot read a veterinarian's draft");
+    await assert.rejects(db.query("select public.review_registration_submission($1,'approved','fixture',$2,null)",[journeyVet,customer]),/Profile review permission/);
+    await login(journeyVet);
+    assert.equal((await db.query("update public.vet_practice_service_drafts set revision=$2,draft=$3 where veterinarian_user_id=$1 and revision=$4 returning revision",[journeyVet,newerToken,JSON.stringify(draftPayload(newerToken)),draftToken])).rows[0].revision,newerToken);
+    assert.equal((await db.query("update public.vet_practice_service_drafts set revision=$2,draft=$3 where veterinarian_user_id=$1 and revision=$2 returning revision",[journeyVet,draftToken,JSON.stringify(draftPayload(draftToken))])).rows.length,0,"stale browser cannot overwrite newer draft");
+    assert.equal((await db.query("select * from public.public_reviewed_vet_service_offers where veterinarian_user_id=$1",[journeyVet])).rows.length,0,"draft never creates a public service");
+    await login(other);
+    await db.query("select public.review_registration_submission($1,'approved','synthetic profile approval',$2,null)",[journeyVet,other]);
+    assert.equal((await db.query("select * from public.public_veterinarians where user_id=$1",[journeyVet])).rows.length,0,"profile approval is not PVMC approval");
+    await db.exec("reset role");
+    // Test prerequisite only; independent human PVMC evidence verification is not simulated.
+    await db.query("update public.veterinarian_profiles set pvmc_verification_status='approved' where user_id=$1",[journeyVet]);
+    await db.query("insert into public.consultation_preferences(user_id,enabled,appointment,availability,fee_pkr) values($1,true,true,'appointment',1200)",[journeyVet]);
+    await db.query("insert into public.veterinarian_appointment_availability(veterinarian_user_id,day_of_week,is_open,opens_at,closes_at,appointment_enabled,slot_minutes) values($1,extract(dow from $2::date)::smallint,true,'09:00','18:00',true,30)",[journeyVet,date]);
+    await login(journeyVet);
+    const journeyOffer=(await db.query("insert into public.vet_practice_service_items(veterinarian_user_id,service_name,sector,specialty,categories,species,delivery_mode,price_mode,fee_pkr,is_active) values($1,'Clinical consultation','livestock','medicine',array['medicine'],array['goats'],'online','exact',900,true) returning id",[journeyVet])).rows[0].id;
+    assert.equal((await db.query("select * from public.public_reviewed_vet_service_offers where id=$1",[journeyOffer])).rows.length,0,"an active listing cannot bypass reviewer scope");
+    await login(other);
+    await db.query("select public.review_vet_practice_service_scope($1,'goats','approved','Synthetic evidence checked by reviewer')",[journeyOffer]);
+    await login(customer);
+    const publicOffer=(await db.query("select revision from public.public_reviewed_vet_service_offers where id=$1 and species='goats'",[journeyOffer])).rows[0];
+    assert.ok(publicOffer?.revision);
+    const journeyAppointment=(await db.query("select public.request_reviewed_vet_service_appointment($1,$2,$3::date,'17:00',$4,$5,'Synthetic customer','customer@example.invalid',null,'goats','Synthetic booking') as id",[journeyVet,journeyKey,date,journeyOffer,publicOffer.revision])).rows[0].id;
+    const snapshot=(await db.query("select fee_pkr,status,service_offer_snapshot from public.vet_appointments where id=$1",[journeyAppointment])).rows[0];
+    assert.equal(Number(snapshot.fee_pkr),900);
+    assert.equal(snapshot.service_offer_snapshot.species,"goats");
+    await login(journeyVet);
+    await db.query("select public.confirm_veterinarian_appointment($1)",[journeyAppointment]);
+    assert.equal((await db.query("select status from public.vet_appointments where id=$1",[journeyAppointment])).rows[0].status,"scheduled");
   } finally {
     await db.close();
   }
