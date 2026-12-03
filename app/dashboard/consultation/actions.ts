@@ -10,11 +10,11 @@ async function eligible() {
   if (!identity || identity.profile?.account_status !== "active" || !identity.roles.includes("veterinarian")) return null;
   const db = await createClient();
   const [credential, intent] = await Promise.all([
-    db.from("veterinarian_profiles").select("user_id").eq("user_id",identity.userId).eq("verification_status","approved").eq("pvmc_verification_status","approved").maybeSingle(),
+    db.from("veterinarian_profiles").select("user_id,pvmc_number").eq("user_id",identity.userId).eq("verification_status","approved").eq("pvmc_verification_status","approved").maybeSingle(),
     db.rpc("get_my_vet_practice_intent"),
   ]);
   const {data,error} = credential;
-  return !error && data && !intent.error && intent.data === true ? {identity,db} : null;
+  return !error && data?.pvmc_number?.trim() && !intent.error && intent.data === true ? {identity,db} : null;
 }
 export async function saveConsultation(form:FormData) {
   const ctx = await eligible();

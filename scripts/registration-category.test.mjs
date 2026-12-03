@@ -462,3 +462,14 @@ test("Veterinary service choice remains explicit, private, and veterinarian-only
  assert.equal(await persist(db,"owner",{...veterinarianMetadata,[key]:true}),null);
  assert.equal(writes[0].category_details[key],false);
 });
+
+test("PVMC number is required for the veterinarian track, not a professional or candidate degree", () => {
+ const form=read("app/register/RegistrationDetails.tsx");
+ const complete=read("app/register/complete/actions.ts");
+ const consult=read("app/dashboard/consultation/actions.ts");
+ assert.match(form,/const needsPvmc = practitioner;/);
+ assert.match(form,/<AcademicQualifications practitioner id="vet-degree"/);
+ assert.match(form,/<AcademicQualifications id="allied-qualification"/);
+ assert.match(complete,/role==="veterinarian" && !String\(metadata\.pvmc_number/);
+ assert.match(consult,/data\?\.pvmc_number\?\.trim\(\)/);
+});

@@ -14,7 +14,8 @@ export default async function ConsultationPage({searchParams}:{searchParams:Prom
   const db=await createClient();
   const intent=await db.rpc("get_my_vet_practice_intent");
   if(intent.error || intent.data!==true) redirect("/dashboard/veterinary-services");
-  const {data:vet,error:vetError}=await db.from("veterinarian_profiles").select("user_id").eq("user_id",identity.userId).eq("verification_status","approved").eq("pvmc_verification_status","approved").maybeSingle();
+  const {data:credential,error:vetError}=await db.from("veterinarian_profiles").select("user_id,pvmc_number").eq("user_id",identity.userId).eq("verification_status","approved").eq("pvmc_verification_status","approved").maybeSingle();
+  const vet = credential?.pvmc_number?.trim() ? credential : null;
   const params=await searchParams;
   const {data:p,error}=vet&&!vetError?await db.from("consultation_preferences").select("enabled,availability,audio,video,appointment,fee_pkr").eq("user_id",identity.userId).maybeSingle():{data:null,error:null};
   const [{data:hours},{data:exceptions}]=vet&&!vetError?await Promise.all([
