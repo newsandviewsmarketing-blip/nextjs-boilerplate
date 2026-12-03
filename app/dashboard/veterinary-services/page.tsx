@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function VeterinaryServicesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ result?: string; service_status?: string }>;
+  searchParams: Promise<{ result?: string; service_status?: string; step?: string }>;
 }) {
   const identity = await getCurrentIdentity();
   if (!identity) redirect("/login?next=/dashboard/veterinary-services");
@@ -24,12 +24,20 @@ export default async function VeterinaryServicesPage({
       .eq("user_id", identity.userId)
       .maybeSingle(),
   ]);
-  const { result, service_status } = await searchParams;
+  const { result, service_status, step: requestedStep } = await searchParams;
   const preferenceAvailable = !intent.error && typeof intent.data === "boolean";
   const offersServices = preferenceAvailable && intent.data === true;
   const credentialsApproved = profile.data?.verification_status === "approved"
     && profile.data.pvmc_verification_status === "approved"
     && Boolean(profile.data.pvmc_number?.trim());
+  const route = "/dashboard/veterinary-services";
+  const steps = [
+    ["choice", "1. Service preference"],
+    ["services", "2. Services and prices"],
+    ["schedule", "3. Availability and appointments"],
+  ] as const;
+  const candidateStep = requestedStep ?? (service_status ? "services" : "choice");
+  const step = offersServices && steps.some(([id]) => id === candidateStep) ? candidateStep : "choice";
   const region = [identity.profile.city, identity.profile.district, identity.profile.province]
     .filter((part): part is string => Boolean(part));
   return (
@@ -43,7 +51,10 @@ export default async function VeterinaryServicesPage({
         </div>
         {result === "saved" && <p role="status">Your service preference was saved.</p>}
         {result === "error" && <p role="alert">Your preference could not be saved. Existing settings are unchanged.</p>}
-        <section className="backend-form-card" aria-labelledby="practice-preference">
+        {offersServices && <nav aria-label="Veterinary service setup steps" className="card-actions">
+          {steps.map(([id, label]) => <Link key={id} className="button button-secondary" href={`${route}?step=${id}`} aria-current={step === id ? "step" : undefined}>{label}</Link>)}
+        </nav>}
+        {step === "choice" && <section className="backend-form-card" aria-labelledby="practice-preference">
           <h2 id="practice-preference">How should people find you?</h2>
           {!preferenceAvailable ? <p role="status">Service settings are temporarily unavailable.</p> :
             <form className="backend-form" action={savePracticeIntent}>
@@ -57,20 +68,25 @@ export default async function VeterinaryServicesPage({
             </form>
           }
           <p><Link href="/dashboard/professional">Manage my professional profile</Link></p>
-        </section>
-        {offersServices && <section className="backend-form-card" aria-labelledby="practice-setup">
-          <h2 id="practice-setup">Set up your services</h2>
+        </section>}
+        {step === "services" && <section className="backend-form-card" aria-labelledby="practice-location">
+          <h2 id="practice-location">Service area and verification</h2>
           <p>Service area from your profile: {[...new Set(region)].join(", ") || "Not set"}. <Link href="/dashboard#account-settings">Edit your location and PVMC details</Link>.</p>
           {profile.error ? <p role="alert">Verification status is temporarily unavailable.</p> :
             credentialsApproved ? <p>Profile and PVMC checks are approved. Public availability depends on your active service and booking settings.</p> :
               <p>You can prepare your services. Public clinical access requires approval of both your profile and your PVMC registration.</p>}
+          <ServiceCatalog status={service_status} />
+          <p><Link className="button button-secondary" href={`${route}?step=schedule`}>Next: availability and appointments</Link></p>
+        </section>}
+        {step === "schedule" && <section className="backend-form-card" aria-labelledby="practice-setup">
+          <h2 id="practice-setup">Availability and appointments</h2>
+          {!credentialsApproved && <p>Online availability settings open after profile and PVMC approval. Your existing clinic workspace and appointment history remain available according to their permissions.</p>}
           <ul>
             {credentialsApproved && <li><Link href="/dashboard/consultation">Online availability, consultation fee and weekly hours</Link></li>}
             <li><Link href="/dashboard/clinics">Clinic workspace: services, fees and practice hours</Link></li>
             <li><Link href="/dashboard/appointments">Appointment requests and calendar (Pakistan time)</Link></li>
           </ul>
         </section>}
-        {offersServices && <ServiceCatalog status={service_status} />}
       </div>
     </main>
   );

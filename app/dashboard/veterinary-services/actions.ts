@@ -20,5 +20,5 @@ export async function savePracticeIntent(form: FormData) {
   for (const path of [route, "/dashboard", "/dashboard/consultation", "/", "/vets", `/vets/${identity.userId}`, "/sitemap.xml"]) {
     revalidatePath(path);
   }
-  redirect(`${route}?result=saved`);
+  redirect(`${route}?result=saved&step=${choice === "yes" ? "services" : "choice"}`);
 }
