@@ -217,6 +217,14 @@ export default function RegistrationDetails({ role, clinic = false }: { role: st
   if (role === "veterinarian") return <>
     <ExperienceFields />
     <AcademicQualifications practitioner id="vet-degree" name="qualifications" label="Veterinary qualification *" options={VETERINARY_QUALIFICATIONS} />
+    <fieldset className="form-span-2 service-selector-fieldset" aria-describedby="veterinary-service-choice-help">
+      <legend>Do you want to offer veterinary services to the public? *</legend>
+      <div className="service-checkbox-grid">
+        <label className="checkbox-line"><input type="radio" name="offer_veterinary_services" value="yes" required />Yes, I want to set up public veterinary services.</label>
+        <label className="checkbox-line"><input type="radio" name="offer_veterinary_services" value="no" required />No, I only want a professional profile for now.</label>
+      </div>
+      <p id="veterinary-service-choice-help" className="form-help">This saves your preference, not your approval. Services appear publicly only after the required verification and setup. You can change your preference later.</p>
+    </fieldset>
     <fieldset className="form-span-2 service-selector-fieldset"><legend>Practice areas / animal sectors * (select several)</legend><div className="service-checkbox-grid">{PRACTICE_AREAS.map(x => <label className="checkbox-line" key={x}><input type="checkbox" name="practice_areas" value={x} />{x}</label>)}</div></fieldset>
     <fieldset className="form-span-2 service-selector-fieldset"><legend>Specializations (select several)</legend><div className="service-checkbox-grid">{SPECIALIZATIONS.map(x => <label className="checkbox-line" key={x}><input type="checkbox" name="specializations" value={x} />{x}</label>)}</div></fieldset>
     <div className="form-span-2"><label htmlFor="vet-other-specialization">Additional specialization (optional)</label><input id="vet-other-specialization" name="specialization_other" maxLength={120} placeholder="Specify another area of expertise" /></div>

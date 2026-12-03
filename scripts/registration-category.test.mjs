@@ -434,3 +434,31 @@ test("Company classification is wired through registration validation and privat
  assert.ok(persist.includes("parseCompanyClassification(raw)"));
  assert.ok(persist.includes("categoryDetails.industry_sectors=classification.map(row=>row.sector)"));
 });
+
+
+test("Veterinary service choice remains explicit, private, and veterinarian-only",async()=>{
+ const {validate,persist}=await registrationModules();
+ const validVet=()=>registrationForm({qualifications_choice:"DVM",pvmc_number:"12345",pvmc_declaration:"true",practice_areas:"Dairy / Cattle"});
+ const key="offer_veterinary_services";
+ const legacy=validate(validVet(),"veterinarian","");
+ assert.equal(legacy.error,undefined);
+ assert.equal(Object.hasOwn(legacy.data,key),false);
+ for(const [selection,expected] of [["yes",true],["no",false]]){
+  const form=validVet();form.set(key,selection);
+  const parsed=validate(form,"veterinarian","");
+  assert.equal(parsed.error,undefined);
+  assert.equal(parsed.data[key],expected);
+  const {db,writes}=veterinarianDraftDb();
+  assert.equal(await persist(db,"owner",{...veterinarianMetadata,[key]:parsed.data[key]}),null);
+  assert.equal(writes[0].category_details[key],expected);
+ }
+ const malformed=validVet();malformed.set(key,"true");
+ assert.match(validate(malformed,"veterinarian","").error,/choose yes or no/i);
+ const duplicate=validVet();duplicate.append(key,"yes");duplicate.append(key,"no");
+ assert.match(validate(duplicate,"veterinarian","").error,/choose yes or no/i);
+ const allied=registrationForm({[key]:"yes"});
+ assert.equal(Object.hasOwn(validate(allied,"professional","").data,key),false);
+ const {db,writes}=veterinarianDraftDb({[key]:false});
+ assert.equal(await persist(db,"owner",{...veterinarianMetadata,[key]:true}),null);
+ assert.equal(writes[0].category_details[key],false);
+});

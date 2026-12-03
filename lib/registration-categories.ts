@@ -35,9 +35,9 @@ export const STUDENT_PROGRAMS_BY_TRACK = {
 const field=(form:FormData,key:string)=>String(form.get(key)??"").trim();
 const clean=(v:string,size=180)=>v.length<=size && !/[<>\u0000-\u001f]/.test(v);
 const values=(form:FormData,key:string)=>[...new Set(form.getAll(key).map(String).map(x=>x.trim()).filter(Boolean))];
-export type RegistrationExtraResult={error?:string;data:Record<string,string|string[]>};
+export type RegistrationExtraResult={error?:string;data:Record<string,string|string[]|boolean>};
 export function registrationExtraFields(form:FormData,role:string,intent:string):RegistrationExtraResult {
-  const data:Record<string,string|string[]>={};
+  const data:RegistrationExtraResult["data"]={};
   const capture=(key:string,size=180)=>{const v=field(form,key);if(!clean(v,size))return false;if(v)data[key]=v;return true;};
   const required=(key:string,size=180)=>capture(key,size)&&Boolean(field(form,key));
   const qualification=(key:string,options:readonly string[])=>{
@@ -107,6 +107,14 @@ export function registrationExtraFields(form:FormData,role:string,intent:string)
     if(role==="company" && number){if(number.length>70 || !/^[a-z0-9\s/\\_.-]+$/i.test(number))return {error:"Enter a valid responsible veterinarian PVMC number.",data:{}};data.pvmc_number=number;}
   }
   if(role==="veterinarian") {
+    const serviceChoices=form.getAll("offer_veterinary_services");
+    // Older clients and assisted-entry forms do not send this optional preference.
+    if(serviceChoices.length){
+      const [choice]=serviceChoices;
+      if(serviceChoices.length!==1||(choice!=="yes"&&choice!=="no"))
+        return {error:"Choose Yes or No for whether you want to offer public veterinary services.",data:{}};
+      data.offer_veterinary_services=choice==="yes";
+    }
     if(!pvmcDetails())return {error:"Registered veterinarians must provide their PVMC practitioner number or mark it as not yet available to save a draft.",data:{}};
     if(!qualification("qualifications",VETERINARY_QUALIFICATIONS))return {error:"Select a listed veterinary qualification or specify another qualification for administrator review.",data:{}};
     const qual=String(data.qualifications);

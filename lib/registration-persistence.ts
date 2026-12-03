@@ -51,6 +51,10 @@ export async function persistRegisteredCategoryDetails(supabase:Db,userId:string
         ? value.map((item:string)=>item.trim())
         : [...new Set(value.map((item:string)=>item.trim()).filter(Boolean))];
   }
+  // This is an owner preference only. It never confers public visibility, a role or PVMC approval.
+  // Omit absent/malformed legacy metadata instead of silently opting existing accounts in or out.
+  if(role==="veterinarian" && typeof meta.offer_veterinary_services==="boolean")
+    categoryDetails.offer_veterinary_services=meta.offer_veterinary_services;
   // Preserve validated classification in the private pending registration only.
   // Canonical company assignment must occur through the approved company workflow.
   if(role==="company" && meta.company_classification !== undefined && meta.company_classification !== ""){
