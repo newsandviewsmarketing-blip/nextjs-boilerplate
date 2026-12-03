@@ -36,7 +36,10 @@ export function parseVetServiceForm(form: FormData) {
     typeof serviceName !== "string" ||
     serviceName.trim().length < 3 ||
     serviceName.trim().length > 100 ||
-    /[\u0000-\u001f\u007f]/.test(serviceName) ||
+    [...serviceName].some((character) => {
+      const code = character.charCodeAt(0);
+      return code < 32 || code === 127;
+    }) ||
     typeof sector !== "string" ||
     !Object.hasOwn(VET_SERVICE_SECTORS, sector) ||
     typeof deliveryMode !== "string" ||
