@@ -4,13 +4,14 @@ import { getCurrentIdentity } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import WorkspaceClock from "@/app/components/WorkspaceClock";
 import { savePracticeIntent } from "./actions";
+import ServiceCatalog from "./ServiceCatalog";
 
 export const dynamic = "force-dynamic";
 
 export default async function VeterinaryServicesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ result?: string }>;
+  searchParams: Promise<{ result?: string; service_status?: string }>;
 }) {
   const identity = await getCurrentIdentity();
   if (!identity) redirect("/login?next=/dashboard/veterinary-services");
@@ -23,7 +24,7 @@ export default async function VeterinaryServicesPage({
       .eq("user_id", identity.userId)
       .maybeSingle(),
   ]);
-  const { result } = await searchParams;
+  const { result, service_status } = await searchParams;
   const preferenceAvailable = !intent.error && typeof intent.data === "boolean";
   const offersServices = preferenceAvailable && intent.data === true;
   const credentialsApproved = profile.data?.verification_status === "approved"
@@ -68,6 +69,7 @@ export default async function VeterinaryServicesPage({
             <li><Link href="/dashboard/appointments">Appointment requests and calendar (Pakistan time)</Link></li>
           </ul>
         </section>}
+        {offersServices && <ServiceCatalog status={service_status} />}
       </div>
     </main>
   );
