@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { PublicVetPracticeService } from "@/lib/vet-practice-services";
 import ServiceFields from "./ServiceFields";
 import { saveVetServiceItem } from "./service-actions";
+import { serviceDraftTokenPattern } from "./service-draft";
 
 type Service = PublicVetPracticeService & { is_active: boolean };
 
@@ -17,12 +18,14 @@ export default async function ServiceCatalog({ status }: { status?: string } = {
     .order("created_at", { ascending: false })
     .limit(100);
   const items = (data ?? []) as Service[];
+  const newToken = status?.startsWith("created.") ? status.slice(8) : "";
+  const clearDraftToken = serviceDraftTokenPattern.test(newToken) ? newToken : undefined;
 
   return (
     <section id="service-catalog" className="backend-form-card" aria-labelledby="service-catalog-heading">
       <h2 id="service-catalog-heading">My veterinary service catalogue</h2>
       <p>Add a separate listing for each sector or separately priced service. Selecting a category or species does not grant authorization to practise. Your veterinary profile supplies the service area. Listings do not change appointment prices or collect payments.</p>
-      {status === "saved" && <p role="status">Service saved.</p>}
+      {(status === "saved" || clearDraftToken) && <p role="status">Service saved.</p>}
       {status === "invalid" && <p role="alert">Check the service name, sector, categories, species, delivery method and price before saving again.</p>}
       {status === "unavailable" && <p role="alert">The service could not be saved. Please try again later.</p>}
       {error ? <p role="status">The service catalogue is temporarily unavailable.</p> : <>
@@ -38,7 +41,7 @@ export default async function ServiceCatalog({ status }: { status?: string } = {
             </li>
           ))}
         </ul>
-        <form action={saveVetServiceItem}><ServiceFields /></form>
+        <form action={saveVetServiceItem}><ServiceFields key={identity.userId} draftAccount={identity.userId} clearDraftToken={clearDraftToken} /></form>
       </>}
     </section>
   );
