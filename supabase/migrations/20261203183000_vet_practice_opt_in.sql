@@ -293,7 +293,22 @@ begin
 
   v_provider := coalesce(p_veterinarian_user_id, v_request.assigned_veterinarian_id, v_clinic.owner_id);
   if not private.veterinarian_has_active_credential(v_provider) then
-    raise exception 'Assigned veterinarian is not publicly credential-verified';
+    raise exception 'Assigned veterinarian is not credential-verified';
+  end if;
+
+  -- New confirmations/reassignments require a recorded number. Let an
+  -- already-scheduled, same-provider visit keep its existing lifecycle.
+  if not exists (
+    select 1 from public.veterinarian_profiles vp
+    where vp.user_id=v_provider and vp.pvmc_number ~ '[^[:space:]]'
+  ) and not (
+    v_request.status='scheduled' and exists (
+      select 1 from public.vet_appointments prior
+      where prior.clinic_request_id=v_request.id
+        and prior.veterinarian_user_id=v_provider and prior.status='scheduled'
+    )
+  ) then
+    raise exception 'A recorded PVMC registration number is required for new clinic assignments';
   end if;
   if v_provider <> v_clinic.owner_id and not exists (
     select 1 from public.clinic_members cm
