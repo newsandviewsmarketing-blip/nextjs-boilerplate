@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   VET_SERVICE_DELIVERY_MODES,
   VET_SERVICE_SECTORS,
@@ -12,7 +12,18 @@ import {
 
 type Service = PublicVetPracticeService & { is_active: boolean };
 
+const serviceSuggestions: Record<VetServiceSector, readonly string[]> = {
+  pets: ["Ultrasound", "General consultation", "Wellness examination", "Nutrition consultation"],
+  poultry: ["Flock health consultation", "Farm assessment", "Nutrition consultation", "Biosecurity review"],
+  dairy: ["Ultrasound", "Herd health consultation", "Reproduction consultation", "Farm assessment"],
+  livestock: ["Ultrasound", "Herd health consultation", "General consultation", "Farm assessment"],
+  aquaculture: ["Fish health consultation", "Water quality assessment", "Production advisory"],
+  agriculture: ["Farm assessment", "Farm management consultation", "Biosecurity review"],
+  other: ["General consultation"],
+};
+
 export default function ServiceFields({ item }: { item?: Service }) {
+  const serviceOptionsId = useId();
   const [sector, setSector] = useState<VetServiceSector | "">(item?.sector ?? "");
   const [categories, setCategories] = useState<string[]>(item?.categories ?? (item?.specialty ? [item.specialty] : []));
   const [species, setSpecies] = useState<string[]>(item?.species ?? []);
@@ -70,8 +81,11 @@ export default function ServiceFields({ item }: { item?: Service }) {
             onChange={() => setSpecies(toggle(species, value))} />{label}
         </label>)}
         <label>Specific service (for example, ultrasound)
-          <input name="service_name" required minLength={3} maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />
+          <input name="service_name" required minLength={3} maxLength={100} list={serviceOptionsId} value={name} onChange={(event) => setName(event.target.value)} />
         </label>
+        <datalist id={serviceOptionsId}>
+          {sector && serviceSuggestions[sector].map((value) => <option key={value} value={value} />)}
+        </datalist>
       </fieldset>}
       {showSpecificService && showDelivery && <fieldset>
         <legend>4. Set delivery, fee and visibility</legend>
