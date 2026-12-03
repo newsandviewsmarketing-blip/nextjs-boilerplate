@@ -218,6 +218,51 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     await assert.rejects(schedule(requestB, "12:00"), /Not authorized/);
     await db.exec("reset role; set role anon");
     await assert.rejects(db.query("select public.confirm_clinic_appointment_request($1,$2,$3::date,$4::time,null,null)", [requestB, vet, date, "12:00"]), /permission denied/);
+
+    // Reviewed catalogue booking is independent of the legacy generic request.
+    await db.exec(`
+      reset role;
+      create function public.is_account_active() returns boolean language sql stable as $$ select true $$;
+      create function public.has_account_role(text) returns boolean language sql stable as $$ select $1='veterinarian' $$;
+      create or replace function public.has_admin_permission(text) returns boolean language sql stable
+        as $$ select $1='regulatory.review' and auth.uid()='${other}'::uuid $$;
+      create table public.audit_logs(actor_id uuid, action text, entity_type text, entity_id uuid, metadata jsonb);
+    `);
+    await db.exec(await migration("20261203183100_vet_practice_service_catalog"));
+    await db.exec(await migration("20261203184800_reviewed_vet_service_appointments"));
+    const offer = "00000000-0000-4000-8000-000000000071";
+    const offerKey = "00000000-0000-4000-8000-000000000072";
+    await db.query(`insert into public.vet_practice_service_items
+      (id,veterinarian_user_id,service_name,sector,specialty,categories,species,delivery_mode,price_mode,fee_pkr,is_active)
+      values($1,$2,'Reviewed online consultation','pets','medicine',array['medicine'],array['dogs','cats'],'online','exact',1800,true)`,[offer,vet]);
+    const visibleOffer = () => db.query("select species,revision from public.public_reviewed_vet_service_offers where id=$1 order by species",[offer]);
+    const reviewedRequest = (revision, animal="dogs", key=offerKey) => db.query(`select public.request_reviewed_vet_service_appointment(
+      $1,$2,$3::date,'17:00',$4,$5,'Customer','owner@example.com',null,$6,'Scope integration test') as id`,[vet,key,date,offer,revision,animal]);
+    const reviewOffer = (decision, animal="dogs") => db.query("select public.review_vet_practice_service_scope($1,$2,$3,'Reviewed against professional evidence.')",[offer,animal,decision]);
+    await login(customer);
+    assert.equal((await visibleOffer()).rows.length,0,"provider-selected categories are not a booking authorization");
+    await assert.rejects(reviewOffer("approved"),/Regulatory review permission/);
+    await assert.rejects(reviewedRequest("not-reviewed"),/not approved for the selected animal/);
+    await login(other);
+    await reviewOffer("approved");
+    await login(customer);
+    const offers=(await visibleOffer()).rows;
+    assert.deepEqual(offers.map(row=>row.species),["dogs"]);
+    await assert.rejects(reviewedRequest(offers[0].revision,"cats"),/not approved for the selected animal/);
+    await assert.rejects(reviewedRequest("stale-price"),/details changed/);
+    const booked=(await reviewedRequest(offers[0].revision)).rows[0].id;
+    const getSnapshot=()=>db.query("select fee_pkr,service_offer_id,service_offer_snapshot from public.vet_appointments where id=$1",[booked]);
+    const before=(await getSnapshot()).rows[0];
+    assert.equal(Number(before.fee_pkr),1800,"clinic or generic fee did not replace the exact service price");
+    assert.equal(before.service_offer_id,offer);
+    assert.equal(before.service_offer_snapshot.delivery,"online");
+    await db.exec("reset role");
+    await db.query("update public.vet_practice_service_items set fee_pkr=2400 where id=$1",[offer]);
+    await login(customer);
+    assert.equal((await visibleOffer()).rows.length,0,"fee changes require re-review");
+    assert.equal((await reviewedRequest(offers[0].revision)).rows[0].id,booked,"identical retries return existing snapshot");
+    await assert.rejects(reviewedRequest(offers[0].revision,"cats"),/already bound/);
+    assert.deepEqual((await getSnapshot()).rows[0],before,"old visits keep original service and fee");
   } finally {
     await db.close();
   }
