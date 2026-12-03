@@ -7,10 +7,14 @@ import {isAvailability} from "@/lib/consultation/status";
 
 async function eligible() {
   const identity = await getCurrentIdentity();
-  if (!identity || identity.profile?.account_status !== "active") return null;
+  if (!identity || identity.profile?.account_status !== "active" || !identity.roles.includes("veterinarian")) return null;
   const db = await createClient();
-  const {data,error} = await db.from("public_veterinarians").select("user_id").eq("user_id",identity.userId).maybeSingle();
-  return !error && data ? {identity,db} : null;
+  const [credential, intent] = await Promise.all([
+    db.from("veterinarian_profiles").select("user_id").eq("user_id",identity.userId).eq("verification_status","approved").eq("pvmc_verification_status","approved").maybeSingle(),
+    db.rpc("get_my_vet_practice_intent"),
+  ]);
+  const {data,error} = credential;
+  return !error && data && !intent.error && intent.data === true ? {identity,db} : null;
 }
 export async function saveConsultation(form:FormData) {
   const ctx = await eligible();

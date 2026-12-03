@@ -185,7 +185,7 @@ export default async function DashboardPage({
           <article><div><h3>My appointments</h3><p>View your booking requests and appointment history.</p></div><Link className="button button-secondary" href="/dashboard/appointments">Open appointments</Link></article>
           {canUseCareer&&<article><div><h3>My professional profile</h3><p>Photo, expertise, education, credentials and career details.</p></div><Link className="button button-secondary" href="/dashboard/professional">Manage profile</Link></article>}
           {identity.roles.some(item=>["veterinarian","professional","company"].includes(item))&&<article><div><h3>Clinics, services and appointments</h3><p>Manage clinic bookings and open the veterinarian appointment inbox.</p></div><div className="card-actions"><Link className="button button-secondary" href="/dashboard/clinics">Clinic workspace</Link></div></article>}
-          {identity.roles.includes("veterinarian")&&<article><div><h3>Online consultation</h3><p>Manage preferences. Calling remains subject to verified eligibility and release controls.</p></div><Link className="button button-secondary" href="/dashboard/consultation">Manage services</Link></article>}
+          {identity.roles.includes("veterinarian")&&<article><div><h3>My veterinary services</h3><p>Choose whether to offer veterinary services. Set up your practice separately from your career profile.</p></div><Link className="button button-secondary" href="/dashboard/veterinary-services">Manage veterinary services</Link></article>}
 
         </div>
       </section>
