@@ -54,7 +54,6 @@ returns boolean language sql stable security definer set search_path='' as $$
   )
 $$;
 revoke all on function private.vet_practice_intent(uuid) from public, anon, authenticated;
-grant execute on function private.vet_practice_intent(uuid) to anon, authenticated;
 
 -- This is the pre-existing active/profile/PVMC approval rule, deliberately
 -- independent from public discovery. No private credential data is returned.
@@ -67,10 +66,16 @@ returns boolean language sql stable security definer set search_path='' as $$
   )
 $$;
 revoke all on function private.veterinarian_has_active_credential(uuid) from public, anon, authenticated;
-grant execute on function private.veterinarian_has_active_credential(uuid) to authenticated;
+-- RLS requires a callable predicate, but callers may only query their own eligibility.
+create function private.current_veterinarian_has_active_credential()
+returns boolean language sql stable security definer set search_path='' as $
+  select private.veterinarian_has_active_credential(auth.uid())
+$;
+revoke all on function private.current_veterinarian_has_active_credential() from public, anon, authenticated;
+grant execute on function private.current_veterinarian_has_active_credential() to authenticated;
 
 create function public.get_my_vet_practice_intent()
-returns boolean language sql stable security invoker set search_path='' as $$
+returns boolean language sql stable security definer set search_path='' as $
   select case when auth.uid() is not null
               and exists(select 1 from public.veterinarian_profiles v where v.user_id=auth.uid())
          then private.vet_practice_intent(auth.uid()) else null end
@@ -102,40 +107,66 @@ select v.user_id,p.full_name,v.qualifications,v.specialization,v.years_experienc
        v.veterinary_sector,coalesce(v.province,p.province) as province,coalesce(v.district,p.district) as district,coalesce(v.tehsil,p.tehsil) as tehsil,
        null::text as public_phone,null::text as contact_email,null::text as address,null::text as google_maps_url
 from public.veterinarian_profiles v join public.profiles p on p.id=v.user_id
+left join public.vet_practice_preferences vet_choice on vet_choice.user_id=v.user_id
+left join public.registration_profile_details vet_registration on vet_registration.user_id=v.user_id
 where p.account_status='active' and v.verification_status='approved' and v.pvmc_verification_status='approved'
-  and private.vet_practice_intent(v.user_id);
+  and coalesce(vet_choice.offers_services,
+    case when jsonb_typeof(vet_registration.category_details->'offer_veterinary_services')='boolean'
+      then (vet_registration.category_details->>'offer_veterinary_services')::boolean
+      when vet_registration.category_details ? 'offer_veterinary_services' then false end,
+    true);
 
 create or replace view public.public_managed_veterinarians with (security_barrier=true) as
 select id::text as user_id, full_name, qualifications, specialization, years_experience, city,
        services, true as profile_verified, true as pvmc_verified, image_url,
        veterinary_sector, province, district, tehsil, public_phone, contact_email, address, google_maps_url
 from public.managed_people m
+left join public.vet_practice_preferences managed_choice on managed_choice.user_id=m.claimed_by
+left join public.registration_profile_details managed_registration on managed_registration.user_id=m.claimed_by
 where profile_kind='veterinarian' and is_published and verification_status='approved' and pvmc_verification_status='approved'
-  and (m.claimed_by is null or private.vet_practice_intent(m.claimed_by));
+  and coalesce(managed_choice.offers_services,
+    case when jsonb_typeof(managed_registration.category_details->'offer_veterinary_services')='boolean'
+      then (managed_registration.category_details->>'offer_veterinary_services')::boolean
+      when managed_registration.category_details ? 'offer_veterinary_services' then false end,
+    true);
+
+-- For raw table RLS, expose only the ordinary public visibility of an existing
+-- managed veterinarian record, not a preference or eligibility check by account ID.
+create function private.managed_veterinarian_publicly_visible(p_managed_id uuid)
+returns boolean language sql stable security definer set search_path='' as $
+  select exists (
+    select 1 from public.managed_people m where m.id=p_managed_id
+      and m.profile_kind='veterinarian' and m.is_published
+      and m.verification_status='approved' and m.pvmc_verification_status='approved'
+      and (m.claimed_by is null or private.vet_practice_intent(m.claimed_by))
+  )
+$;
+revoke all on function private.managed_veterinarian_publicly_visible(uuid) from public, anon, authenticated;
+grant execute on function private.managed_veterinarian_publicly_visible(uuid) to anon, authenticated;
 
 -- A claimed staff record must not bypass an account holder's opt-out via the
 -- anonymous table API. Existing staff review access stays available.
 create policy managed_veterinarian_practice_intent_anon on public.managed_people
   as restrictive for select to anon
-  using (profile_kind<>'veterinarian' or claimed_by is null or private.vet_practice_intent(claimed_by));
+  using (profile_kind<>'veterinarian' or private.managed_veterinarian_publicly_visible(id));
 create policy managed_veterinarian_practice_intent_auth on public.managed_people
   as restrictive for select to authenticated
-  using (profile_kind<>'veterinarian' or claimed_by is null or private.vet_practice_intent(claimed_by)
+  using (profile_kind<>'veterinarian' or private.managed_veterinarian_publicly_visible(id)
     or public.has_admin_permission('directories.manage') or public.has_admin_permission('profiles.review'));
 
 -- Owner settings are credential-gated, not directory-gated. This permits a
 -- verified hidden owner to edit hours or opt back in without weakening RLS.
 alter policy consultation_preferences_insert on public.consultation_preferences
-  with check (user_id=(select auth.uid()) and private.veterinarian_has_active_credential(user_id));
+  with check (user_id=(select auth.uid()) and private.current_veterinarian_has_active_credential());
 alter policy consultation_preferences_update on public.consultation_preferences
-  using (user_id=(select auth.uid()) and private.veterinarian_has_active_credential(user_id))
-  with check (user_id=(select auth.uid()) and private.veterinarian_has_active_credential(user_id));
+  using (user_id=(select auth.uid()) and private.current_veterinarian_has_active_credential())
+  with check (user_id=(select auth.uid()) and private.current_veterinarian_has_active_credential());
 alter policy veterinarian_appointment_availability_owner_insert on public.veterinarian_appointment_availability
-  with check (veterinarian_user_id=(select auth.uid()) and private.veterinarian_has_active_credential(veterinarian_user_id));
+  with check (veterinarian_user_id=(select auth.uid()) and private.current_veterinarian_has_active_credential());
 alter policy veterinarian_appointment_availability_owner_update on public.veterinarian_appointment_availability
-  with check (veterinarian_user_id=(select auth.uid()) and private.veterinarian_has_active_credential(veterinarian_user_id));
+  with check (veterinarian_user_id=(select auth.uid()) and private.current_veterinarian_has_active_credential());
 alter policy veterinarian_appointment_exceptions_owner_manage on public.veterinarian_appointment_exceptions
-  with check (veterinarian_user_id=(select auth.uid()) and private.veterinarian_has_active_credential(veterinarian_user_id));
+  with check (veterinarian_user_id=(select auth.uid()) and private.current_veterinarian_has_active_credential());
 
 -- Booking and public presence require a real PVMC registration number in
 -- addition to the existing approval flags. Audit legacy directory-only records
@@ -171,8 +202,9 @@ select p.user_id,p.audio,p.video,p.appointment,
  else 'offline' end as status,p.fee_pkr
 from public.consultation_preferences p
 join public.profiles profile on profile.id=p.user_id and profile.account_status='active'
-cross join public.consultation_settings s where s.id and s.enabled and p.enabled
- and private.veterinarian_has_active_credential(p.user_id);
+join public.veterinarian_profiles vp on vp.user_id=p.user_id
+ and vp.verification_status='approved' and vp.pvmc_verification_status='approved'
+cross join public.consultation_settings s where s.id and s.enabled and p.enabled;
 
 revoke all on private.verified_consultation_availability from public, anon, authenticated;
 
