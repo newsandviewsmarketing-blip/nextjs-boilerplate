@@ -3,7 +3,6 @@ import CompanyClassificationFields from "@/app/components/CompanyClassificationF
 import AwardingInstitutionField from "./AwardingInstitutionField";
 import { useRef, useState } from "react";
 import { PRACTICE_AREAS, SPECIALIZATIONS, PROFESSIONAL_CATEGORIES, VETERINARY_QUALIFICATIONS, ACADEMIC_QUALIFICATIONS, STUDENT_PROGRAMS_BY_TRACK } from "@/lib/registration-categories";
-import { hasDocumentedVeterinaryQualification } from "@/lib/veterinary-verification";
 import { PAKISTAN_LOCATION_OPTIONS, PAKISTAN_PROVINCES } from "@/lib/pakistan-locations";
 
 function visibleLocations(query: string) {
@@ -134,7 +133,7 @@ export function AcademicQualifications({ id, name, label, options, practitioner 
   const [degrees, setDegrees] = useState<Array<{ id: number; title: string }>>([]);
   const [pvmcPending,setPvmcPending] = useState(false);
   const nextId = useRef(0);
-  const needsPvmc = practitioner || [...(completed ? [primary] : []), ...degrees.map(item => item.title)].some(hasDocumentedVeterinaryQualification);
+  const needsPvmc = practitioner;
   return <fieldset className="form-span-2 vc-education">
     <legend>Education & qualifications</legend>
     <p className="form-help">{completed ? "Start with your first / foundational degree, then add later qualifications in order." : "Choose your current study program. You may add completed degrees below."}</p>
@@ -160,7 +159,7 @@ export function AcademicQualifications({ id, name, label, options, practitioner 
       <label className="checkbox-line"><input type="checkbox" name="pvmc_number_pending" value="true"
         checked={pvmcPending} onChange={event=>setPvmcPending(event.target.checked)} />PVMC number not yet available</label>
       {practitioner && !pvmcPending && <label className="checkbox-line form-span-2"><input type="checkbox" name="pvmc_declaration" value="true" required />I declare that my PVMC registration details are accurate and authorize independent verification. My registration remains unverified until reviewed.</label>}
-      <small className="form-span-2">{pvmcPending ? "You may save your education as a draft. Practitioner verification requires a PVMC number and supporting evidence." : "A degree or university selection does not automatically verify practice rights."}</small>
+      <small className="form-span-2">{pvmcPending ? "You may save your education as a draft. Practitioner verification requires a PVMC number and supporting evidence." : "A PVMC number is required to complete veterinarian registration. Clinical services also require verification and separate publication approval."}</small>
     </div>}
   </fieldset>;
 }
@@ -217,6 +216,14 @@ export default function RegistrationDetails({ role, clinic = false }: { role: st
   if (role === "veterinarian") return <>
     <ExperienceFields />
     <AcademicQualifications practitioner id="vet-degree" name="qualifications" label="Veterinary qualification *" options={VETERINARY_QUALIFICATIONS} />
+    <fieldset className="form-span-2 service-selector-fieldset" aria-describedby="veterinary-service-choice-help">
+      <legend>Do you want to offer veterinary services to the public? *</legend>
+      <div className="service-checkbox-grid">
+        <label className="checkbox-line"><input type="radio" name="offer_veterinary_services" value="yes" required />Yes, I want to set up public veterinary services.</label>
+        <label className="checkbox-line"><input type="radio" name="offer_veterinary_services" value="no" required />No, I only want a professional profile for now.</label>
+      </div>
+      <p id="veterinary-service-choice-help" className="form-help">This is a preference, not an approval. A PVMC number is required on the veterinarian track even if you do not offer services. Use Industry Professional for a non-clinical profile without a PVMC requirement. You can change your service preference later.</p>
+    </fieldset>
     <fieldset className="form-span-2 service-selector-fieldset"><legend>Practice areas / animal sectors * (select several)</legend><div className="service-checkbox-grid">{PRACTICE_AREAS.map(x => <label className="checkbox-line" key={x}><input type="checkbox" name="practice_areas" value={x} />{x}</label>)}</div></fieldset>
     <fieldset className="form-span-2 service-selector-fieldset"><legend>Specializations (select several)</legend><div className="service-checkbox-grid">{SPECIALIZATIONS.map(x => <label className="checkbox-line" key={x}><input type="checkbox" name="specializations" value={x} />{x}</label>)}</div></fieldset>
     <div className="form-span-2"><label htmlFor="vet-other-specialization">Additional specialization (optional)</label><input id="vet-other-specialization" name="specialization_other" maxLength={120} placeholder="Specify another area of expertise" /></div>

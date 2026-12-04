@@ -5,6 +5,10 @@ Implemented: exact approved-species helper (category helper remains discovery on
 
 Candidate SQL is intentionally outside migrations. Supabase CLI unavailable; generate a proper migration in isolated staging, check existing schema, grants and RLS, and test with synthetic accounts. Do not apply to production. Feature flag VETCONNECT_CLINICAL_PILOT must remain unset until staging tests pass. SQL is not executed or verified. Existing profile and appointment engine are preserved; no new booking engine.
 
+## Ownership lifecycle update (4 Dec)
+
+See the [animal register and clinical history rollout](../vetconnect-animal-records-rollout.md). The add-on candidate includes verified ownership lifecycle SQL in a second review-only file. Isolated SQL tests pass; hosted Preview and private media/clinical write paths are not released.
+
 ## Remaining acceptance register
 | Requirement | Status / next action |
 |---|---|

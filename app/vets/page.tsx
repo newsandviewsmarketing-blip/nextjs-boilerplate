@@ -390,8 +390,8 @@ export default async function VeterinarianDirectoryPage({
                       <dt>PVMC credential</dt>
 
                       <dd>
-                        {vet.pvmc_verified
-                          ? "Verified"
+                        {!vet.is_sample && vet.pvmc_verified
+                          ? "PVMC Certified"
                           : vet.is_sample
                             ? "Sample"
                             : "Pending"}
@@ -402,8 +402,8 @@ export default async function VeterinarianDirectoryPage({
                       <dt>VetConnect profile</dt>
 
                       <dd>
-                        {vet.profile_verified
-                          ? "Verified"
+                        {!vet.is_sample && vet.profile_verified
+                          ? "Vet‑Connect Verified"
                           : vet.is_sample
                             ? "Sample"
                             : "Pending"}

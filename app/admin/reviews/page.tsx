@@ -379,6 +379,7 @@ export default async function AdminPage({
             <p>Track: {row.registration_intent||row.student_track||"standard"}</p>
             <p><b>Sector:</b> {sectorLabel}</p><p><b>Category:</b> {categoryLabel}</p>
             <p><b>Subcategory / Expertise:</b> {subcategoryLabel}</p>
+            {profile?.primary_role === "veterinarian" && <p><b>Veterinary service intent:</b> {submittedDetails.offer_veterinary_services === true ? "Yes — wants to offer services" : submittedDetails.offer_veterinary_services === false ? "No — professional profile only" : "Not recorded (legacy application)"}. This is the applicant’s choice, not approval to practice.</p>}
             <p>Sector reference ID(s): {Array.isArray(submittedDetails.sector_ids) && submittedDetails.sector_ids.length ? submittedDetails.sector_ids.join(", ") : "Not mapped"}</p>
             <p>Subcategory reference ID(s): {Array.isArray(submittedDetails.subcategory_ids) && submittedDetails.subcategory_ids.length ? submittedDetails.subcategory_ids.join(", ") : Array.isArray(submittedDetails.specializations) && submittedDetails.specializations.length ? submittedDetails.specializations.map((value:unknown)=>specialtyIdFor(String(value)) || "Not mapped").join(", ") : "Not mapped"}</p>
             {detailEntries.length>0&&<dl className="review-details">

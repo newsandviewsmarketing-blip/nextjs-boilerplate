@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdminPermission } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
+import { normalizeReferenceLabel } from "@/lib/master-data-normalization";
 
 function slugify(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -19,6 +20,13 @@ export async function createMasterDataAction(formData: FormData) {
   const sortOrder = Number(formData.get("sort_order") ?? 0) || 0;
   if (!category || !label) redirect("/admin/data?error=Category%20and%20label%20are%20required.");
   const supabase = await createClient();
+  let sameScope = supabase.from("master_data_items").select("id,label").eq("category", category);
+  sameScope = parentId ? sameScope.eq("parent_id", parentId) : sameScope.is("parent_id", null);
+  const { data: current, error: lookupError } = await sameScope;
+  if (lookupError) redirect("/admin/data?error=Existing%20options%20could%20not%20be%20checked.");
+  if ((current ?? []).some((item) => normalizeReferenceLabel(item.label) === normalizeReferenceLabel(label))) {
+    redirect("/admin/data?error=This%20canonical%20option%20already%20exists%20for%20this%20category%20and%20parent.");
+  }
   const { error } = await supabase.from("master_data_items").insert({
     category, label, code, description, parent_id: parentId, sort_order: sortOrder,
     slug: slugify(label), created_by: identity.userId, updated_by: identity.userId,
@@ -58,7 +66,7 @@ export async function reviewMasterSuggestionAction(formData: FormData) {
       .select("id,label,metadata").eq("category",suggestion.category);
     if(readError)redirect("/admin/data?error="+encodeURIComponent(readError.message));
     const exists=(current ?? []).some(item=>
-      item.label.trim().toLowerCase()===suggestion.label.trim().toLowerCase()
+      normalizeReferenceLabel(item.label)===normalizeReferenceLabel(suggestion.label)
       && (!suggestion.context_province ||
         !(item.metadata as Record<string,unknown>|null)?.province ||
         String((item.metadata as Record<string,unknown>).province).toLowerCase()===suggestion.context_province.toLowerCase()));

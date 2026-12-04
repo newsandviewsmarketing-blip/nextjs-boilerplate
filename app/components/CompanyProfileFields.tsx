@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import PakistanLocationFields from "./PakistanLocationFields";
 import FormattedTextEditor from "./FormattedTextEditor";
@@ -53,7 +54,9 @@ export default function CompanyProfileFields({mode,initial,presentation,contacts
 
     <section className="vc-company-section">
       <div className="vc-company-section-heading"><span className="vc-company-heading-icon" aria-hidden="true">▦</span>
-        <div><h3>Company information</h3><p>Official organization details. Do not repeat owner information in the public description.</p></div>
+        <div><h3>Company information</h3><p>Official organization details. Do not repeat owner information in the public description.</p>
+          {isCreate && <p><Link href="/companies" target="_blank" rel="noreferrer">Look up an approved company (opens in a new tab)</Link> before adding a record. Confirm its legal name and registration separately; a similar name or shared brand is not proof of identity.</p>}
+        </div>
       </div>
       <div className="vc-company-editor-grid">
         <div><label htmlFor="vc-company-name">Company name *</label><input id="vc-company-name" name={isCreate?"canonical_name":mode==="company-edit"?"company_name":"canonical_name"} required maxLength={180} defaultValue={get("canonical_name") || get("company_name")}/></div>

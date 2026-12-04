@@ -304,6 +304,37 @@ export default async function ClinicManagePage({
          <Link className="vcx-button vcx-button-outline" href="/career/connections">All my connections</Link>
         </div>
        </div>
+       {section === "overview" && (
+         <section className="backend-form-card workspace-section-card" aria-labelledby="clinic-daily-work">
+           <div className="section-heading">
+             <span className="section-kicker">PRACTICE WORKSPACE</span>
+             <h2 id="clinic-daily-work">Your clinic’s daily work</h2>
+             <p>Open the tools you use most without searching the full menu.</p>
+           </div>
+           <div className="admin-summary">
+             <article>
+               <Link className="button button-secondary" href="?section=appointments">Appointment inbox</Link>
+               <span>{appointmentsResult.error ? "Requests temporarily unavailable" : `${appointments.filter((row) => row.status === "new").length} new among the latest ${appointments.length} requests`}</span>
+             </article>
+             <article>
+               <Link className="button button-secondary" href="?section=upcoming">Upcoming visits</Link>
+               <span>Review scheduled appointments and follow-ups.</span>
+             </article>
+             <article>
+               <Link className="button button-secondary" href="?section=availability">Availability</Link>
+               <span>Set clinic hours and dates you are closed.</span>
+             </article>
+             <article>
+               <Link className="button button-secondary" href="?section=services">Services &amp; fees</Link>
+               <span>Manage available services, prices and booking options.</span>
+             </article>
+             <article>
+               <Link className="button button-secondary" href="?section=records">Customers &amp; patients</Link>
+               <span>Open your clinic’s customer and animal records.</span>
+             </article>
+           </div>
+         </section>
+       )}
        <nav className="vcx-clinic-sections" aria-label="My Clinic sections">
          {sections.map(([key, label]) => (
            <Link key={key} href={`/dashboard/clinics/${clinic.id}?section=${key}`}
@@ -351,10 +382,6 @@ export default async function ClinicManagePage({
             <article>
               <b>{membersResult.error ? "Unavailable" : activeMembers.length}</b>
               <span>Active team links</span>
-            </article>
-            <article>
-              <b>{appointmentsResult.error ? "Unavailable" : appointments.filter((row) => row.status === "new").length}</b>
-              <span>New among recent requests</span>
             </article>
           </div>
 

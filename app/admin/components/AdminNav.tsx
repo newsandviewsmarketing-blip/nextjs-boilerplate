@@ -38,6 +38,7 @@ export default async function AdminNav({roles,activeGroup}:{roles:AccountRole[];
       {name:"Profile & organization reviews",href:"/admin/reviews",permission:"profiles.review"},
       {name:"Veterinarian PVMC checks",href:"/admin/reviews#credential-checks",permission:"regulatory.review"},
       {name:"PVMC evidence rechecks",href:"/admin/credential-recheck",permission:"regulatory.review"},
+      {name:"Online veterinary service scope",href:"/admin/service-scope",permission:"regulatory.review"},
       {name:"Product approval queue",href:"/admin/reviews#pending-products",permission:"products.manage"},
       {name:"Job approval queue",href:"/admin/reviews#jobs-review",permission:"jobs.manage"},
       {name:"Master-data suggestions",href:"/admin/data#suggestions-to-review",permission:"master_data.manage"},

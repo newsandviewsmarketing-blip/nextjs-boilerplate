@@ -134,6 +134,7 @@ test("First registration migration declares the role variable and review status 
 async function registrationModules() {
  const ts=(await import("typescript")).default;
  const {runInNewContext}=await import("node:vm");
+ const crypto=await import("node:crypto");
  const cache=new Map();
  const load=(path)=>{
   if(cache.has(path))return cache.get(path);
@@ -141,6 +142,7 @@ async function registrationModules() {
   const compiled=ts.transpileModule(read(path),{compilerOptions:{module:ts.ModuleKind.CommonJS,
    target:ts.ScriptTarget.ES2022,esModuleInterop:true,resolveJsonModule:true}}).outputText;
   runInNewContext(compiled,{module:exported,exports:exported.exports,FormData,console,require:(name)=>{
+   if(name==="node:crypto")return crypto;
    if(name.startsWith("../public/data/") && name.endsWith(".json"))return JSON.parse(read(name.replace("../","")));
    if(name.startsWith("@/lib/"))return load(name.replace("@/","" )+".ts");
    throw new Error("Unexpected import: "+name);
@@ -208,7 +210,7 @@ test("Additional DVM qualifications retain paired institutions without granting 
  assert.equal(result.error,undefined);
  assert.equal(result.data.pvmc_number,undefined);
  assert.deepEqual(Array.from(result.data.additional_qualifications),["MPhil","DVM"]);
- assert.deepEqual(Array.from(result.data.additional_institutions),["UAF","University of Veterinary and Animal Sciences, Lahore"]);
+ assert.deepEqual(Array.from(result.data.additional_institutions),["University of Agriculture, Faisalabad","University of Veterinary and Animal Sciences, Lahore"]);
  form.delete("additional_qualification_index");form.append("additional_qualification_index","0");
  assert.equal(validate(form,"professional","").error,undefined);
 });
@@ -225,8 +227,9 @@ test("Invalid additional degree submissions cannot bypass bounds or institution 
 });
 test("Veterinarian persistence retains DVM, additional degrees and private details",async()=>{
  const {persist}=await registrationModules();
- let saved,vet;
- const db={from(table){
+ let saved,vet,education;
+ const db={auth:{getUser:async()=>({data:{user:{id:"owner"}},error:null})},from(table){
+  if(table==="professional_education")return {select:()=>({eq:async()=>({data:[],error:null})}),upsert:async(rows)=>{education=rows;return {error:null};}};
   if(table==="profiles")return {select:()=>({eq:()=>({maybeSingle:async()=>({data:{primary_role:"veterinarian"}})})}),update:()=>({eq:async()=>({})})};
   if(table==="registration_profile_details")return {select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})}),upsert:async(row)=>{saved=row;return {};}};
   if(table==="master_data_items")return {select:()=>({in:()=>({eq:async()=>({data:[{id:"sector-dairy",category:"veterinary_sector",label:"Dairy / Cattle"}],error:null})})})};
@@ -238,11 +241,14 @@ test("Veterinarian persistence retains DVM, additional degrees and private detai
  assert.equal(issue,null);
  assert.match(vet.qualifications,/DVM.*MPhil.*PhD/);
  assert.deepEqual(Array.from(saved.category_details.additional_institutions),["UAF","UVAS"]);
+ assert.deepEqual(Array.from(education, row=>row.institution),["University of Agriculture, Faisalabad","University of Agriculture, Faisalabad","University of Veterinary and Animal Sciences, Lahore"]);
+ assert.ok(education.every(row=>row.professional_user_id==="owner"&&row.visibility==="owner_only"));
 });
 
 function veterinarianDraftDb(existingDetails) {
  const writes=[];
- const db={from(table){
+ const db={auth:{getUser:async()=>({data:{user:{id:"owner"}},error:null})},from(table){
+  if(table==="professional_education")return {select:()=>({eq:async()=>({data:[],error:null})}),upsert:async()=>({error:null})};
   if(table==="profiles")return {select:()=>({eq:()=>({maybeSingle:async()=>({data:{primary_role:"veterinarian"}})})}),update:()=>({eq:async()=>({})})};
   if(table==="registration_profile_details")return {
    select:()=>({eq:()=>({maybeSingle:async()=>({data:existingDetails?{category_details:existingDetails}:null})})}),
@@ -433,4 +439,43 @@ test("Company classification is wired through registration validation and privat
  assert.ok(gate.includes("parseCompanyClassification(classificationRaw)"));
  assert.ok(persist.includes("parseCompanyClassification(raw)"));
  assert.ok(persist.includes("categoryDetails.industry_sectors=classification.map(row=>row.sector)"));
+});
+
+
+test("Veterinary service choice remains explicit, private, and veterinarian-only",async()=>{
+ const {validate,persist}=await registrationModules();
+ const validVet=()=>registrationForm({qualifications_choice:"DVM",pvmc_number:"12345",pvmc_declaration:"true",practice_areas:"Dairy / Cattle"});
+ const key="offer_veterinary_services";
+ const legacy=validate(validVet(),"veterinarian","");
+ assert.equal(legacy.error,undefined);
+ assert.equal(Object.hasOwn(legacy.data,key),false);
+ for(const [selection,expected] of [["yes",true],["no",false]]){
+  const form=validVet();form.set(key,selection);
+  const parsed=validate(form,"veterinarian","");
+  assert.equal(parsed.error,undefined);
+  assert.equal(parsed.data[key],expected);
+  const {db,writes}=veterinarianDraftDb();
+  assert.equal(await persist(db,"owner",{...veterinarianMetadata,[key]:parsed.data[key]}),null);
+  assert.equal(writes[0].category_details[key],expected);
+ }
+ const malformed=validVet();malformed.set(key,"true");
+ assert.match(validate(malformed,"veterinarian","").error,/choose yes or no/i);
+ const duplicate=validVet();duplicate.append(key,"yes");duplicate.append(key,"no");
+ assert.match(validate(duplicate,"veterinarian","").error,/choose yes or no/i);
+ const allied=registrationForm({[key]:"yes"});
+ assert.equal(Object.hasOwn(validate(allied,"professional","").data,key),false);
+ const {db,writes}=veterinarianDraftDb({[key]:false});
+ assert.equal(await persist(db,"owner",{...veterinarianMetadata,[key]:true}),null);
+ assert.equal(writes[0].category_details[key],false);
+});
+
+test("PVMC number is required for the veterinarian track, not a professional or candidate degree", () => {
+ const form=read("app/register/RegistrationDetails.tsx");
+ const complete=read("app/register/complete/actions.ts");
+ const consult=read("app/dashboard/consultation/actions.ts");
+ assert.match(form,/const needsPvmc = practitioner;/);
+ assert.match(form,/<AcademicQualifications practitioner id="vet-degree"/);
+ assert.match(form,/<AcademicQualifications id="allied-qualification"/);
+ assert.match(complete,/role==="veterinarian" && !String\(metadata\.pvmc_number/);
+ assert.match(consult,/data\?\.pvmc_number\?\.trim\(\)/);
 });

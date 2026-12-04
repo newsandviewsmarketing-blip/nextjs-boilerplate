@@ -43,6 +43,7 @@ type ProfessionalPageData = {
   education: PublicEducation[];
   experience: PublicExperience[];
   credentials: PublicCredential[];
+  nonClinicalException?: boolean;
 };
 
 function formatDate(value: string | null) {
@@ -81,6 +82,8 @@ const profile = accountProfile?.profile_verified ? accountProfile : managedProfi
 if (!profile) return null;
 
 const isManagedProfile = profile === managedProfile;
+const nonClinicalException = profile === accountProfile && profile.user_id === null
+  && /^nonclinical-[0-9a-f-]{36}$/i.test(profile.slug);
 
 if (isManagedProfile || !profile.user_id || profile.is_sample) {
   return {
@@ -88,6 +91,7 @@ if (isManagedProfile || !profile.user_id || profile.is_sample) {
     education: [],
     experience: [],
     credentials: [],
+    nonClinicalException,
   };
 }
   
@@ -136,7 +140,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${profile.full_name} | ${profile.professional_type} in ${profile.city || "Pakistan"}`,
     description: profile.public_summary || profile.headline || `${profile.full_name} is listed on VetConnect Pakistan as ${profile.professional_type}.`,
     alternates: { canonical: `/professionals/${slug}` },
-    robots: profile.is_sample ? { index: false, follow: true } : undefined,
+    robots: profile.is_sample || pageData?.nonClinicalException ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -145,6 +149,19 @@ export default async function ProfessionalDetailPage({ params }: { params: Promi
   const pageData = await loadProfessional(slug);
   if (!pageData) notFound();
   const { profile, education, experience, credentials } = pageData;
+  if (pageData.nonClinicalException) return (
+    <main>
+      <SiteHeader />
+      <section className="section"><div className="shell">
+        <span className="section-kicker">NON-CLINICAL PROFESSIONAL</span>
+        <h1>{profile.full_name}</h1>
+        <p className="profile-chips"><span>Vet‑Connect Verified</span></p>
+        <p>Vet‑Connect reviewed this professional listing only. It does not show a verified PVMC credential or offer treatment or clinical appointments.</p>
+        <Link href="/professionals">Back to professionals</Link>
+      </div></section>
+      <SiteFooter />
+    </main>
+  );
 
   return (
     <main>
@@ -162,7 +179,7 @@ export default async function ProfessionalDetailPage({ params }: { params: Promi
               <span>{profile.professional_type}</span>
               <span>{profile.city || "Pakistan"}</span>
               <span>{profile.years_experience} years experience</span>
-              {profile.profile_verified && <span>VetConnect verified</span>}
+              {profile.profile_verified && <span>Vet‑Connect Verified</span>}
             </div>
           </div>
         </div>

@@ -7,6 +7,7 @@ import { getCurrentIdentity, type AccountRole, type CurrentIdentity } from "@/li
 export type AdminPermission =
   | "admin.view"
   | "profiles.review"
+  | "profiles.nonclinical_exception"
   | "regulatory.review"
   | "products.manage"
   | "products.delete"
@@ -29,6 +30,7 @@ export type AdminPermission =
 export const permissionOptions: ReadonlyArray<{ value: AdminPermission; label: string; summary: string }> = [
   { value: "profiles.create", label: "Create profiles", summary: "Create staff-assisted veterinarian/professional directory records." },
   { value: "profiles.review", label: "Review profiles", summary: "Approve or reject professional profile submissions." },
+  { value: "profiles.nonclinical_exception", label: "Review non-clinical directory exceptions", summary: "Allow or revoke profile-only exceptions with existing public consent; no PVMC, booking, treatment or account access." },
   { value: "regulatory.review", label: "Review credentials", summary: "Review PVMC and regulatory evidence." },
   { value: "companies.create", label: "Create companies", summary: "Create canonical company directory records without a client login." },
   { value: "clinics.manage", label: "Manage clinics", summary: "Create/edit clinics and review appointment requests." },
@@ -49,7 +51,7 @@ export const permissionOptions: ReadonlyArray<{ value: AdminPermission; label: s
 ] as const;
 
 const rolePermissions: Partial<Record<AccountRole, readonly AdminPermission[]>> = {
-  super_admin: ["admin.view","profiles.review","regulatory.review","products.manage","products.delete","jobs.manage","users.manage","audit.view","analytics.view","review.analytics","profiles.create","companies.create","clinics.manage","laboratories.manage","products.create","jobs.create","master_data.manage","directories.manage","site.manage"],
+  super_admin: ["admin.view","profiles.review","profiles.nonclinical_exception","regulatory.review","products.manage","products.delete","jobs.manage","users.manage","audit.view","analytics.view","review.analytics","profiles.create","companies.create","clinics.manage","laboratories.manage","products.create","jobs.create","master_data.manage","directories.manage","site.manage"],
   verification_officer: ["admin.view","profiles.review","regulatory.review","review.analytics","profiles.create","clinics.manage","laboratories.manage","directories.manage"],
   content_admin: ["admin.view","products.manage","jobs.manage","products.create","jobs.create","companies.create","directories.manage"],
   career_admin: ["admin.view","jobs.manage","jobs.create"],
