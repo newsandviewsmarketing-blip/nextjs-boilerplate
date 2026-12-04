@@ -1,4 +1,5 @@
-import { uniqueCities, matchesCity } from "@/lib/city-normalization";
+import { uniqueCities } from "@/lib/city-normalization";
+import { loadCompatibleClinicQuery } from "@/lib/public-clinic-compat";
 import type { Metadata } from "next";
 import Link from "next/link";
 import SiteHeader from "./components/SiteHeader";
@@ -127,28 +128,34 @@ async function loadHomeQuickSearchOptions():Promise<QuickSearchOptions>{
  if(!isSupabaseConfigured())return empty;
  const supabase=await createClient();
  // Read only published/approved public directory sources. No private location or account tables.
- const [vets,managedVets,clinics,pros,managedPros,companies,products,jobs]=await Promise.all([
+ const [vets,managedVets,clinics,pros,managedPros,companies,legacyCompanies,products,jobs]=await Promise.all([
   supabase.from("public_veterinarians").select("city,veterinary_sector").eq("profile_verified",true).eq("pvmc_verified",true).limit(2000),
   supabase.from("public_managed_veterinarians").select("city,veterinary_sector").eq("profile_verified",true).eq("pvmc_verified",true).limit(2000),
-  supabase.from("public_clinics").select("city,other_cities,facility_type").eq("profile_verified",true).limit(2000),
+  loadCompatibleClinicQuery(fields => supabase.from("public_clinics")
+    .select(fields.includes("other_cities") ? "city,facility_type,other_cities" : "city,facility_type")
+    .eq("profile_verified",true).limit(2000)),
   supabase.from("public_professionals").select("city,professional_type").eq("profile_verified",true).limit(2000),
   supabase.from("public_managed_professionals").select("city,professional_type").eq("profile_verified",true).limit(2000),
   supabase.from("public_company_directory").select("city").limit(2000),
+  supabase.from("public_companies").select("city").limit(2000),
   supabase.from("products").select("sector,sectors").eq("verification_status","approved").eq("is_published",true).limit(2000),
-  supabase.from("public_jobs").select("city,sector,deadline").limit(2000)
+  supabase.from("public_jobs").select("id,city,sector,deadline").limit(2000)
  ]);
  const vetRows=[...(vets.data??[]),...(managedVets.data??[])];
+ const clinicRows=(clinics.data??[]) as unknown as {city:string|null; facility_type:string|null; other_cities?:string[]|null}[];
  const proRows=[...(pros.data??[]),...(managedPros.data??[])];
  const currentDate=new Date().toISOString().slice(0,10);
  const openJobs=(jobs.data??[]).filter(job=>!job.deadline||job.deadline>=currentDate);
+ const {data: jobAreas}=openJobs.length ? await supabase.from("job_coverage_areas")
+   .select("city,district").in("job_id",openJobs.slice(0,100).map(job=>job.id)) : {data:null};
  return {
   vet:{cities:cleanCityOptions(vetRows.map(v=>v.city)),sectors:cleanOptions(vetRows.map(v=>v.veterinary_sector))},
-  clinics:{cities:cleanCityOptions((clinics.data??[]).flatMap(c=>[c.city,...(c.other_cities??[])])),
-   types:cleanOptions((clinics.data??[]).map(c=>c.facility_type))},
+  clinics:{cities:cleanCityOptions(clinicRows.flatMap(c=>[c.city,...(c.other_cities??[])])),
+   types:cleanOptions(clinicRows.map(c=>c.facility_type))},
   professionals:{cities:cleanCityOptions(proRows.map(p=>p.city)),types:cleanOptions(proRows.map(p=>p.professional_type))},
-  marketplace:{cities:cleanCityOptions((companies.data??[]).map(c=>c.city)),
+  marketplace:{cities:cleanCityOptions([...(companies.data??[]),...(legacyCompanies.data??[])].map(c=>c.city)),
    sectors:cleanOptions((products.data??[]).flatMap(p=>[p.sector,...(p.sectors??[])]))},
-  jobs:{cities:cleanCityOptions(openJobs.map(j=>j.city)),sectors:cleanOptions(openJobs.map(j=>j.sector))}
+  jobs:{cities:cleanCityOptions([...openJobs.map(j=>j.city), ...(jobAreas??[]).flatMap(area=>[area.city,area.district])]),sectors:cleanOptions(openJobs.map(j=>j.sector))}
  };
 }
 
@@ -162,8 +169,8 @@ export default async function Home() {
         <div className="shell hero-grid">
           <div className="hero-copy">
             <div className="eyebrow"><span/> VETCONNECT PAKISTAN</div>
-            <h1>Connecting certified veterinary expertise with <em>farmers, animal owners and industry.</em></h1>
-            <p className="hero-lead">Explore verified veterinarian profiles, clinics and industry professionals. Discover jobs, suppliers, products and services across Pakistan.</p>
+            <h1>Find veterinary care and animal-health services <em>near you.</em></h1>
+            <p className="hero-lead">Search by city, animal sector or expertise. Explore veterinarian profiles, clinics, professionals, products and jobs across Pakistan.</p>
             <div className="hero-actions">
               <Link href="/vets" className="button button-primary">Find a Veterinarian</Link>
               <Link href="/jobs" className="button button-secondary">Browse Jobs</Link>

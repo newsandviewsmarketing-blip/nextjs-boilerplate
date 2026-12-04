@@ -7,7 +7,13 @@ export function canonicalCity(value:string|null|undefined):string{
  if(!name)return "";
  name=name.replace(/,?\s+Pakistan$/i,"").replace(/,?\s+(Punjab|Sindh|Balochistan|Baluchistan|Khyber Pakhtunkhwa|KPK|Gilgit Baltistan|Azad Kashmir)$/i,"");
  name=name.replace(/\s+City$/i,"").trim();
- return name.replace(/\s+/g," ");
+ const key=name.toLowerCase();
+ if (key === "charsada") return "Charsadda";
+ if (key === "dera ismail khan" || key === "d.i. khan") return "Dera Ismail Khan";
+ return name.replace(/\b[\p{L}]+/gu, word => {
+  const lower=word.toLowerCase();
+  return lower[0].toUpperCase()+lower.slice(1);
+ });
 }
 export function matchesCity(value:string|null|undefined,selected:string|null|undefined):boolean{
  const query=canonicalCity(selected).toLocaleLowerCase("en");

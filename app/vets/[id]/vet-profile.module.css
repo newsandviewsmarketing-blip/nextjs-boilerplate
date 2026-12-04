@@ -1,0 +1,48 @@
+.hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 3rem);
+  align-items: center;
+}
+.hero h1 { font-size: clamp(2rem, 5vw, 4rem); overflow-wrap: anywhere; margin: .55rem 0; }
+.hero p { margin: .8rem 0 0; }
+.hero .portrait {
+  width: clamp(72px, 14vw, 145px);
+  height: clamp(72px, 14vw, 145px);
+  color: #fff;
+  background: #142d58;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+}
+.back { color: #214f80; font-weight: 700; text-decoration: underline; }
+.panels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.panels > section { padding: 1.15rem; border: 1px solid #dce4ed; border-radius: 15px; background: white; }
+.panels h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
+.panels dl { margin: 0; }
+.panels dl div { padding: .45rem 0; border-bottom: 1px solid #e7edf4; }
+.panels dl div:last-child { border-bottom: 0; }
+.panels dt { font-size: .8rem; color: #475b73; }
+.panels dd { margin: .15rem 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.contact :is(div, nav) { display: flex; flex-wrap: wrap; gap: .5rem; }
+.contact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: .35rem .65rem;
+  margin: .25rem .35rem .25rem 0;
+  border: 1px solid #c9d6e5;
+  border-radius: 8px;
+  color: #142d58;
+  text-decoration: underline;
+}
+.appointment, .panels + section { scroll-margin-top: 110px; }
+@media (max-width: 700px) {
+  .hero, .panels { grid-template-columns: minmax(0, 1fr); }
+  .hero a { min-height: 44px; }
+}

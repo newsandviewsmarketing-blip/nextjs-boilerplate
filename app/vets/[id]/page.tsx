@@ -5,6 +5,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
+import VetVerificationBadges from "../../components/VetVerificationBadges";
+import styles from "./vet-profile.module.css";
 import ProfilePhoto from "../../components/ProfilePhoto";
 import { PublicContactLinks } from "../../components/ExternalLinks";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -47,7 +49,57 @@ export default async function VeterinarianProfilePage({params,searchParams}:{par
     const {data,error}=await db.rpc("get_veterinarian_open_slots",{p_veterinarian_user_id:v.user_id,p_date:selectedDate});
     if(error)slotLoadFailed=true;else slots=((data??[]) as {slot_time:string;duration_minutes:number}[]).map(row=>({time:row.slot_time.slice(0,5),duration:row.duration_minutes}));
   }
-  return <main><SiteHeader/><section className="page-hero"><div className="shell company-profile-hero"><div className="company-mark company-profile-logo profile-photo-frame"><ProfilePhoto imageUrl={v.image_url} name={v.full_name} fallback={initials(v.full_name)}/></div><div><span className="section-kicker">{v.is_sample?"SAMPLE PROFILE":"VERIFIED VETERINARIAN"}</span><h1>{v.full_name}</h1><p>{v.specialization||"Veterinary professional"}</p><div className="profile-chips">{v.qualifications&&<span>{v.qualifications}</span>}{v.veterinary_sector&&<span>{v.veterinary_sector}</span>}<span>{v.city||"Pakistan"}</span><span>{v.years_experience} years experience</span></div></div></div></section><section className="section compact-section"><div className="shell"><div className="feature-columns"><div><h3>Verification</h3><p><strong>PVMC credential:</strong> {!v.is_sample&&v.pvmc_verified?"PVMC Certified":v.is_sample?"Sample only":"Pending"}</p><p><strong>VetConnect profile:</strong> {!v.is_sample&&v.profile_verified?"Vet‑Connect Verified":v.is_sample?"Sample only":"Pending"}</p></div><div><h3>Professional information</h3><p><strong>Qualification:</strong> {v.qualifications||"Not specified"}</p><p><strong>Sector:</strong> {v.veterinary_sector||"Not specified"}</p><p><strong>Specialization:</strong> {v.specialization||"Not specified"}</p></div><div><h3>Location & contact</h3><p><strong>Location:</strong> {[v.tehsil||v.city,v.district,v.province].filter(Boolean).join(", ")||"Not specified"}</p>{v.address&&<p><strong>Address:</strong> {v.address}</p>}<PublicContactLinks phone={v.public_phone} email={v.contact_email} mapUrl={v.google_maps_url}/></div><div><h3>Services</h3>{v.services.length?<div className="profile-chips">{v.services.map(s=><span key={s}>{s}</span>)}</div>:<p>Services have not been listed.</p>}</div></div>{publicClinics.length > 0 && (
+  const location = [v.tehsil || v.city, v.district, v.province]
+    .filter((part, index, parts) => part && parts.indexOf(part) === index).join(", ");
+  const hasProfessionalInfo = Boolean(v.qualifications || v.veterinary_sector || v.specialization || v.years_experience > 0);
+  const hasContactInfo = Boolean(location || v.address || v.public_phone || v.contact_email || v.google_maps_url);
+  return <main>
+    <SiteHeader />
+    <section className="page-hero">
+      <div className={"shell " + styles.hero}>
+        <div className={"company-mark profile-photo-frame " + styles.portrait}>
+          <ProfilePhoto imageUrl={v.image_url} name={v.full_name} fallback={initials(v.full_name)} />
+        </div>
+        <div>
+          <Link href="/vets" className={styles.back}>← Find a Vet</Link>
+          <h1>{v.full_name}</h1>
+          <VetVerificationBadges credentialVerified={v.pvmc_verified} profileVerified={v.profile_verified} sample={v.is_sample} />
+          <p>{[v.specialization || v.veterinary_sector || "Veterinarian", v.city].filter(Boolean).join(" · ")}</p>
+          <div className="hero-actions">
+            {appointmentOffer && <Link href="#request-appointment" className="button button-primary">Request an appointment</Link>}
+            <Link href={publicClinics.length > 0 ? "#vet-public-clinics" : "/clinics"} className="button button-secondary">
+              {publicClinics.length > 0 ? "Affiliated clinics" : "Browse clinic directory"}
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section className="section compact-section"><div className="shell">
+      <div className={styles.panels}>
+        <section>
+          <h2>Expertise</h2>
+          {hasProfessionalInfo ? <dl>
+            {v.specialization && <div><dt>Specialization</dt><dd>{v.specialization}</dd></div>}
+            {v.veterinary_sector && <div><dt>Sector</dt><dd>{v.veterinary_sector}</dd></div>}
+            {v.qualifications && <div><dt>Qualification</dt><dd>{v.qualifications}</dd></div>}
+            {v.years_experience > 0 && <div><dt>Experience</dt><dd>{v.years_experience} {v.years_experience === 1 ? "year" : "years"}</dd></div>}
+          </dl> : <p>Expertise details have not been added.</p>}
+        </section>
+        <section>
+          <h2>Services</h2>
+          {v.services.length > 0 ? <div className="profile-chips">
+            {v.services.map((service, index) => <span key={service + index}>{service}</span>)}
+          </div> : <p>Services have not been listed.</p>}
+        </section>
+        <section>
+          <h2>Location &amp; contact</h2>
+          {location && <p>{location}</p>}
+          {v.address && <p>{v.address}</p>}
+          <div className={styles.contact}><PublicContactLinks phone={v.public_phone} email={v.contact_email} mapUrl={v.google_maps_url} /></div>
+          {!hasContactInfo && <p>Public contact details have not been added.</p>}
+        </section>
+      </div>
+      {publicClinics.length > 0 && (
     <section className="backend-form-card" aria-labelledby="vet-public-clinics">
         <div className="section-heading">
           <h2 id="vet-public-clinics">Affiliated clinics</h2>
@@ -62,5 +114,5 @@ export default async function VeterinarianProfilePage({params,searchParams}:{par
           ))}
         </ul>
     </section>
-  )}{serviceCatalogue.length > 0 && <section className="backend-form-card" aria-labelledby="practice-services-heading"><h2 id="practice-services-heading">Services and listed prices</h2><p>Only reviewed online offers display a service appointment link. Other prices are informational.</p><ul className="workspace-record-list">{serviceCatalogue.map(item => <li key={item.id}><strong>{item.service_name}</strong><p>{VET_SERVICE_SECTORS[item.sector]} · {vetServiceCategoryLabels(item).join(", ")} · {vetServiceSpeciesLabels(item).join(", ")} · {VET_SERVICE_DELIVERY_MODES[item.delivery_mode]} · {item.price_mode === "exact" && item.fee_pkr !== null ? cataloguePrice.format(item.fee_pkr) : "Request a quote"}</p>{bookableOfferIds.has(item.id) && <Link href={`/vets/${v.user_id}/service-appointment?offer=${item.id}`}>Request this service</Link>}</li>)}</ul></section>}<PublicOptions service={consultation}/>{q.appointment==="requested"&&<p role="status">Your appointment request was sent. The veterinarian must confirm it; check your appointment workspace for updates.</p>}{q.appointment==="error"&&<p role="alert">Appointment request could not be sent: {q.detail||"please verify your information and requested time."}</p>}{q.appointment==="invalid"&&<p role="alert">Please enter a valid date and time.</p>}{appointmentOffer&&<AppointmentRequestForm veterinarianId={v.user_id} feePkr={appointmentOffer.fee_pkr} selectedDate={selectedDate} slots={slots} slotLoadFailed={slotLoadFailed} minDate={pkToday()} maxDate={plusPkDays(pkToday(),90)}/>}<div className="card-actions"><Link className="button button-primary" href="/clinics">Find clinic appointments</Link><Link className="button button-secondary" href="/vets">Back to directory</Link></div></div></section><SiteFooter/></main>
+  )}{serviceCatalogue.length > 0 && <section className="backend-form-card" aria-labelledby="practice-services-heading"><h2 id="practice-services-heading">Services and listed prices</h2><p>Only reviewed online offers display a service appointment link. Other prices are informational.</p><ul className="workspace-record-list">{serviceCatalogue.map(item => <li key={item.id}><strong>{item.service_name}</strong><p>{VET_SERVICE_SECTORS[item.sector]} · {vetServiceCategoryLabels(item).join(", ")} · {vetServiceSpeciesLabels(item).join(", ")} · {VET_SERVICE_DELIVERY_MODES[item.delivery_mode]} · {item.price_mode === "exact" && item.fee_pkr !== null ? cataloguePrice.format(item.fee_pkr) : "Request a quote"}</p>{bookableOfferIds.has(item.id) && <Link href={`/vets/${v.user_id}/service-appointment?offer=${item.id}`}>Request this service</Link>}</li>)}</ul></section>}<PublicOptions service={consultation}/>{q.appointment==="requested"&&<p role="status">Your appointment request was sent. The veterinarian must confirm it; check your appointment workspace for updates.</p>}{q.appointment==="error"&&<p role="alert">Appointment request could not be sent: {q.detail||"please verify your information and requested time."}</p>}{q.appointment==="invalid"&&<p role="alert">Please enter a valid date and time.</p>}{appointmentOffer&&<section id="request-appointment" className={styles.appointment}><AppointmentRequestForm veterinarianId={v.user_id} feePkr={appointmentOffer.fee_pkr} selectedDate={selectedDate} slots={slots} slotLoadFailed={slotLoadFailed} minDate={pkToday()} maxDate={plusPkDays(pkToday(),90)}/></section>}</div></section><SiteFooter/></main>
 }

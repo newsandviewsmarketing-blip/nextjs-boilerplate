@@ -10,7 +10,7 @@ type SearchOptions={
  jobs:{cities:string[];sectors:string[]};
 };
 const tabs: {id:SearchCategory;label:string;title:string;action:string;cta:string}[]=[
- {id:"vet",label:"Find a Vet",title:"Find veterinary expertise",action:"/vets",cta:"Find veterinarians"},
+ {id:"vet",label:"Find a Vet",title:"Find a veterinarian by city or expertise",action:"/vets",cta:"Find veterinarians"},
  {id:"clinics",label:"Clinics",title:"Find a veterinary clinic",action:"/clinics",cta:"Find clinics"},
  {id:"professionals",label:"Professionals",title:"Find an animal-health professional",action:"/professionals",cta:"Find professionals"},
  {id:"marketplace",label:"Marketplace",title:"Find animal-health products",action:"/marketplace",cta:"Search marketplace"},
@@ -22,7 +22,7 @@ export default function HomeQuickSearch({options}:{options:SearchOptions}){
  const cityOptions=options[selected].cities;
  const sectors=selected==="vet"?options.vet.sectors:selected==="marketplace"?options.marketplace.sectors:selected==="jobs"?options.jobs.sectors:[];
  return <div className="hero-search-card vc-quick-search">
-  <div className="search-card-head"><div><small>QUICK SEARCH</small><h2 id="quick-search-title">{current.title}</h2></div></div>
+  <div className="search-card-head"><div><small>SEARCH VETCONNECT</small><h2 id="quick-search-title">{current.title}</h2></div></div>
   <div className="vc-quick-tabs" role="group" aria-label="What would you like to find?">
    {tabs.map(tab=><button type="button" key={tab.id} aria-pressed={selected===tab.id}
     className={selected===tab.id?"is-active":""} onClick={()=>setSelected(tab.id)}>{tab.label}</button>)}
@@ -31,10 +31,11 @@ export default function HomeQuickSearch({options}:{options:SearchOptions}){
    <div className="vc-quick-fields">
     <div className="vc-quick-field">
      <label htmlFor="quick-city">{selected==="jobs"?"Job location":selected==="marketplace"?"Supplier city":"City"}</label>
-     <select id="quick-city" name="city" defaultValue="">
-      <option value="">All cities</option>
-      {cityOptions.map(city=><option key={city} value={city}>{city}</option>)}
-     </select>
+     <input id="quick-city" name="city" type="search" list={cityOptions.length ? "quick-city-options" : undefined}
+      autoComplete="off" placeholder={cityOptions.length ? "Choose or type a city" : "Enter a city"} />
+     {cityOptions.length > 0 && <datalist id="quick-city-options">
+      {cityOptions.map(city => <option key={city} value={city} />)}
+     </datalist>}
     </div>
     {(selected==="vet"||selected==="marketplace"||selected==="jobs")&&<div className="vc-quick-field">
      <label htmlFor="quick-sector">{selected==="jobs"?"Job sector":selected==="marketplace"?"Product sector":"Animal / sector"}</label>
@@ -59,11 +60,11 @@ export default function HomeQuickSearch({options}:{options:SearchOptions}){
     </div>}
     <div className="vc-quick-field vc-quick-keyword">
      <label htmlFor="quick-keyword">{selected==="vet"?"Name or specialization":selected==="clinics"?"Clinic, service or species":selected==="professionals"?"Expertise, skills or name":selected==="marketplace"?"Product, brand or company":"Job title or company"}</label>
-     <input id="quick-keyword" name="q" type="search" placeholder={selected==="clinics"?"e.g. Pet care, cattle":selected==="professionals"?"e.g. Nutrition, consultancy":selected==="marketplace"?"e.g. Vaccine, feed, supplier":"Optional keyword"}/>
+     <input id="quick-keyword" name="q" type="search" placeholder={selected==="clinics"?"e.g. Pet care, cattle":selected==="professionals"?"e.g. Nutrition, consultancy":selected==="marketplace"?"e.g. Vaccine, feed, supplier":selected==="jobs"?"e.g. Sales officer, poultry":"e.g. Small animals, poultry, nutrition"}/>
     </div>
    </div>
    <button type="submit" className="button button-primary button-full">{current.cta} →</button>
   </form>
-  <p className="vc-quick-disclaimer">{selected==="marketplace"?"Supplier city indicates business location, not stock availability.":selected==="professionals"?"Professional profiles and clinical practice services are listed separately.":"Searches use published, approved records; availability is not guaranteed."}</p>
+  <p className="vc-quick-disclaimer">{selected==="marketplace"?"Supplier city indicates business location, not stock availability.":selected==="professionals"?"Professional profiles and clinical practice services are listed separately.":"Leave city blank to search all locations."}</p>
  </div>;
 }
