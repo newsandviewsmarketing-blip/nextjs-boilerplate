@@ -1,6 +1,8 @@
 # Appointment platform benchmark and Vet‑Connect pricing model
 4 Dec 2026 · Draft #178 · Examples only; no fee or payment has been enabled.
 
+> **Superseded for launch (4 Dec):** [Inclusive price decision](./vetconnect-inclusive-price-decision.md). The customer pays the advertised total, e.g., PKR 1,000, not PKR 1,150. The examples and calculator below are historical comparison tools, not live policy and not approved for checkout. The provider settlement rule and funding are open.
+
 ## Which parts to adopt
 
 | Public model | Verified observation | Vet‑Connect choice |

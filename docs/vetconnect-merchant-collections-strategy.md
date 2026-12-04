@@ -2,6 +2,8 @@
 
 Decision record for Draft #178 · 4 December 2026 · scope: customer, veterinarian and clinic. This supersedes earlier draft settlement/approval assumptions. It is a strategy and implementation contract, not a live payments or wallet launch. The existing synthetic checkout test still demonstrates explicit doctor acceptance; it does not implement these new live rules.
 
+> **Latest decision:** [inclusive customer pricing](./vetconnect-inclusive-price-decision.md) overrides the proposed add-on model below. Keep the agreed customer total unchanged. Do not activate a provider split or a new rewards amount until approved.
+
 ## Commercial model
 
 See the [public benchmark and transparent Vet‑Connect fee model](./vetconnect-booking-price-benchmark.md). For this consultation pilot, keep the doctor's settled consultation fee intact and recover approved platform costs through a separate disclosed customer fee or a budgeted subsidy, not a doctor debit.

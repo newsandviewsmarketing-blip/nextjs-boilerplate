@@ -1,6 +1,8 @@
 # Vet‑Connect Book Again Credit: benchmark and pilot proposal
 4 December 2026 · Draft #178 · Pilot amount and cap accepted for planning. No customer credit has been issued and no campaign is live.
 
+> **Funding update:** [inclusive customer pricing](./vetconnect-inclusive-price-decision.md) rules out adding a surprise fee. The PKR 25 plan is inactive; prove the agreed platform share or an approved subsidy before any rewards are issued. No PKR 150 reward is approved.
+
 ## What existing programs do
 
 | Program | Observed rule | Takeaway for Vet‑Connect |
