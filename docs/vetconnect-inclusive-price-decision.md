@@ -1,6 +1,8 @@
 # Inclusive customer price: decision and open settlement question
 4 December 2026 · Draft #178 · No prices, deductions or rewards activated.
 
+> See the [operating model](./vetconnect-platform-operating-model.md) for provider-side fees, admin concessions, earnings and withdrawals, separate rewards, and commercial income. The design now supports both options; the launch settlement percentage is intentionally deferred.
+
 ## What changed
 
 - If the advertised appointment total is **PKR 1,000, the customer pays PKR 1,000**. Do not turn it into PKR 1,150 at checkout. The earlier additive PKR 150 model and price calculator are retained only as a comparison; do not wire them into the live booking path. Any applicable price disclosures and receipt breakdown still apply; a single up-front total is not permission for a hidden fee.
@@ -19,6 +21,6 @@ Examples only, ignoring any separate tax allocation. No new percentage is approv
 
 **Cost guard:** contribution = inclusive platform share − actual processing/call/support/refund costs ─ funded rewards or other credits borne by Vet‑Connect. PKR 100 retained with a fully redeemable PKR 150 customer credit leaves a PKR 50 shortfall **before** any costs. Retaining PKR 150 and offering a PKR 150 credit leaves nothing for costs. If the whole service charge is returned as credit, fund it as an explicit acquisition promotion with a separate authorized budget. Do not rely on expiry or redemption assumptions to break even. Promotional credit is not cash back; a cash/refund payable follows its own ledger and approved policy.
 
-## Decision needed before wiring checkout
+## Deferred decision before wiring real checkout
 
 Confirm whether PKR 1,000 remains the doctor's guaranteed full payable (subsidized/no deduction), or is the inclusive customer total with an explicitly agreed provider amount that can be below PKR 1,000. If a split is preferred, get approval of the amount and whether any reward is for the customer or the doctor. Once approved, validate the economics with actual costs, update the calculator and receipt/ledger acceptance tests, and keep the synthetic checkout separate from real collection.
