@@ -1,4 +1,4 @@
-import { demoProfessionals, isDemoPreview } from "@/app/demo/review-fixtures";
+import { demoProfessionals } from "@/app/demo/review-fixtures";
 import VetVerificationBadges from "../../components/VetVerificationBadges";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -57,7 +57,7 @@ function formatDate(value: string | null) {
 }
 
 async function loadProfessional(slug: string): Promise<ProfessionalPageData | null> {
-  if (slug.startsWith("demo-") && isDemoPreview()) {
+  if (slug.startsWith("demo-")) {
     const entry = demoProfessionals.find(item => item.profile.slug === slug);
     if (entry) return {
       profile: entry.profile,

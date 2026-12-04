@@ -2,10 +2,6 @@ import type { PublicClinic } from "@/lib/directories";
 
 export const demoClinicSlug = "demo-companion-animal-clinic";
 
-export function isClinicPreview() {
-  return process.env.VERCEL_ENV === "preview";
-}
-
 export const demoClinic: PublicClinic = {
   id: null,
   slug: demoClinicSlug,
@@ -27,3 +23,16 @@ export const demoClinic: PublicClinic = {
   profile_verified: false,
   is_sample: true,
 };
+
+export const demoClinics: PublicClinic[] = [
+  demoClinic,
+  ...[
+    { slug: "demo-online-pet-consultation", clinic_name: "VetConnect Demo Online Pet Clinic", city: "Lahore", province: "Punjab", facility_type: "Online consultation", description: "See how pet owners choose remote consultation slots and prepare for follow-up.", services: ["Online consultation", "Follow-up consultation"], species: ["Dogs", "Cats"] },
+    { slug: "demo-online-farm-advisory", clinic_name: "VetConnect Demo Online Farm Clinic", city: "Peshawar", province: "Khyber Pakhtunkhwa", facility_type: "Online consultation", description: "Explore example farm advisory services, herd records review and remote appointment slots.", services: ["Farm advisory consultation", "Herd records review"], species: ["Cattle", "Goats"] },
+    { slug: "demo-onsite-diagnostics", clinic_name: "VetConnect Demo On-site Diagnostics Clinic", city: "Karachi", province: "Sindh", facility_type: "On-site veterinary clinic", description: "Explore the in-clinic consultation, imaging and follow-up workflow with illustrative fees.", services: ["General consultation", "Diagnostic ultrasound", "Follow-up consultation"], species: ["Dogs", "Cats"] },
+  ].map(variant => ({ ...demoClinic, ...variant, district: variant.city, other_cities: [], address: null })),
+];
+
+export function demoClinicIsOnline(clinic: PublicClinic) {
+  return clinic.facility_type === "Online consultation";
+}

@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { demoClinic, demoClinicSlug, isClinicPreview } from "../demo-clinic";
+import { demoClinics, demoClinicIsOnline } from "../demo-clinic";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 import FormMessage from "../../components/FormMessage";
@@ -149,7 +149,7 @@ function pakistanToday() {
   return `${values.get("year")}-${values.get("month")}-${values.get("day")}`;
 }
 
-function loadDemoClinic(): ClinicPageData {
+function loadDemoClinic(clinic: PublicClinic): ClinicPageData {
   const sampleServices = [
     { name: "General consultation", description: "Initial examination and a discussion of the animal’s history.", fee: 1500, minutes: 30, category: "Consultation" },
     { name: "Vaccination visit", description: "Wellness check and review of the animal’s vaccination record.", fee: 2000, minutes: 25, category: "Preventive care" },
@@ -157,8 +157,10 @@ function loadDemoClinic(): ClinicPageData {
     { name: "Follow-up consultation", description: "Progress check after an earlier visit.", fee: 1000, minutes: 20, category: "Consultation" },
   ];
   return {
-    clinic: demoClinic,
-    services: sampleServices.map((service, index) => ({
+    clinic,
+    services: clinic.services.map((name, index) => {
+      const service = sampleServices.find(item => item.name === name) ?? { name, description: "Illustrative consultation for this demo service.", fee: 1500, minutes: 30, category: "Consultation" };
+      return {
       id: "demo-service-" + index,
       service_id: "demo-service-" + index,
       service_name: service.name,
@@ -169,7 +171,8 @@ function loadDemoClinic(): ClinicPageData {
       currency: "PKR",
       duration_minutes: service.minutes,
       booking_enabled: false,
-    })),
+      };
+    }),
     availability: dayNames.map((_, day_of_week) => ({
       day_of_week,
       is_open: day_of_week !== 0,
@@ -192,7 +195,8 @@ function loadDemoClinic(): ClinicPageData {
 async function loadClinic(
   slug: string,
 ): Promise<ClinicPageData | null> {
-  if (slug === demoClinicSlug) return isClinicPreview() ? loadDemoClinic() : null;
+  const demo = demoClinics.find(item => item.slug === slug);
+  if (demo) return loadDemoClinic(demo);
   if (!isSupabaseConfigured()) return null;
 
   const supabase = await createClient();
@@ -703,7 +707,7 @@ export default async function ClinicDetailPage({
       {clinic.is_sample && <section className="section compact-section"><div className="shell">
         <h2>Try a demo appointment</h2>
         <p>Choose a service, visit type and example slot to preview the booking.</p>
-        <DemoBooking services={clinic.services} />
+        <DemoBooking services={clinic.services} visitType={demoClinicIsOnline(clinic) ? "Online consultation" : "Clinic visit"} />
       </div></section>}
       {appointmentEnabled && clinic.id && (
         <section id="appointment" className="section compact-section">
