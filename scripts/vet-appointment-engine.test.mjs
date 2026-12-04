@@ -390,7 +390,11 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     assert.deepEqual((await db.query("select event from private.vc_checkout_test_events where appointment_id=$1 order by event",[journeyAppointment])).rows.map(r=>r.event),
       ["confirmed","held","test_payment_reconciled"],"only one durable event per successful transition");
     await login(customer);
-    const expiredId=(await checkout(animalId,"00000000-0000-4000-8000-000000000087","16:30")).rows[0].id;
+    const formCheckout = (name,species) => db.query("select public.start_synthetic_reviewed_checkout_form($1,$2,$3,$4,$5::date,'16:30',$6,$7,'Synthetic customer','customer@example.invalid',null,'Synthetic booking') as id",
+      [name,species,journeyVet,"00000000-0000-4000-8000-000000000087",date,journeyOffer,publicOffer.revision]);
+    const expiredId=(await formCheckout("Another goat","goats")).rows[0].id;
+    assert.equal((await formCheckout("Another goat","goats")).rows[0].id,expiredId);
+    await assert.rejects(formCheckout("Another goat","cats"), /different species/);
     await db.exec("reset role");
     await db.query("update private.vc_checkout_tests set hold_until=now()-interval '1 second' where appointment_id=$1",[expiredId]);
     await login(customer);

@@ -110,6 +110,41 @@ $$;
 revoke all on function public.start_synthetic_reviewed_checkout(uuid,uuid,uuid,date,time,uuid,text,text,text,text,text) from public, anon, authenticated;
 grant execute on function public.start_synthetic_reviewed_checkout(uuid,uuid,uuid,date,time,uuid,text,text,text,text,text) to authenticated;
 
+-- Preview form adapter. Animal and booking are saved in the same transaction.
+create function public.start_synthetic_reviewed_checkout_form(
+  p_animal_name text,p_animal_species text,p_veterinarian uuid,p_key uuid,p_day date,p_time time,
+  p_offer uuid,p_revision text,p_name text,p_email text,p_phone text,p_reason text
+)
+returns uuid language plpgsql security definer set search_path='' as $$
+declare
+  v_sector text;
+  v_animal uuid;
+  v_existing_name text;
+begin
+  if not private.vc_checkout_test_customer(auth.uid()) or not private.vc_checkout_test_customer(p_veterinarian)
+    then raise exception 'Synthetic checkout unavailable'; end if;
+  perform pg_advisory_xact_lock(hashtextextended(p_veterinarian::text,0));
+  select c.animal_id,c.animal_snapshot->>'name' into v_animal,v_existing_name
+    from public.vet_appointments a join private.vc_checkout_tests c on c.appointment_id=a.id
+    where a.idempotency_key=p_key and a.requester_id=auth.uid();
+  if found then
+    if v_existing_name is distinct from btrim(p_animal_name) then raise exception 'Booking already belongs to a different animal'; end if;
+    if not exists(
+      select 1 from private.vc_checkout_test_animals pet where pet.id=v_animal and pet.species=p_animal_species
+    ) then raise exception 'Booking already belongs to a different species'; end if;
+  else
+    select o.sector into v_sector from public.public_reviewed_vet_service_offers o
+      where o.id=p_offer and o.veterinarian_user_id=p_veterinarian and o.species=p_animal_species and o.revision=p_revision;
+    if not found then raise exception 'Select the current reviewed species and offer'; end if;
+    v_animal:=public.create_synthetic_checkout_animal(p_animal_name,v_sector,p_animal_species);
+  end if;
+  return public.start_synthetic_reviewed_checkout(v_animal,p_veterinarian,p_key,p_day,p_time,p_offer,p_revision,
+    p_name,p_email,p_phone,p_reason);
+end;
+$$;
+revoke all on function public.start_synthetic_reviewed_checkout_form(text,text,uuid,uuid,date,time,uuid,text,text,text,text,text) from public,anon,authenticated;
+grant execute on function public.start_synthetic_reviewed_checkout_form(text,text,uuid,uuid,date,time,uuid,text,text,text,text,text) to authenticated;
+
 -- No route or public token can assert payment. This accepts ONLY a staged synthetic event.
 create function public.reconcile_synthetic_checkout(p_id uuid,p_event text,p_paisa bigint,p_currency text)
 returns uuid language plpgsql security definer set search_path='' as $$

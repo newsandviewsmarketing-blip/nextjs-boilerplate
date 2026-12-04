@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { vetServiceSpeciesLabels, type VetServiceSector } from "@/lib/vet-practice-services";
 import { requestReviewedService } from "./actions";
+import { isSyntheticCheckoutPreview } from "@/lib/synthetic-checkout-preview";
 
 export const dynamic = "force-dynamic";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -16,6 +17,7 @@ export default async function ReviewedServiceAppointmentPage({params,searchParam
   searchParams: Promise<{offer?:string;animal?:string;date?:string;result?:string}>;
 }) {
   const [{id}, q] = await Promise.all([params,searchParams]);
+  const synthetic=isSyntheticCheckoutPreview();
   if (!uuid.test(id) || !q.offer || !uuid.test(q.offer)) notFound();
   const db=await createClient();
   const {data,error}=await db.from("public_reviewed_vet_service_offers")
@@ -33,6 +35,7 @@ export default async function ReviewedServiceAppointmentPage({params,searchParam
   return <main className="section"><div className="shell">
     <Link href={`/vets/${id}`}>Back to veterinarian profile</Link>
     <h1>{offers[0]?.service_name ?? "Request an online veterinary service"}</h1>
+    {synthetic && <p role="status">Preview only: use synthetic accounts and animal details. No money will be collected.</p>}
     {q.result==="sent" && <p role="status">Request sent. Check My appointments for confirmation.</p>}
     {q.result==="error" && <p role="alert">This request could not be saved. Review the service, current price and available time before trying again.</p>}
     {error ? <p role="alert">Service appointment access is temporarily unavailable.</p> : <>
@@ -59,12 +62,13 @@ export default async function ReviewedServiceAppointmentPage({params,searchParam
           <option value="" disabled>Select a time</option>
           {slots.map((s)=><option key={s.slot_time} value={s.slot_time.slice(0,5)}>{s.slot_time.slice(0,5)} ({s.duration_minutes} min)</option>)}
         </select></label>
+        {synthetic && <label>Animal profile name <input name="animal_name" required maxLength={80} /></label>}
         <label>Name <input name="name" autoComplete="name" required maxLength={160} /></label>
         <label>Email <input name="email" autoComplete="email" type="email" maxLength={254} /></label>
         <label>Phone <input name="phone" autoComplete="tel" type="tel" maxLength={40} /></label>
         <p>Enter email or phone. Do not include private documents in the reason.</p>
         <label>Reason <textarea name="reason" rows={3} required minLength={3} maxLength={2000} /></label>
-        <button className="button button-primary" type="submit">Request appointment</button>
+        <button className="button button-primary" type="submit">{synthetic?"Hold test appointment":"Request appointment"}</button>
       </form>}
     </>}
   </div></main>;
