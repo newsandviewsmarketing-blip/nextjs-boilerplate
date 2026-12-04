@@ -349,8 +349,56 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     const snapshot=(await db.query("select fee_pkr,status,service_offer_snapshot from public.vet_appointments where id=$1",[journeyAppointment])).rows[0];
     assert.equal(Number(snapshot.fee_pkr),900);
     assert.equal(snapshot.service_offer_snapshot.species,"goats");
+    await db.exec(`reset role;
+      alter table auth.users add column email_confirmed_at timestamptz, add column phone_confirmed_at timestamptz;`);
+    await db.exec(await migration("20261204005400_synthetic_consultation_checkout"));
+    await login(customer);
+    await assert.rejects(db.query("select public.create_synthetic_checkout_animal('Demo goat','livestock','goats')"), /unavailable/);
+    await db.exec("reset role");
+    await db.query("update auth.users set email_confirmed_at=now() where id in ($1,$2,$3)",[customer,journeyVet,other]);
+    await db.query("insert into private.vc_checkout_test_accounts values($1),($2),($3)",[customer,journeyVet,other]);
+    const checkout = (animalId,key=journeyKey,time="17:00") => db.query(
+      "select public.start_synthetic_reviewed_checkout($1,$2,$3,$4::date,$5::time,$6,$7,'Synthetic customer','customer@example.invalid',null,'Synthetic booking') as id",
+      [animalId,journeyVet,key,date,time,journeyOffer,publicOffer.revision]);
+    const checkoutStatus = async id => (await db.query("select * from public.get_synthetic_checkout_status($1)",[id])).rows[0];
+    const testEvent = (amount, id=journeyAppointment) => db.query("select public.reconcile_synthetic_checkout($1,'fixture_test001',$2,'PKR')",[id,amount]);
+    await login(journeyVet);
+    await assert.rejects(db.query("select public.confirm_veterinarian_appointment($1)",[journeyAppointment]), /Start the synthetic checkout/);
+    await login(customer);
+    const animalId=(await db.query("select public.create_synthetic_checkout_animal('Demo goat','livestock','goats') as id")).rows[0].id;
+    assert.equal((await checkout(animalId)).rows[0].id, journeyAppointment);
+    assert.equal((await checkout(animalId)).rows[0].id, journeyAppointment, "checkout retry keeps the same booking");
+    assert.equal((await checkoutStatus(journeyAppointment)).status, "awaiting_payment_test");
+    await assert.rejects(checkout(animalId,"00000000-0000-4000-8000-000000000086"), /checkout already holds/);
+    await assert.rejects(testEvent(90000), /permission denied/);
+    await login(other);
+    assert.equal(await checkoutStatus(journeyAppointment),undefined);
+    await assert.rejects(checkout(animalId), /Animal profile not available/);
+    await login(journeyVet);
+    await assert.rejects(db.query("select public.confirm_veterinarian_appointment($1)",[journeyAppointment]), /only after verified payment/);
+    await db.exec("reset role; set role service_role");
+    await assert.rejects(testEvent(90001), /amount or booking/);
+    await testEvent(90000);
+    await testEvent(90000);
+    await login(customer);
+    assert.equal((await checkoutStatus(journeyAppointment)).status,"awaiting_doctor_test");
+    await assert.rejects(db.query("select public.confirm_veterinarian_appointment($1)",[journeyAppointment]), /Not authorized/);
     await login(journeyVet);
     await db.query("select public.confirm_veterinarian_appointment($1)",[journeyAppointment]);
+    assert.equal((await checkoutStatus(journeyAppointment)).status,"confirmed_test");
+    await db.exec("reset role");
+    assert.deepEqual((await db.query("select event from private.vc_checkout_test_events where appointment_id=$1 order by event",[journeyAppointment])).rows.map(r=>r.event),
+      ["confirmed","held","test_payment_reconciled"],"only one durable event per successful transition");
+    await login(customer);
+    const expiredId=(await checkout(animalId,"00000000-0000-4000-8000-000000000087","16:30")).rows[0].id;
+    await db.exec("reset role");
+    await db.query("update private.vc_checkout_tests set hold_until=now()-interval '1 second' where appointment_id=$1",[expiredId]);
+    await login(customer);
+    assert.equal((await checkoutStatus(expiredId)).status,"expired_test");
+    await db.exec("reset role; set role service_role");
+    await assert.rejects(testEvent(90000,expiredId), /reconciliation review/);
+    await login(journeyVet);
+    await assert.rejects(db.query("select public.confirm_veterinarian_appointment($1)",[expiredId]), /only after verified payment/);
     assert.equal((await db.query("select status from public.vet_appointments where id=$1",[journeyAppointment])).rows[0].status,"scheduled");
   } finally {
     await db.close();
