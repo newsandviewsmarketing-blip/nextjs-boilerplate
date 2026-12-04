@@ -1,4 +1,5 @@
--- Accept editor schema version 2 without altering existing drafts or publications.\ncreate or replace function public.site_content_safe_link(v text)
+-- Accept editor schema version 2 without altering existing drafts or publications.
+create or replace function public.site_content_safe_link(v text)
 returns boolean language plpgsql immutable set search_path='' as $$
 begin
   if v is null or length(v)>1000 or v ~ '[[:space:]\\<>]' or v ~* '[?&](token|signature|key|x-amz-[^=]*|x-goog-[^=]*)=' then return false; end if;
