@@ -1,0 +1,31 @@
+.search{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:.75rem;align-items:end;padding:1rem;border:1px solid #dae3ee;border-radius:14px;background:white}
+.search label{display:grid;gap:.4rem;min-width:0;font-size:.85rem;font-weight:700;color:#162e55}
+.search input,.search select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:.55rem .7rem;border:1px solid #b8c7d8;border-radius:8px;background:white;color:#162e55;font-size:1rem}
+.results{display:flex;flex-wrap:wrap;gap:.5rem 1rem;justify-content:space-between;align-items:baseline;margin:1.25rem 0 .75rem}
+.results h2{font-size:1.1rem;margin:0}
+.results a,.location a{text-decoration:underline;text-underline-offset:.17em;color:#164a80}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:1rem;align-items:start}
+.card{display:grid;align-content:start;gap:.6rem;min-width:0;background:#fff;border:1px solid #dce4ed;border-radius:14px;padding:1rem;color:#152b4f;overflow-wrap:anywhere;line-height:1.5}
+.card :is(h3,p,ul){margin:0}
+.card h3{font-size:1.05rem;line-height:1.35}
+.identity{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:start;gap:.75rem}
+.identityText{display:grid;gap:.25rem;min-width:0}
+.photo,.detailPhoto{display:grid;place-items:center;overflow:hidden;background:#142d58;color:#fff;border-radius:10px;font-weight:800}
+.photo{width:52px;height:52px}
+.photo img,.detailPhoto img{width:100%;height:100%;object-fit:cover}
+.experience{color:#174c81;font-size:.9rem;font-weight:750}
+.degree,.location{font-size:.85rem;color:#4a5e77}
+.role{font-weight:650;font-size:.92rem}
+.summary,.skills li,.degree,.role{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.summary{-webkit-line-clamp:3;color:#405672;font-size:.88rem}
+.degree,.role{-webkit-line-clamp:2}
+.skills{display:flex;flex-wrap:wrap;gap:.35rem;padding:0;list-style:none}
+.skills li{padding:.2rem .45rem;border-radius:5px;background:#eef3f9;color:#344e71;font-size:.78rem;-webkit-line-clamp:2}
+.profileLink{justify-self:start;min-height:44px}
+.detailHero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(.8rem,3vw,1.8rem);align-items:start}
+.detailPhoto{width:clamp(56px,11vw,115px);aspect-ratio:1}
+.detailHero h1{overflow-wrap:anywhere;font-size:clamp(1.7rem,5vw,3.4rem);line-height:1.12;margin:.35rem 0 .6rem}
+.detailHero p{margin:.35rem 0}
+.detailContent{overflow-wrap:anywhere;line-height:1.6}
+@media(max-width:760px){.search{grid-template-columns:1fr 1fr}.search label:first-child,.search button{grid-column:1/-1}}
+@media(max-width:360px){.search{grid-template-columns:1fr}}
