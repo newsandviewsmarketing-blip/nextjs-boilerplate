@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ResponsiveAdminMenu from "./ResponsiveAdminMenu";
 import "@/app/components/CareerWorkspaceFrame.css";
 import { getCurrentIdentity, type AccountRole } from "@/lib/auth";
 import { getEffectiveAdminPermissions, staffRoleLabel, type AdminPermission } from "@/lib/admin";
@@ -55,10 +56,19 @@ export default async function AdminNav({roles,activeGroup}:{roles:AccountRole[];
   const visibleGroups=groups.map(group=>({
     ...group,items:group.items.filter(item=>allowed(item.permission)||(item.href==="/admin/website"&&allowed("site.manage"))).concat(group.title==="Governance & data" && identity?.roles.includes("super_admin") && allowed("site.manage")?[{name:"Team Management",href:"/admin/team",permission:"site.manage" as AdminPermission}]:[])
   })).filter(group=>group.items.length>0);
+  const quickActions: Entry[] = [
+    { name: "Pending registrations", href: "/admin/reviews#registration-review", permission: "profiles.review" },
+    { name: "Profile & clinic reviews", href: "/admin/reviews#pending-profiles", permission: "profiles.review" },
+    { name: "Product reviews", href: "/admin/reviews#pending-products", permission: "products.manage" },
+  ];
+  const visibleQuickActions = quickActions.filter(({ permission }) => allowed(permission));
+
   return <aside className="admin-navigation vc-sidebar" aria-label="Administrator navigation">
     <div className="admin-navigation-heading vc-sidebar-brand"><span>VETCONNECT ADMIN</span><strong>{roles.map(staffRoleLabel).join(" · ") || "Administrator"}</strong></div>
-    <details className="vc-sidebar-fold" open>
-      <summary>Management menu</summary>
+    {visibleQuickActions.length > 0 && <nav className="vc-admin-mobile-actions" aria-label="Quick admin actions">
+      {visibleQuickActions.map(({name, href}) => <Link href={href} key={href}>{name}</Link>)}
+    </nav>}
+    <ResponsiveAdminMenu>
       <nav aria-label="Admin modules">
         {visibleGroups.map(group=><details className="vc-nav-section vc-admin-section" key={group.title} open={activeGroup?group.title===activeGroup:group.title==="Dashboard"||group.title==="Approvals"}>
           <summary className="vc-nav-label">{group.title}</summary>
@@ -68,6 +78,6 @@ export default async function AdminNav({roles,activeGroup}:{roles:AccountRole[];
         {assist && <div className="vc-nav-section"><Link href="/admin/create">Create a record</Link></div>}
         <div className="vc-nav-section"><Link href="/dashboard">My workspace</Link></div>
       </nav>
-    </details>
+    </ResponsiveAdminMenu>
   </aside>;
 }
