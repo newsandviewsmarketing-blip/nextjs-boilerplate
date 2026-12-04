@@ -1,5 +1,4 @@
-import { uniqueCities, matchesCity } from "@/lib/city-normalization";
-import { locationSearchOptions } from "@/lib/job-location";
+import { uniqueCities } from "@/lib/city-normalization";
 import { loadCompatibleClinicQuery } from "@/lib/public-clinic-compat";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -140,13 +139,15 @@ async function loadHomeQuickSearchOptions():Promise<QuickSearchOptions>{
   supabase.from("public_company_directory").select("city").limit(2000),
   supabase.from("public_companies").select("city").limit(2000),
   supabase.from("products").select("sector,sectors").eq("verification_status","approved").eq("is_published",true).limit(2000),
-  supabase.from("public_jobs").select("city,sector,deadline").limit(2000)
+  supabase.from("public_jobs").select("id,city,sector,deadline").limit(2000)
  ]);
  const vetRows=[...(vets.data??[]),...(managedVets.data??[])];
  const clinicRows=(clinics.data??[]) as unknown as {city:string|null; facility_type:string|null; other_cities?:string[]|null}[];
  const proRows=[...(pros.data??[]),...(managedPros.data??[])];
  const currentDate=new Date().toISOString().slice(0,10);
  const openJobs=(jobs.data??[]).filter(job=>!job.deadline||job.deadline>=currentDate);
+ const {data: jobAreas}=openJobs.length ? await supabase.from("job_coverage_areas")
+   .select("city,district").in("job_id",openJobs.slice(0,100).map(job=>job.id)) : {data:null};
  return {
   vet:{cities:cleanCityOptions(vetRows.map(v=>v.city)),sectors:cleanOptions(vetRows.map(v=>v.veterinary_sector))},
   clinics:{cities:cleanCityOptions(clinicRows.flatMap(c=>[c.city,...(c.other_cities??[])])),
@@ -154,7 +155,7 @@ async function loadHomeQuickSearchOptions():Promise<QuickSearchOptions>{
   professionals:{cities:cleanCityOptions(proRows.map(p=>p.city)),types:cleanOptions(proRows.map(p=>p.professional_type))},
   marketplace:{cities:cleanCityOptions([...(companies.data??[]),...(legacyCompanies.data??[])].map(c=>c.city)),
    sectors:cleanOptions((products.data??[]).flatMap(p=>[p.sector,...(p.sectors??[])]))},
-  jobs:{cities:cleanCityOptions([...openJobs.map(j=>j.city), ...locationSearchOptions()]),sectors:cleanOptions(openJobs.map(j=>j.sector))}
+  jobs:{cities:cleanCityOptions([...openJobs.map(j=>j.city), ...(jobAreas??[]).flatMap(area=>[area.city,area.district])]),sectors:cleanOptions(openJobs.map(j=>j.sector))}
  };
 }
 
