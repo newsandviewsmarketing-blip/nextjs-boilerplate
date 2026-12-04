@@ -183,7 +183,7 @@ function loadDemoClinic(): ClinicPageData {
     })),
     exceptions: [],
     team: [
-      { professional_user_id: "demo-lead", full_name: "Dr. Ayesha Demo", designation: "Lead veterinarian (fictional)", is_primary: true },
+      { professional_user_id: "demo-lead", full_name: "Dr. Ayesha Demo", slug: "demo-veterinarian", designation: "Lead veterinarian (fictional)", is_primary: true },
       { professional_user_id: "demo-assistant", full_name: "Ali Demo", designation: "Clinic coordinator (fictional)", is_primary: false },
     ],
   };
