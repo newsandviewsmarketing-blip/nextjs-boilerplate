@@ -315,7 +315,7 @@ async function loadClinic(
     return {
       ...membership,
       ...professional,
-      full_name: professional?.full_name ?? veterinarian?.veterinarian_name,
+      full_name: veterinarian?.veterinarian_name ?? professional?.full_name,
       vet_id: veterinarian?.veterinarian_user_id,
     };
   });
@@ -383,6 +383,9 @@ export default async function ClinicDetailPage({
 
   const { clinic, services, availability, exceptions, team } =
     pageData;
+  const primaryVeterinarian = team.find(member => member.vet_id && member.is_primary && member.full_name)
+    ?? team.find(member => member.vet_id && member.full_name);
+  const demoVeterinarian = clinic.is_sample ? team.find(member => member.is_primary && member.slug) : undefined;
   const identity = await getCurrentIdentity();
 
   const canClaim = Boolean(
@@ -447,6 +450,12 @@ export default async function ClinicDetailPage({
             </span>
 
             <h1>{clinic.clinic_name}</h1>
+            {primaryVeterinarian && <p><strong>{primaryVeterinarian.is_primary ? "Lead veterinarian:" : "Affiliated veterinarian:"}</strong>{" "}
+              <Link href={"/vets/" + encodeURIComponent(primaryVeterinarian.vet_id ?? "")}>{primaryVeterinarian.full_name}</Link>
+            </p>}
+            {demoVeterinarian && <p><strong>Demo veterinarian:</strong>{" "}
+              <Link href={"/professionals/" + demoVeterinarian.slug}>{demoVeterinarian.full_name}</Link>
+            </p>}
             {clinic.is_sample && <p role="status"><strong>Demo data only.</strong> Staff, fees and hours are examples. Booking is disabled.</p>}
             <p>
               {clinic.description ||

@@ -1,3 +1,4 @@
+import styles from "../professionals.module.css";
 import { demoProfessionals } from "@/app/demo/review-fixtures";
 import VetVerificationBadges from "../../components/VetVerificationBadges";
 import type { Metadata } from "next";
@@ -177,26 +178,30 @@ export default async function ProfessionalDetailPage({ params }: { params: Promi
     <main>
       <SiteHeader />
       <section className="page-hero professional-public-hero">
-        <div className="shell company-profile-hero">
-          <div className="company-mark company-profile-logo profile-photo-frame">
+        <div className={"shell " + styles.detailHero}>
+          <div className={styles.detailPhoto}>
             <ProfilePhoto imageUrl={profile.image_url} name={profile.full_name} fallback={initials(profile.full_name)} />
           </div>
           <div>
             <span className="section-kicker">{profile.is_sample ? "SAMPLE PROFESSIONAL PROFILE" : "VETCONNECT PROFESSIONAL"}</span>
             <h1>{profile.full_name}<VetVerificationBadges profileVerified={profile.profile_verified} /></h1>
+            {profile.years_experience > 0 && <p className={styles.experience}>{profile.years_experience} {profile.years_experience === 1 ? "year" : "years"} of experience</p>}
+            {(profile.city || profile.tehsil || profile.district || profile.province) && <p className={styles.location}>
+              {profile.city ? <Link href={"/professionals?" + new URLSearchParams({ city: profile.city })}>{profile.city}</Link>
+                : profile.tehsil || profile.district || profile.province}
+            </p>}
+            {education[0]?.degree && <p className={styles.degree}>{education[0].degree}</p>}
             <p>{profile.headline || profile.professional_type}</p>
             {profile.is_sample && <p role="status"><strong>Demo data only.</strong> This fictional profile illustrates the public fields and does not represent a verified person.</p>}
             <div className="profile-chips">
               <span>{profile.professional_type}</span>
-              <span>{profile.city || "Pakistan"}</span>
-              {profile.years_experience > 0 && <span>{profile.years_experience} {profile.years_experience === 1 ? "year" : "years"} of experience</span>}
             </div>
           </div>
         </div>
       </section>
 
       <section className="section compact-section">
-        <div className="shell professional-public-layout">
+        <div className={"shell professional-public-layout " + styles.detailContent}>
           <aside className="professional-public-sidebar">
             <article>
               <span className="section-kicker">CURRENT ROLE</span>
@@ -222,22 +227,23 @@ export default async function ProfessionalDetailPage({ params }: { params: Promi
           </aside>
 
           <div className="professional-public-main">
-            <article className="professional-timeline-card">
-              <span className="section-kicker">ABOUT</span>
-              <h2>Professional summary</h2>
-              <p>{profile.public_summary || profile.headline || "No public professional summary has been added yet."}</p>
-            </article>
 
             <article className="professional-timeline-card">
               <span className="section-kicker">EXPERIENCE</span>
               <h2>Professional experience</h2>
-              {experience.length === 0 ? <p>No public experience records.</p> : <div className="public-timeline-list">{experience.map((row) => <div key={row.id}><h3>{row.designation}</h3><p><b>{row.organization_name}</b></p><p>{formatDate(row.start_date)}{row.start_date ? " – " : ""}{row.is_current ? "Present" : formatDate(row.end_date)}</p>{row.responsibilities && <p>{row.responsibilities}</p>}{row.organization_source === "verified_membership" && <span className="status-pill status-approved">Verified organization link</span>}</div>)}</div>}
+              {experience.length === 0 ? <p>{profile.years_experience > 0 ? "Detailed work history has not been published." : "No public experience records."}</p> : <div className="public-timeline-list">{experience.map((row) => <div key={row.id}><h3>{row.designation}</h3><p><b>{row.organization_name}</b></p><p>{formatDate(row.start_date)}{row.start_date ? " – " : ""}{row.is_current ? "Present" : formatDate(row.end_date)}</p>{row.responsibilities && <p>{row.responsibilities}</p>}{row.organization_source === "verified_membership" && <span className="status-pill status-approved">Verified organization link</span>}</div>)}</div>}
             </article>
 
             <article className="professional-timeline-card">
               <span className="section-kicker">EDUCATION</span>
               <h2>Education</h2>
               {education.length === 0 ? <p>No public education records.</p> : <div className="public-timeline-list">{education.map((row) => <div key={row.id}><h3>{row.degree}</h3><p><b>{row.institution || "Institution not listed"}</b></p>{row.field_of_study && <p>{row.field_of_study}</p>}<p>{formatDate(row.start_date)}{row.start_date ? " – " : ""}{row.is_current ? "Present" : formatDate(row.end_date)}</p></div>)}</div>}
+            </article>
+
+            <article className="professional-timeline-card">
+              <span className="section-kicker">ABOUT</span>
+              <h2>Professional summary</h2>
+              <p>{profile.public_summary || profile.headline || "No public professional summary has been added yet."}</p>
             </article>
 
             <article className="professional-timeline-card">
