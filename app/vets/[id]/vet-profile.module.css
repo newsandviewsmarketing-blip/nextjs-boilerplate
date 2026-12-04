@@ -46,3 +46,48 @@
   .hero, .panels { grid-template-columns: minmax(0, 1fr); }
   .hero a { min-height: 44px; }
 }
+
+.cardIdentity {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cardIdentity .cardPhoto {
+  display: grid;
+  place-items: center;
+  width: clamp(54px, 8vw, 72px);
+  height: clamp(54px, 8vw, 72px);
+  margin: 0;
+  overflow: hidden;
+}
+.cardIdentity h3 { margin: 0 0 .35rem; font-size: 1rem; }
+.cardIdentity p { margin: .35rem 0 0; }
+.serviceLinks { display: flex; flex-wrap: wrap; gap: .35rem; margin: .65rem 0; }
+.serviceLinks a, .serviceLink { color: #173f73; text-decoration: underline; text-underline-offset: .15em; }
+.serviceLinks a, .panels .serviceLink { padding: .35rem .6rem; border-radius: 7px; background: #edf4fb; }
+.history, .related { margin-top: 1.5rem; }
+.history { padding: 1.15rem; border-radius: 15px; border: 1px solid #dce4ed; }
+.history h2, .related h2 { margin: 0 0 .75rem; font-size: 1.25rem; }
+.summaryText { white-space: pre-line; }
+.relatedGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.relatedGrid article { border: 1px solid #dce4ed; border-radius: 12px; padding: .85rem; }
+.hero :global(.vc-trust), .cardIdentity :global(.vc-trust) { display: inline-block; margin: 0 .3rem .2rem 0; }
+@media (max-width: 650px) {
+  .relatedGrid { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .75rem; }
+  .hero h1 { font-size: clamp(1.5rem, 6vw, 2rem); }
+}
+
+.cityLink { color: #164d83; text-decoration: underline; text-underline-offset: .15em; }
+.cardPhoto:focus-visible, .cityLink:focus-visible, .serviceLinks a:focus-visible, .moreServices summary:focus-visible {
+  outline: 2px solid #155b9e; outline-offset: 2px;
+}
+.cardPhoto { flex-shrink: 0; }
+.serviceLinks a, .panels .serviceLink { font-size: .8rem; padding: .35rem .5rem; min-height: 32px; display: inline-flex; align-items: center; }
+.panels [id="vet-services"] { scroll-margin-top: 100px; }
+.moreServices { flex-basis: 100%; font-size: .8rem; }
+.moreServices summary { cursor: pointer; color: #164d83; min-height: 36px; padding-top: .3rem; }
+.relatedHeader { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; }

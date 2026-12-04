@@ -1,3 +1,5 @@
+import { demoProfessionals } from "@/app/demo/review-fixtures";
+import VetVerificationBadges from "../../components/VetVerificationBadges";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -55,6 +57,15 @@ function formatDate(value: string | null) {
 }
 
 async function loadProfessional(slug: string): Promise<ProfessionalPageData | null> {
+  if (slug.startsWith("demo-")) {
+    const entry = demoProfessionals.find(item => item.profile.slug === slug);
+    if (entry) return {
+      profile: entry.profile,
+      education: [{ id: "demo-education", degree: entry.degree, institution: "Demonstration training institution", field_of_study: entry.course, start_date: null, end_date: null, is_current: false }],
+      experience: [{ id: "demo-experience", organization_name: entry.organization, designation: entry.role, responsibilities: entry.summary, start_date: "2022-01-01", end_date: null, is_current: true, organization_source: "manual" }],
+      credentials: [{ id: "demo-credential", credential_type: entry.course, issuing_authority: "Example training provider", credential_number: null }],
+    };
+  }
   if (!isSupabaseConfigured()) return null;
 
   const supabase = await createClient();
@@ -154,8 +165,7 @@ export default async function ProfessionalDetailPage({ params }: { params: Promi
       <SiteHeader />
       <section className="section"><div className="shell">
         <span className="section-kicker">NON-CLINICAL PROFESSIONAL</span>
-        <h1>{profile.full_name}</h1>
-        <p className="profile-chips"><span>Vet‑Connect Verified</span></p>
+        <h1>{profile.full_name}<VetVerificationBadges profileVerified={profile.profile_verified} /></h1>
         <p>Vet‑Connect reviewed this professional listing only. It does not show a verified PVMC credential or offer treatment or clinical appointments.</p>
         <Link href="/professionals">Back to professionals</Link>
       </div></section>
@@ -173,13 +183,13 @@ export default async function ProfessionalDetailPage({ params }: { params: Promi
           </div>
           <div>
             <span className="section-kicker">{profile.is_sample ? "SAMPLE PROFESSIONAL PROFILE" : "VETCONNECT PROFESSIONAL"}</span>
-            <h1>{profile.full_name}</h1>
+            <h1>{profile.full_name}<VetVerificationBadges profileVerified={profile.profile_verified} /></h1>
             <p>{profile.headline || profile.professional_type}</p>
+            {profile.is_sample && <p role="status"><strong>Demo data only.</strong> This fictional profile illustrates the public fields and does not represent a verified person.</p>}
             <div className="profile-chips">
               <span>{profile.professional_type}</span>
               <span>{profile.city || "Pakistan"}</span>
-              <span>{profile.years_experience} years experience</span>
-              {profile.profile_verified && <span>Vet‑Connect Verified</span>}
+              {profile.years_experience > 0 && <span>{profile.years_experience} {profile.years_experience === 1 ? "year" : "years"} of experience</span>}
             </div>
           </div>
         </div>
@@ -231,9 +241,9 @@ export default async function ProfessionalDetailPage({ params }: { params: Promi
             </article>
 
             <article className="professional-timeline-card">
-              <span className="section-kicker">VERIFIED CREDENTIALS</span>
+              <span className="section-kicker">{profile.is_sample ? "EXAMPLE CREDENTIALS" : "VERIFIED CREDENTIALS"}</span>
               <h2>Licences and credentials</h2>
-              {credentials.length === 0 ? <p>No public verified credentials.</p> : <div className="public-timeline-list">{credentials.map((row) => <div key={row.id}><h3>{row.credential_type}</h3><p>{row.issuing_authority || "Issuing authority not listed"}</p>{row.credential_number && <p>Reference: {row.credential_number}</p>}<span className="status-pill status-approved">Verified</span></div>)}</div>}
+              {credentials.length === 0 ? <p>No public verified credentials.</p> : <div className="public-timeline-list">{credentials.map((row) => <div key={row.id}><h3>{row.credential_type}</h3><p>{row.issuing_authority || "Issuing authority not listed"}</p>{row.credential_number && <p>Reference: {row.credential_number}</p>}<span className={"status-pill" + (profile.is_sample ? "" : " status-approved")}>{profile.is_sample ? "Example credential" : "Verified"}</span></div>)}</div>}
             </article>
 
             <div className="card-actions">

@@ -1,3 +1,5 @@
+import styles from "./verification-checks.module.css";
+
 export default function VetVerificationBadges({
   credentialVerified,
   profileVerified,
@@ -7,12 +9,15 @@ export default function VetVerificationBadges({
   profileVerified?: boolean | null;
   sample?: boolean | null;
 }) {
-  if (sample) return <span className="vc-trust">Sample profile</span>;
+  if (sample) return <span className="sample-label">Sample profile</span>;
   if (!credentialVerified && !profileVerified) return null;
+
   return (
-    <div aria-label="Verification">
-      {credentialVerified && <span className="vc-trust vc-trust-pvmc">✓ PVMC Verified</span>}
-      {profileVerified && <span className="vc-trust vc-trust-platform">✓ VetConnect Verified</span>}
-    </div>
+    <span className={styles.checks}>
+      {profileVerified && <span className={styles.platform} role="img"
+        aria-label="VetConnect profile verified" title="VetConnect profile verified"><span className={styles.check} aria-hidden="true" />VetConnect</span>}
+      {credentialVerified && <span className={styles.credential} role="img"
+        aria-label="PVMC credential verified" title="PVMC credential verified"><span className={styles.check} aria-hidden="true" />PVMC</span>}
+    </span>
   );
 }

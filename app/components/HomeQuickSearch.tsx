@@ -31,11 +31,11 @@ export default function HomeQuickSearch({options}:{options:SearchOptions}){
    <div className="vc-quick-fields">
     <div className="vc-quick-field">
      <label htmlFor="quick-city">{selected==="jobs"?"Job location":selected==="marketplace"?"Supplier city":"City"}</label>
-     <input id="quick-city" name="city" type="search" list={cityOptions.length ? "quick-city-options" : undefined}
-      autoComplete="off" placeholder={cityOptions.length ? "Choose or type a city" : "Enter a city"} />
-     {cityOptions.length > 0 && <datalist id="quick-city-options">
-      {cityOptions.map(city => <option key={city} value={city} />)}
-     </datalist>}
+     <select id="quick-city" name="city" defaultValue="">
+      <option value="">All cities</option>
+      {cityOptions.map(city => <option key={city} value={city}>{city}</option>)}
+     </select>
+     {cityOptions.length === 0 && <small>No city-specific listings yet.</small>}
     </div>
     {(selected==="vet"||selected==="marketplace"||selected==="jobs")&&<div className="vc-quick-field">
      <label htmlFor="quick-sector">{selected==="jobs"?"Job sector":selected==="marketplace"?"Product sector":"Animal / sector"}</label>
