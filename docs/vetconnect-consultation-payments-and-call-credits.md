@@ -2,6 +2,8 @@
 
 Status: finance and checkout policy foundations implemented as pure code in `lib/consultation-finance-policy.mjs`, with unit tests. Not wired into live booking or provider services. This document does not enable payments, deduct balances, send notifications, or activate a call provider. Exact tariffs, caps and finance policies require approval.
 
+> **Updated commercial decision (4 Dec):** [Vet‑Connect collections, receipts and appointment settlement](./vetconnect-merchant-collections-strategy.md) is now authoritative for payment custody, when a booking auto-confirms, manual review versus gateway, online-to-physical credit/refund and future wallet. The synthetic test and earlier estimates below remain a sandbox demonstration; do not infer production payment ownership or a doctor's approval rule from them.
+
 ## What already exists
 
 The reviewed online offer flow in `supabase/migrations/20261203184800_reviewed_vet_service_appointments.sql` checks the approved vet, species, offer revision, fee and available time. It records a PKR fee and offer snapshot; a vet currently confirms a request to mark it scheduled. It does not hold an unpaid checkout slot, verify money, entitle a user to join a room, or settle the doctor. The new flow should be behind flags, apply to new reviewed online offers only, and leave existing appointments and in-person routes unchanged. Keep PVMC and species eligibility checks at booking, confirmation and room access.
