@@ -1,5 +1,7 @@
 # Vet‑Connect #178: isolated staging rollout
 
+See the [backend table and security map](./vetconnect-backend-table-map-and-staging-gates.md) for the latest staging inventory and clinical cross-layer rehearsal.
+
 **Connected staging is not a usable baseline for #178.** Read-only metadata showed core profiles, professional education and clinics, but no registration-completion chain, clinic appointment requests, consultation/appointments, or #178 practice tables. Its seven migration records use remapped staging versions. Production also has a different history and lacks key consultation/appointment objects. Do not replay by timestamp or change remote migration history.
 
 ## Before touching any shared database

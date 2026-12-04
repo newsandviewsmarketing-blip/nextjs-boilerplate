@@ -352,6 +352,13 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     await db.exec(`reset role;
       alter table auth.users add column email_confirmed_at timestamptz, add column phone_confirmed_at timestamptz;`);
     await db.exec(await migration("20261204005400_synthetic_consultation_checkout"));
+    for(const layer of ["candidate-schema","animal-lifecycle-candidate","animal-checkout-history-candidate","clinical-test-visit-candidate"]){
+      await db.exec(await readFile(new URL(`../docs/clinical-addon/${layer}.sql`,import.meta.url),"utf8"));
+    }
+    const successor="00000000-0000-4000-8000-000000000088";
+    await db.query("insert into public.profiles(id,full_name,primary_role) values($1,'Synthetic next owner','customer')",[successor]);
+    await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,'next-owner@example.invalid',now())",[successor]);
+    await db.query("insert into private.vc_checkout_test_accounts values($1)",[successor]);
     await login(customer);
     await assert.rejects(db.query("select public.create_synthetic_checkout_animal('Demo goat','livestock','goats')"), /unavailable/);
     await db.exec("reset role");
@@ -368,6 +375,9 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     const animalId=(await db.query("select public.create_synthetic_checkout_animal('Demo goat','livestock','goats') as id")).rows[0].id;
     assert.equal((await checkout(animalId)).rows[0].id, journeyAppointment);
     assert.equal((await checkout(animalId)).rows[0].id, journeyAppointment, "checkout retry keeps the same booking");
+    const patient=(await db.query("insert into public.clinical_animals(owner_id,name,species) values($1,'Demo goat','Goat') returning id",[customer])).rows[0].id;
+    assert.equal((await db.query("select public.link_my_test_checkout_animal($1,$2) as id",[journeyAppointment,patient])).rows[0].id,patient);
+    assert.equal((await db.query("select * from public.list_my_animal_history_preview($1)",[patient])).rows[0].event_status,"requested");
     assert.equal((await checkoutStatus(journeyAppointment)).status, "awaiting_payment_test");
     await assert.rejects(checkout(animalId,"00000000-0000-4000-8000-000000000086"), /checkout already holds/);
     await assert.rejects(testEvent(90000), /permission denied/);
@@ -404,6 +414,52 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     await login(journeyVet);
     await assert.rejects(db.query("select public.confirm_veterinarian_appointment($1)",[expiredId]), /only after verified payment/);
     assert.equal((await db.query("select status from public.vet_appointments where id=$1",[journeyAppointment])).rows[0].status,"scheduled");
+    // Observe the original reviewed booking through a completed test care journey. The fixture advances
+    // the appointment timestamp rather than waiting in CI; this bypass is not exposed by any app RPC.
+    const publish=()=>db.query("select public.publish_my_test_visit($1,'Fictional visit review','Fictional vaccine record',current_date) as id",[journeyAppointment]);
+    await assert.rejects(publish(),/Visit not available/);
+    await db.exec("reset role");
+    await db.exec("alter table public.vet_appointments disable trigger vc_checkout_test_schedule_guard");
+    try {
+      await db.query("update public.vet_appointments set starts_at=now()-interval '1 hour',ends_at=now()-interval '30 minutes' where id=$1",[journeyAppointment]);
+    } finally {
+      await db.exec("alter table public.vet_appointments enable trigger vc_checkout_test_schedule_guard");
+    }
+    await login(journeyVet);
+    await assert.rejects(publish(),/Exact approved species/);
+    await db.exec("reset role");
+    await db.query("insert into public.clinical_species_grants values($1,'Goat','approved')",[journeyVet]);
+    await login(journeyVet);
+    const visit=(await publish()).rows[0].id;
+    assert.equal((await publish()).rows[0].id,visit);
+    await login(customer);
+    const history=(await db.query("select * from public.list_my_animal_history_preview($1)",[patient])).rows;
+    assert.ok(history.some(row=>row.event_type==="published_test_visit" && row.event_id===visit));
+    const readVisit=()=>db.query("select * from public.get_my_test_visit_record($1)",[visit]);
+    assert.equal((await readVisit()).rows[0].summary,"Fictional visit review");
+    await login(other);
+    assert.equal((await readVisit()).rows.length,0,"a profile reviewer did not gain care-record access");
+    await login(customer);
+    const transfer=(await db.query("select public.request_my_animal_transfer($1,$2,'sale') as id",[patient,successor])).rows[0].id;
+    await login(successor);
+    await db.query("select public.respond_to_my_animal_transfer($1,true)",[transfer]);
+    assert.equal((await readVisit()).rows.length,0,"new owner does not gain earlier private visit");
+    await login(customer);
+    assert.equal((await readVisit()).rows.length,1,"record was not lost on transfer");
+    await db.exec("reset role");
+    const [relationAudit,linkAudit,grantAudit]=(
+      await readFile(new URL("../supabase/preflight/20261204_pr178_backend_graph.sql",import.meta.url),"utf8")
+    ).split(";\n\n");
+    const relations=(await db.query(relationAudit)).rows;
+    for(const name of ["private.vc_checkout_tests","private.clinical_test_checkout_animals","private.clinical_published_test_visits"]){
+      assert.equal(relations.find(r=>r.relation_name===name)?.result,"present_catalog_checks_only");
+    }
+    const links=(await db.query(linkAudit)).rows;
+    assert.equal(links.length,15);
+    assert.ok(links.every(r=>r.result==="validated_fk"), JSON.stringify(links.filter(r=>r.result!=="validated_fk")));
+    const grants=(await db.query(grantAudit)).rows;
+    const clinicalGrants=grants.filter(r=>!r.signature.startsWith("public.company_id_from_legacy_user"));
+    assert.ok(clinicalGrants.every(r=>r.result==="execute_grant_matches"),JSON.stringify(clinicalGrants));
   } finally {
     await db.close();
   }
