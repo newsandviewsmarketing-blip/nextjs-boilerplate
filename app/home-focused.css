@@ -487,18 +487,6 @@
 .vc-homepage .vc-quick-search .vc-quick-field select{background-color:#fff;}
 
 
-.vc-homepage .vc-quick-search .vc-quick-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  overflow: visible;
-}
-.vc-homepage .vc-quick-search .vc-quick-tabs button {
-  flex: 1 1 auto;
-  min-height: 44px;
-  padding: 8px 10px;
-  font-size: .8rem;
-}
-@media (max-width: 650px) {
-  .vc-homepage .hero-grid .hero-actions { display: none; }
-  .vc-homepage .hero-grid .hero-copy h1 { font-size: clamp(1.85rem, 7vw, 2.6rem); }
-}
+
+.vc-homepage .vc-quick-search .vc-quick-tabs button { min-height: 44px; }
+.vc-homepage .vc-quick-field small { display: block; margin-top: 4px; color: #475b73; }

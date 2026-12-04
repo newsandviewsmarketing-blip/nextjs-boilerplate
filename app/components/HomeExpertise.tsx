@@ -1,3 +1,4 @@
+import VetVerificationBadges from "./VetVerificationBadges";
 import Link from "next/link";
 import ProfilePhoto from "./ProfilePhoto";
 import {initials} from "@/lib/directories";
@@ -45,7 +46,7 @@ export default function HomeExpertise({vets,clinics,professionals}:{vets:HomeVet
     {[0,...(vets.length>4?[1]:[])].map(copy=><div className="vc-home-vet-group" aria-hidden={copy===1} key={copy}>
      {vets.map(vet=><Link tabIndex={copy===1?-1:undefined} key={vet.user_id} className="vc-home-vet-mini" href={"/vets/"+vet.user_id}>
       <div className="vc-home-vet-mini-photo"><ProfilePhoto imageUrl={vet.image_url} name={vet.full_name} fallback={initials(vet.full_name)}/></div>
-      <div><strong>{vet.full_name}</strong><small>{[vet.specialization||vet.veterinary_sector,vet.city].filter(Boolean).join(" · ")||"Veterinarian"}</small>{vet.pvmc_verified && <span>PVMC Verified</span>}</div>
+      <div><strong>{vet.full_name}<VetVerificationBadges profileVerified credentialVerified={vet.pvmc_verified} /></strong><small>{[vet.specialization||vet.veterinary_sector,vet.city].filter(Boolean).join(" · ")||"Veterinarian"}</small></div>
      </Link>)}
     </div>)}
    </div>

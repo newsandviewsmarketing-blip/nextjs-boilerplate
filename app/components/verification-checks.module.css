@@ -1,0 +1,4 @@
+.checks { display: inline-flex; align-items: center; gap: .3rem; margin-inline-start: .35rem; vertical-align: middle; white-space: nowrap; }
+.platform, .credential { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; font-size: .7rem; font-weight: 800; line-height: 1; }
+.platform { width: 1.1rem; height: 1.1rem; border-radius: 50%; color: #fff; background: #1762b8; }
+.credential { min-height: 1.1rem; padding: .15rem .28rem; border: 1px solid #b7d0ed; border-radius: 5px; background: #edf5ff; color: #144d92; }

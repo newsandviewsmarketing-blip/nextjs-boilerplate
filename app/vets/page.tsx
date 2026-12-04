@@ -7,6 +7,7 @@ import "../components/people-directory.css";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import VetVerificationBadges from "../components/VetVerificationBadges";
+import styles from "./[id]/vet-profile.module.css";
 import ProfilePhoto from "../components/ProfilePhoto";
 
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -73,7 +74,21 @@ export default async function VeterinarianDirectoryPage({
   }>;
 }) {
   const params = await searchParams;
-  const veterinarians = await loadVeterinarians();
+  const db = isSupabaseConfigured() ? await createClient() : null;
+  const [publicVeterinarians, catalogueResult] = await Promise.all([
+    loadVeterinarians(),
+    db ? db.from("public_vet_practice_service_items").select("veterinarian_user_id,service_name").limit(2000) : { data: [] },
+  ]);
+  const serviceNames = new Map<string, Set<string>>();
+  for (const entry of catalogueResult.data ?? []) {
+    const names = serviceNames.get(entry.veterinarian_user_id) ?? new Set<string>();
+    names.add(entry.service_name);
+    serviceNames.set(entry.veterinarian_user_id, names);
+  }
+  const veterinarians = publicVeterinarians.map(vet => ({
+    ...vet,
+    services: [...new Set([...vet.services, ...(serviceNames.get(vet.user_id) ?? [])])],
+  }));
   const consultations=await publicConsultations(veterinarians.map(v=>v.user_id));
 
   const query = (params.q ?? "").trim().toLowerCase();
@@ -322,81 +337,27 @@ export default async function VeterinarianDirectoryPage({
             <div className="company-grid vc-people-grid">
               {visible.map((vet) => (
                 <article key={vet.user_id}>
-
-                  {/* PHOTO */}
-
-                  <div className="company-mark large profile-photo-frame">
-                    <ProfilePhoto
-                      imageUrl={vet.image_url}
-                      name={vet.full_name}
-                      fallback={initials(vet.full_name)}
-                    />
-                  </div>
-
-                  {/* SAMPLE LABEL */}
-
-                  {vet.is_sample && (
-                    <span className="sample-label">
-                      Sample profile
-                    </span>
-                  )}
-
-                  {/* NAME */}
-
-                  <h3>{vet.full_name}</h3>
-                  <VetVerificationBadges credentialVerified={vet.pvmc_verified}
-                    profileVerified={vet.profile_verified} sample={vet.is_sample} />
-
-                  {/* MAIN SECTOR + CITY */}
-
-                  <p>
-                    {vet.veterinary_sector ||
-                      "Veterinarian"}
-                    {" • "}
-                    {[vet.city,vet.province].filter(Boolean).join(", ") || "Location not listed"}
-                  </p>
-
-                  {/* SPECIALIZATION */}
-
-                  {vet.specialization && (
-                    <p className="profile-specialization vc-person-headline">
-                      {vet.specialization}
-                    </p>
-                  )}
-
-                  {/* QUALIFICATION + EXPERIENCE */}
-
-                  <div className="profile-chips">
-                    {vet.qualifications && (
-                      <span>
-                        {vet.qualifications}
-                      </span>
-                    )}
-
-                    {vet.years_experience > 0 && <span>
-                      {vet.years_experience} {vet.years_experience === 1 ? "year" : "years"}
-                    </span>}
-                  </div>
-
-                  <dl>
-                    <div>
-                      <dt>Services</dt>
-
-                      <dd>
-                        {vet.services
-                          .slice(0, 2)
-                          .join(", ") ||
-                          "Not listed"}
-                      </dd>
+                  <div className={styles.cardIdentity}>
+                    <div className={"company-mark profile-photo-frame " + styles.cardPhoto}>
+                      <ProfilePhoto imageUrl={vet.image_url} name={vet.full_name} fallback={initials(vet.full_name)} />
                     </div>
-                  </dl>
-
-                  {/* PROFILE CTA */}
-
-                  <Link
-                    className="button button-primary button-full"
-                    href={`/vets/${vet.user_id}`}
-                  >
+                    <div>
+                      <h3><Link href={"/vets/" + vet.user_id}>{vet.full_name}</Link><VetVerificationBadges credentialVerified={vet.pvmc_verified}
+                        profileVerified={vet.profile_verified} sample={vet.is_sample} /></h3>
+                      <p>{[vet.veterinary_sector || "Veterinarian", vet.city, vet.province].filter(Boolean).join(" · ")}</p>
+                    </div>
+                  </div>
+                  {vet.specialization && <p className="profile-specialization">{vet.specialization}</p>}
+                  <div className="profile-chips">
+                    {vet.qualifications && <span>{vet.qualifications}</span>}
+                    {vet.years_experience > 0 && <span>{vet.years_experience} {vet.years_experience === 1 ? "year" : "years"}</span>}
+                  </div>
+                  {vet.services.length > 0 && <div className={styles.serviceLinks} aria-label="Listed services">
+                    {vet.services.slice(0, 3).map((service, index) => (
+                      <Link key={service + index} href={"/vets?" + new URLSearchParams({ service })}>{service}</Link>
+                    ))}
+                  </div>}
+                  <Link className="button button-primary button-full" href={"/vets/" + vet.user_id}>
                     View veterinarian profile
                   </Link>
                 </article>

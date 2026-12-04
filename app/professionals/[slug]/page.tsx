@@ -1,3 +1,4 @@
+import VetVerificationBadges from "../../components/VetVerificationBadges";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -154,8 +155,7 @@ export default async function ProfessionalDetailPage({ params }: { params: Promi
       <SiteHeader />
       <section className="section"><div className="shell">
         <span className="section-kicker">NON-CLINICAL PROFESSIONAL</span>
-        <h1>{profile.full_name}</h1>
-        <p className="profile-chips"><span>Vet‑Connect Verified</span></p>
+        <h1>{profile.full_name}<VetVerificationBadges profileVerified={profile.profile_verified} /></h1>
         <p>Vet‑Connect reviewed this professional listing only. It does not show a verified PVMC credential or offer treatment or clinical appointments.</p>
         <Link href="/professionals">Back to professionals</Link>
       </div></section>
@@ -173,13 +173,12 @@ export default async function ProfessionalDetailPage({ params }: { params: Promi
           </div>
           <div>
             <span className="section-kicker">{profile.is_sample ? "SAMPLE PROFESSIONAL PROFILE" : "VETCONNECT PROFESSIONAL"}</span>
-            <h1>{profile.full_name}</h1>
+            <h1>{profile.full_name}<VetVerificationBadges profileVerified={profile.profile_verified} /></h1>
             <p>{profile.headline || profile.professional_type}</p>
             <div className="profile-chips">
               <span>{profile.professional_type}</span>
               <span>{profile.city || "Pakistan"}</span>
-              <span>{profile.years_experience} years experience</span>
-              {profile.profile_verified && <span>Vet‑Connect Verified</span>}
+              {profile.years_experience > 0 && <span>{profile.years_experience} {profile.years_experience === 1 ? "year" : "years"} of experience</span>}
             </div>
           </div>
         </div>
