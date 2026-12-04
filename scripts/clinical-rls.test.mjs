@@ -22,3 +22,70 @@ test('candidate schema: isolated owner access and fail-closed clinical writes',a
  await assert.rejects(db.query('select * from clinical_animals'));
  } finally {await db.close();}
 });
+
+test('owner workspace supports 25 animals, archive, deceased and consented transfer without leaking prior history',async()=>{
+ const db=new PGlite();
+ const a='00000000-0000-4000-8000-000000000011', b='00000000-0000-4000-8000-000000000012',
+   stranger='00000000-0000-4000-8000-000000000013', appointment='00000000-0000-4000-8000-000000000014';
+ const login=async id=>{
+   await db.exec('reset role; set role authenticated');
+   await db.query("select set_config('request.jwt.claim.sub',$1,false)",[id]);
+ };
+ const animals=()=>db.query('select id,name,lifecycle,owner_id,birth_date from clinical_animals order by name limit 25');
+ const requests=()=>db.query('select * from public.list_my_pending_animal_transfers()');
+ const respond=(id,accept)=>db.query('select public.respond_to_my_animal_transfer($1,$2)',[id,accept]);
+ const state=(id,next)=>db.query('select public.set_my_animal_lifecycle($1,$2)',[id,next]);
+ try{
+   await db.exec(`create role anon; create role authenticated; create schema auth; grant usage on schema auth to authenticated;
+     create function auth.uid() returns uuid language sql as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+     create table public.profiles(id uuid primary key,account_status text default 'active');
+     create table public.vet_appointments(id uuid primary key);
+     insert into profiles(id) values ('${a}'),('${b}'),('${stranger}'); insert into vet_appointments values ('${appointment}');`);
+   await db.exec(readFileSync('docs/clinical-addon/candidate-schema.sql','utf8'));
+   await db.exec(readFileSync('docs/clinical-addon/animal-lifecycle-candidate.sql','utf8'));
+   await login(a);
+   await db.query("insert into clinical_animals(owner_id,name,species,birth_date) select $1,'Animal '||i,'Dog',current_date-100 from generate_series(1,25) i",[a]);
+   assert.equal((await animals()).rows.length,25);
+   await assert.rejects(db.query("insert into clinical_animals(owner_id,name,species,birth_date) values ($1,'Future','Dog',current_date+1)",[a]),{code:'23514'});
+   await assert.rejects(db.query("insert into clinical_animals(owner_id,name,species,lifecycle) values ($1,'Invalid','Dog','archived')",[a]),{code:'42501'});
+   const ids=(await animals()).rows.map(r=>r.id);
+   await state(ids[1],'archived');
+   await state(ids[1],'active');
+   await state(ids[2],'deceased');
+   await assert.rejects(state(ids[2],'active'),/retained/);
+   await assert.rejects(db.query("delete from clinical_animals where id=$1",[ids[2]]),{code:'42501'});
+   await db.exec('reset role');
+   await db.query("insert into clinical_encounters(appointment_id,animal_id,veterinarian_id,owner_id,fields) values ($1,$2,$3,$4,'{\"note\":\"old private record\"}')",[appointment,ids[0],stranger,a]);
+   await login(a);
+   const request=async id=>(await db.query("select public.request_my_animal_transfer($1,$2,'sale') as id",[id,b])).rows[0].id;
+   const id=await request(ids[0]);
+   assert.equal((await requests()).rows[0].direction,'outgoing');
+   await assert.rejects(request(ids[0]),/pending/);
+   await assert.rejects(respond(id,true),/not available/);
+   await login(stranger);
+   assert.equal((await requests()).rows.length,0);
+   await assert.rejects(respond(id,true),/not available/);
+   await login(b);
+   assert.equal((await animals()).rows.length,0);
+   assert.equal((await requests()).rows[0].direction,'incoming');
+   await respond(id,true);
+   assert.equal((await animals()).rows[0].id,ids[0]);
+   assert.equal((await db.query("select * from clinical_encounters")).rows.length,0,"historical encounter does not follow ownership automatically");
+   await assert.rejects(respond(id,true),/not available/);
+   await login(a);
+   assert.equal((await animals()).rows.length,24);
+   assert.equal((await db.query("select * from clinical_encounters")).rows.length,1);
+   const canceled=await request(ids[3]);
+   await state(ids[3],'archived');
+   await login(b);
+   await assert.rejects(respond(canceled,true),/not available/);
+   await login(a);
+   const expired=await request(ids[4]);
+   await db.exec("reset role");
+   await db.query("update private.clinical_animal_transfers set expires_at=now()-interval '1 minute' where id=$1",[expired]);
+   await login(b);
+   await assert.rejects(respond(expired,true),/not available/);
+   await login(a);
+   assert.notEqual(await request(ids[4]),expired,"expired request does not permanently block a new transfer");
+ } finally { await db.close(); }
+});

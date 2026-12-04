@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { estimateVetConnectBooking } from "../lib/vetconnect-booking-price.mjs";
+import { estimateVetConnectBooking, estimateInclusivePilotSettlement } from "../lib/vetconnect-booking-price.mjs";
 
 const input={
   mode:"video", doctorFeePaisa:100000, customerTaxPaisa:0,
@@ -71,4 +71,17 @@ test("rounds gateway and fee calculation once in integer paisa",()=>{
   assert.equal(q.vetConnectFeePaisa,11);
   assert.equal(q.customerDuePaisa,112);
   assert.equal(q.processingCostPaisa,7);
+});
+
+test("10% inclusive pilot never raises the customer's total",()=>{
+  assert.deepEqual(estimateInclusivePilotSettlement({customerTotalPaisa:100000,providerTermsAccepted:true}),{
+    currency:"PKR",platformRateBps:1000,customerTotalPaisa:100000,platformSharePaisa:10000,doctorPayablePaisa:90000,
+  });
+  const q=estimateInclusivePilotSettlement({customerTotalPaisa:100009,providerTermsAccepted:true});
+  assert.equal(q.platformSharePaisa,10000);
+  assert.equal(q.doctorPayablePaisa+q.platformSharePaisa,q.customerTotalPaisa);
+});
+test("no split without explicit provider acceptance",()=>{
+  assert.throws(()=>estimateInclusivePilotSettlement({customerTotalPaisa:100000}),/accept/);
+  assert.throws(()=>estimateInclusivePilotSettlement({customerTotalPaisa:0,providerTermsAccepted:true}),/Paid booking/);
 });

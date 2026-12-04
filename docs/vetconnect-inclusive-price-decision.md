@@ -5,6 +5,8 @@
 
 ## What changed
 
+**4 Dec update:** The chosen draft pilot split is 10% of the unchanged customer total, with explicit provider acceptance. Example: PKR 1,000 paid means PKR 100 platform / PKR 900 provider. No live deduction, reward or withdrawal is enabled; actual costs and settlement/consent tests still apply.
+
 - If the advertised appointment total is **PKR 1,000, the customer pays PKR 1,000**. Do not turn it into PKR 1,150 at checkout. The earlier additive PKR 150 model and price calculator are retained only as a comparison; do not wire them into the live booking path. Any applicable price disclosures and receipt breakdown still apply; a single up-front total is not permission for a hidden fee.
 - The clinic/doctor agreement and private statement must show the agreed provider payable and any authorized platform share. Define advertised price, provider payable, platform share and any applicable tax separately in the quote, allocation, receipt and ledger. Do not label PKR 1,000 as the doctor's guaranteed fee if it actually includes a platform share. No silent or retroactive deduction; do not change existing quotes. Do not enable any split until Vet‑Connect approves a settlement rule and the provider terms, customer disclosures and actual costs are checked.
 - The wallet/rewards view must not mix doctor's payable, customer refund, promotional credit or platform revenue. The previously saved PKR 25 promotional pilot remains inactive and can be reconsidered once the source of funding is proven. No PKR 150 reward is approved; recipient and value, funding, terms and final fees are unresolved.

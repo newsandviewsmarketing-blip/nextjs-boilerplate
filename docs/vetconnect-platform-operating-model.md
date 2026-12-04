@@ -3,6 +3,8 @@
 
 ## 1. Decisions and open alternatives
 
+**4 Dec update:** The owner selected **10%** for the inclusive **draft pilot**. This is not a live deduction or an authorization to withhold without explicit provider acceptance. See [animal register and 10% pilot implementation notes](./vetconnect-animal-records-rollout.md). The choices described below for future pricing and waivers remain configurable for a later approval.
+
 | Area | Saved direction | Deliberately open |
 | --- | --- | --- |
 | Customer total | A single advertised total; PKR 1,000 remains PKR 1,000 at payment. No surprise add-on or second charge. Vet‑Connect collects and issues receipt. | Final price bands, receipt/tax treatment and approved payment terms. |
