@@ -186,12 +186,15 @@ export default async function ProfessionalDetailPage({ params }: { params: Promi
             <span className="section-kicker">{profile.is_sample ? "SAMPLE PROFESSIONAL PROFILE" : "VETCONNECT PROFESSIONAL"}</span>
             <h1>{profile.full_name}<VetVerificationBadges profileVerified={profile.profile_verified} /></h1>
             {profile.years_experience > 0 && <p className={styles.experience}>{profile.years_experience} {profile.years_experience === 1 ? "year" : "years"} of experience</p>}
+            {(profile.city || profile.tehsil || profile.district || profile.province) && <p className={styles.location}>
+              {profile.city ? <Link href={"/professionals?" + new URLSearchParams({ city: profile.city })}>{profile.city}</Link>
+                : profile.tehsil || profile.district || profile.province}
+            </p>}
             {education[0]?.degree && <p className={styles.degree}>{education[0].degree}</p>}
             <p>{profile.headline || profile.professional_type}</p>
             {profile.is_sample && <p role="status"><strong>Demo data only.</strong> This fictional profile illustrates the public fields and does not represent a verified person.</p>}
             <div className="profile-chips">
               <span>{profile.professional_type}</span>
-              <span>{profile.city || "Pakistan"}</span>
             </div>
           </div>
         </div>

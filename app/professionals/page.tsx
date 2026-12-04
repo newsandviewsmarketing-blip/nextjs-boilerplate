@@ -104,6 +104,7 @@ export default async function ProfessionalsPage({
         {visible.map(profile => {
           const href = "/professionals/" + profile.slug;
           const city = canonicalCity(profile.city);
+          const location = city || profile.tehsil || profile.district || profile.province;
           const degree = profile.user_id ? degrees.get(profile.user_id) : undefined;
           const role = profile.current_position || profile.headline || profile.professional_type;
           return <article key={profile.slug} className={styles.card}>
@@ -114,14 +115,14 @@ export default async function ProfessionalsPage({
               <div className={styles.identityText}>
                 <h3><Link href={href}>{profile.full_name}</Link><VetVerificationBadges profileVerified={profile.profile_verified} /></h3>
                 {profile.years_experience > 0 && <p className={styles.experience}>{profile.years_experience} {profile.years_experience === 1 ? "year" : "years"} of experience</p>}
+                {location && <p className={styles.location}>
+                  {city ? <Link href={"/professionals?" + new URLSearchParams({ city })}>{city}</Link> : location}
+                  {city && profile.province && profile.province !== city && <>, {profile.province}</>}
+                </p>}
                 {degree && <p className={styles.degree}>{degree}</p>}
               </div>
             </div>
             <p className={styles.role}>{role}</p>
-            {(city || profile.province) && <p className={styles.location}>
-              {city && <Link href={"/professionals?" + new URLSearchParams({ city })}>{city}</Link>}
-              {profile.province && profile.province !== city && <>{city ? ", " : ""}{profile.province}</>}
-            </p>}
             {profile.public_summary && <p className={styles.summary}>{profile.public_summary}</p>}
             {profile.skills.length > 0 && <ul className={styles.skills} aria-label="Skills">
               {[...new Set(profile.skills)].slice(0, 2).map(skill => <li key={skill}>{skill}</li>)}

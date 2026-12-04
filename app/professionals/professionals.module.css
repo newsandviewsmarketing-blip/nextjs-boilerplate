@@ -29,3 +29,5 @@
 .detailContent{overflow-wrap:anywhere;line-height:1.6}
 @media(max-width:760px){.search{grid-template-columns:1fr 1fr}.search label:first-child,.search button{grid-column:1/-1}}
 @media(max-width:360px){.search{grid-template-columns:1fr}}
+
+.identityText .location,.detailHero .location{line-height:1.45;margin:0}
