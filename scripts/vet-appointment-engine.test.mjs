@@ -52,7 +52,7 @@ test("clinic confirmations reserve provider time atomically and release it on cl
       create function public.is_super_admin() returns boolean language sql stable as $$ select false $$;
       create table public.clinics(id uuid primary key, owner_id uuid not null, is_published boolean not null default true, verification_status text not null default 'approved');
       create table public.service_catalog(id uuid primary key, is_active boolean not null default true, slug text default 'tele-veterinary-consultation');
-      create table public.clinic_services(clinic_id uuid,service_id uuid,is_active boolean,is_public boolean,booking_enabled boolean,duration_minutes integer,fee_min numeric,fee_max numeric);
+      create table public.clinic_services(clinic_id uuid,service_id uuid,is_active boolean,is_public boolean,booking_enabled boolean,duration_minutes integer,fee_min numeric,fee_max numeric,unique(clinic_id,service_id));
       create table public.clinic_members(clinic_id uuid,professional_user_id uuid,membership_status text);
       create table public.clinic_availability(id uuid primary key default gen_random_uuid(),clinic_id uuid,day_of_week smallint,is_open boolean,is_24_hours boolean,opens_at time,closes_at time,break_start time,break_end time,appointment_enabled boolean,slot_minutes integer);
       create table public.clinic_schedule_exceptions(clinic_id uuid,exception_date date,repeat_monthly boolean,is_closed boolean,opens_at time,closes_at time,appointment_enabled boolean,repeat_until date);
@@ -213,7 +213,8 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     await db.query("update public.clinic_appointment_requests set status='closed' where id=$1", [requestA]);
     assert.equal((await db.query("select status from public.vet_appointments where clinic_request_id=$1", [requestA])).rows[0].status, "cancelled");
     await login(vet);
-    assert.ok((await schedule(requestB, "10:00")).rows[0].id, "released slot can be booked by another request");
+    const clinicTestAppointment=(await db.query("select public.confirm_clinic_appointment_request($1,$2,$3::date,'10:00',1000,null) as id",[requestB,vet,date])).rows[0].id;
+    assert.ok(clinicTestAppointment,"released slot can be booked by another request");
 
     await login(other);
     await assert.rejects(schedule(requestB, "12:00"), /Not authorized/);
@@ -460,6 +461,47 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     const grants=(await db.query(grantAudit)).rows;
     const clinicalGrants=grants.filter(r=>!r.signature.startsWith("public.company_id_from_legacy_user"));
     assert.ok(clinicalGrants.every(r=>r.result==="execute_grant_matches"),JSON.stringify(clinicalGrants));
+    // Connect the existing clinic booking and calendar engine to private synthetic accounts.
+    await db.exec(await migration("20261125000400_managed_clinic_records"));
+    await db.exec(await readFile(new URL("../docs/clinical-addon/clinic-test-accounts-candidate.sql",import.meta.url),"utf8"));
+    await db.query("update auth.users set email_confirmed_at=now() where id=$1",[vet]);
+    await db.query("insert into private.vc_checkout_test_accounts values($1)",[vet]);
+    const finishClinicVisit=()=>db.query("select public.complete_clinic_test_appointment($1)",[clinicTestAppointment]);
+    const settleClinic=(amount=100000,event="fixture_clinic_payment001",terms=true)=>db.query(
+      "select public.record_clinic_test_settlement($1,$2,$3,'PKR',$4) as id",[clinicTestAppointment,event,amount,terms]);
+    const clinicStatement=()=>db.query("select * from public.get_my_clinic_test_statement($1)",[clinicTestAppointment]);
+    await login(other);
+    await assert.rejects(finishClinicVisit(),/assigned active team member/);
+    await login(vet);
+    await assert.rejects(finishClinicVisit(),/finished scheduled/);
+    await assert.rejects(settleClinic(),/permission denied/);
+    await db.exec("reset role; set role service_role");
+    await assert.rejects(settleClinic(),/Completed clinic test visit/);
+    await db.exec("reset role");
+    // Test clock simulation after real booking/rescheduling and before clinician completion.
+    await db.query("update public.vet_appointments set starts_at=now()-interval '1 hour',ends_at=now()-interval '30 minutes' where id=$1",[clinicTestAppointment]);
+    await login(vet);
+    await finishClinicVisit();
+    await finishClinicVisit();
+    await db.exec("reset role; set role service_role");
+    await assert.rejects(settleClinic(99999),/confirmed clinic fee/);
+    await assert.rejects(settleClinic(100000,"fixture_clinic_payment001",false),/Approved synthetic/);
+    const clinicInvoice=(await settleClinic()).rows[0].id;
+    assert.equal((await settleClinic()).rows[0].id,clinicInvoice);
+    await assert.rejects(settleClinic(100000,"fixture_clinic_payment002"),/already recorded/);
+    await db.exec("reset role");
+    assert.equal((await db.query("select count(*)::int as n from public.clinic_payments where invoice_id=$1",[clinicInvoice])).rows[0].n,1);
+    await login(customer);
+    const receipt=(await clinicStatement()).rows[0];
+    assert.equal(Number(receipt.received_paisa),100000);
+    assert.equal(receipt.provider_paisa,null,"customer receipt does not expose the provider split");
+    await assert.rejects(db.query("select * from public.clinic_invoices"),{code:"42501"});
+    await login(other);
+    assert.equal((await clinicStatement()).rows.length,0);
+    await login(vet);
+    const statement=(await clinicStatement()).rows[0];
+    assert.equal(Number(statement.platform_paisa),10000);
+    assert.equal(Number(statement.provider_paisa),90000);
   } finally {
     await db.close();
   }
