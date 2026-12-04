@@ -39,9 +39,9 @@ Example (not approved prices): PKR 1,000 received, PKR 200 separately disclosed 
 
 ## Rewards and future shared wallet
 
-See the [benchmark and proposed Rs 25 pilot](./vetconnect-rewards-pilot.md). This is a proposal, not a live policy or authorization to issue credit.
+See the [saved Rs 25 pilot decision and proposed welcome-points test](./vetconnect-rewards-pilot.md). Usable rewards last seven calendar months. No program has been activated; the registration test and unit-economics checks remain separate from the saved decision.
 
-- The spoken examples conflict: 25 rupees from PKR 1,000 is **2.5%**; 25% is **PKR 250**. No rewards rate enabled until confirmed. Specify what portion qualifies (recommend settled eligible service amount, not tax/fees) and show it on the policy page. Award after completed/settled service, once per order; reverse proportionally on refund. For the pilot, promotional points are non-transferable, cannot be withdrawn, and are separate from cash refunds, restricted visit credits and doctor earnings.
+- Use the saved flat **PKR 25** promotional credit on a later eligible booking’s Vet‑Connect fee; do not calculate it as 25% of a customer's bill. Verify cost eligibility and show duration and terms before payment. No rewards have been enabled. Award after completed/settled service, once per order; reverse proportionally on refund. For the pilot, promotional points are non-transferable, cannot be withdrawn, and are separate from cash refunds, restricted visit credits and doctor earnings.
 - For the future common wallet, design accounts for customer, veterinarian, clinic and later company plus currency and balance type. Keep actual funds, restricted visit credit, promotional rewards and doctor payable distinct; do not treat them as interchangeable or merge accounts. Conversion to redeemable monetary value, cash top-up, withdrawal, cross-party payments and merchant settlement need provider and compliance approval. Product/marketplace and company payment rollout is explicitly **next phase**.
 
 ## DB interfaces and release gates
