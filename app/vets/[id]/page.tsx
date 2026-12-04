@@ -63,7 +63,7 @@ export default async function VeterinarianProfilePage({params,searchParams}:{par
     .filter(item => item.relevance > 0)
     .sort((a, b) => b.relevance - a.relevance || (b.row.years_experience ?? 0) - (a.row.years_experience ?? 0)
       || a.row.full_name.localeCompare(b.row.full_name))
-    .slice(0, 4);
+    .slice(0, 3);
   const publicClinics = v.is_sample ? [] : (affiliationResult.data ?? []) as PublicClinicAffiliation[];
   const bookableOfferIds = new Set((reviewedResult.data ?? []).map(row=>row.id));
   const serviceCatalogue = (serviceResult.data ?? []) as PublicVetPracticeService[];
@@ -87,7 +87,8 @@ export default async function VeterinarianProfilePage({params,searchParams}:{par
         <div>
           <Link href="/vets" className={styles.back}>← Find a Vet</Link>
           <h1>{v.full_name}<VetVerificationBadges credentialVerified={v.pvmc_verified} profileVerified={v.profile_verified} sample={v.is_sample} /></h1>
-          <p>{[v.specialization || v.veterinary_sector || "Veterinarian", v.city].filter(Boolean).join(" · ")}</p>
+          <p>{v.specialization || v.veterinary_sector || "Veterinarian"}{v.city && <> · <Link className={styles.cityLink}
+            href={"/vets?" + new URLSearchParams({ city: v.city })}>{v.city}</Link></>}</p>
           <div className="hero-actions">
             {appointmentOffer && <Link href="#request-appointment" className="button button-primary">Request an appointment</Link>}
             <Link href={publicClinics.length > 0 ? "#vet-public-clinics" : "/clinics"} className="button button-secondary">
@@ -108,11 +109,17 @@ export default async function VeterinarianProfilePage({params,searchParams}:{par
             {v.years_experience > 0 && <div><dt>Experience</dt><dd>{v.years_experience} {v.years_experience === 1 ? "year" : "years"}</dd></div>}
           </dl> : <p>Expertise details have not been added.</p>}
         </section>
-        <section>
+        <section id="vet-services">
           <h2>Services</h2>
           {v.services.length > 0 ? <div className="profile-chips">
-            {v.services.map((service, index) => <Link className={styles.serviceLink} key={service + index}
+            {v.services.slice(0, 3).map((service, index) => <Link className={styles.serviceLink} key={service + index}
               href={"/vets?" + new URLSearchParams({ service })}>{service}</Link>)}
+            {v.services.length > 3 && <details className={styles.moreServices}>
+              <summary>More services ({v.services.length - 3})</summary>
+              <div className={styles.serviceLinks}>{v.services.slice(3).map((service, index) => (
+                <Link key={service + index} href={"/vets?" + new URLSearchParams({ service })}>{service}</Link>
+              ))}</div>
+            </details>}
           </div> : <p>Services have not been listed.</p>}
         </section>
         <section>
@@ -157,16 +164,22 @@ export default async function VeterinarianProfilePage({params,searchParams}:{par
     </section>
   )}{serviceCatalogue.length > 0 && <section className="backend-form-card" aria-labelledby="practice-services-heading"><h2 id="practice-services-heading">Services and listed prices</h2><p>Only reviewed online offers display a service appointment link. Other prices are informational.</p><ul className="workspace-record-list">{serviceCatalogue.map(item => <li key={item.id}><strong><Link className={styles.serviceLink} href={"/vets?" + new URLSearchParams({ service: item.service_name })}>{item.service_name}</Link></strong><p>{VET_SERVICE_SECTORS[item.sector]} · {vetServiceCategoryLabels(item).join(", ")} · {vetServiceSpeciesLabels(item).join(", ")} · {VET_SERVICE_DELIVERY_MODES[item.delivery_mode]} · {item.price_mode === "exact" && item.fee_pkr !== null ? cataloguePrice.format(item.fee_pkr) : "Request a quote"}</p>{bookableOfferIds.has(item.id) && <Link href={`/vets/${v.user_id}/service-appointment?offer=${item.id}`}>Request this service</Link>}</li>)}</ul></section>}<PublicOptions service={consultation}/>{q.appointment==="requested"&&<p role="status">Your appointment request was sent. The veterinarian must confirm it; check your appointment workspace for updates.</p>}{q.appointment==="error"&&<p role="alert">Appointment request could not be sent: {q.detail||"please verify your information and requested time."}</p>}{q.appointment==="invalid"&&<p role="alert">Please enter a valid date and time.</p>}{appointmentOffer&&<section id="request-appointment" className={styles.appointment}><AppointmentRequestForm veterinarianId={v.user_id} feePkr={appointmentOffer.fee_pkr} selectedDate={selectedDate} slots={slots} slotLoadFailed={slotLoadFailed} minDate={pkToday()} maxDate={plusPkDays(pkToday(),90)}/></section>}
       {related.length > 0 && <section className={styles.related} aria-labelledby="related-vets">
-        <h2 id="related-vets">Related veterinarians</h2>
+        <div className={styles.relatedHeader}>
+          <h2 id="related-vets">Related veterinarians</h2>
+          <Link className={styles.cityLink} href={v.city ? "/vets?" + new URLSearchParams({ city: v.city }) : "/vets"}>
+            {v.city ? "More veterinarians in " + v.city : "Browse all veterinarians"} →
+          </Link>
+        </div>
         <div className={styles.relatedGrid}>
           {related.map(({ row }) => (
             <article className={styles.cardIdentity} key={row.user_id}>
-              <div className={"company-mark profile-photo-frame " + styles.cardPhoto}>
+              <Link className={"company-mark profile-photo-frame " + styles.cardPhoto} href={"/vets/" + row.user_id} aria-label={"View profile for " + row.full_name}>
                 <ProfilePhoto imageUrl={row.image_url} name={row.full_name} fallback={initials(row.full_name)} />
-              </div>
+              </Link>
               <div>
                 <h3><Link href={"/vets/" + row.user_id}>{row.full_name}</Link><VetVerificationBadges credentialVerified={row.pvmc_verified} profileVerified={row.profile_verified} /></h3>
-                <p>{[row.specialization || row.veterinary_sector, row.city].filter(Boolean).join(" · ")}</p>
+                <p>{row.specialization || row.veterinary_sector}{row.city && <> · <Link className={styles.cityLink}
+                  href={"/vets?" + new URLSearchParams({ city: row.city })}>{row.city}</Link></>}</p>
                 {row.years_experience > 0 && <small>{row.years_experience} {row.years_experience === 1 ? "year" : "years"} of experience</small>}
               </div>
             </article>

@@ -80,3 +80,14 @@
   .hero { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .75rem; }
   .hero h1 { font-size: clamp(1.5rem, 6vw, 2rem); }
 }
+
+.cityLink { color: #164d83; text-decoration: underline; text-underline-offset: .15em; }
+.cardPhoto:focus-visible, .cityLink:focus-visible, .serviceLinks a:focus-visible, .moreServices summary:focus-visible {
+  outline: 2px solid #155b9e; outline-offset: 2px;
+}
+.cardPhoto { flex-shrink: 0; }
+.serviceLinks a, .panels .serviceLink { font-size: .8rem; padding: .35rem .5rem; min-height: 32px; display: inline-flex; align-items: center; }
+.panels [id="vet-services"] { scroll-margin-top: 100px; }
+.moreServices { flex-basis: 100%; font-size: .8rem; }
+.moreServices summary { cursor: pointer; color: #164d83; min-height: 36px; padding-top: .3rem; }
+.relatedHeader { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .35rem 1rem; }

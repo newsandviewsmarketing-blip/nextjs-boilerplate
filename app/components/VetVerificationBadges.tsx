@@ -15,9 +15,9 @@ export default function VetVerificationBadges({
   return (
     <span className={styles.checks}>
       {profileVerified && <span className={styles.platform} role="img"
-        aria-label="VetConnect profile verified" title="VetConnect profile verified">✓</span>}
+        aria-label="VetConnect profile verified" title="VetConnect profile verified"><span className={styles.check} aria-hidden="true" />VetConnect</span>}
       {credentialVerified && <span className={styles.credential} role="img"
-        aria-label="PVMC credential verified" title="PVMC credential verified">✓ PVMC</span>}
+        aria-label="PVMC credential verified" title="PVMC credential verified"><span className={styles.check} aria-hidden="true" />PVMC</span>}
     </span>
   );
 }

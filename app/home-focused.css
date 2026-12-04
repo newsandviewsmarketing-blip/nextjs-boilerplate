@@ -490,3 +490,11 @@
 
 .vc-homepage .vc-quick-search .vc-quick-tabs button { min-height: 44px; }
 .vc-homepage .vc-quick-field small { display: block; margin-top: 4px; color: #475b73; }
+
+.vc-homepage .vc-expertise-feature > a.vc-approved-art { display: block; }
+.vc-homepage .vc-expertise-feature > a.vc-approved-art:focus-visible,
+.vc-homepage .vc-home-vet-mini a:focus-visible { outline: 2px solid #155b9e; outline-offset: -2px; }
+.vc-homepage .vc-home-vet-mini strong,
+.vc-homepage .vc-home-vet-mini small { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+.vc-homepage .vc-home-vet-mini span { color: inherit; }
+.vc-homepage .vc-home-vet-mini .vc-home-vet-mini-photo { display: grid; }

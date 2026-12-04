@@ -338,13 +338,15 @@ export default async function VeterinarianDirectoryPage({
               {visible.map((vet) => (
                 <article key={vet.user_id}>
                   <div className={styles.cardIdentity}>
-                    <div className={"company-mark profile-photo-frame " + styles.cardPhoto}>
+                    <Link href={"/vets/" + vet.user_id} aria-label={"View profile for " + vet.full_name} className={"company-mark profile-photo-frame " + styles.cardPhoto}>
                       <ProfilePhoto imageUrl={vet.image_url} name={vet.full_name} fallback={initials(vet.full_name)} />
-                    </div>
+                    </Link>
                     <div>
                       <h3><Link href={"/vets/" + vet.user_id}>{vet.full_name}</Link><VetVerificationBadges credentialVerified={vet.pvmc_verified}
                         profileVerified={vet.profile_verified} sample={vet.is_sample} /></h3>
-                      <p>{[vet.veterinary_sector || "Veterinarian", vet.city, vet.province].filter(Boolean).join(" · ")}</p>
+                      <p>{vet.veterinary_sector || "Veterinarian"}{vet.city && <> · <Link className={styles.cityLink}
+                        href={"/vets?" + new URLSearchParams({ city: vet.city })}>{vet.city}</Link></>}
+                        {vet.province && vet.province !== vet.city && <> · {vet.province}</>}</p>
                     </div>
                   </div>
                   {vet.specialization && <p className="profile-specialization">{vet.specialization}</p>}
@@ -353,9 +355,10 @@ export default async function VeterinarianDirectoryPage({
                     {vet.years_experience > 0 && <span>{vet.years_experience} {vet.years_experience === 1 ? "year" : "years"}</span>}
                   </div>
                   {vet.services.length > 0 && <div className={styles.serviceLinks} aria-label="Listed services">
-                    {vet.services.slice(0, 3).map((service, index) => (
+                    {vet.services.slice(0, 2).map((service, index) => (
                       <Link key={service + index} href={"/vets?" + new URLSearchParams({ service })}>{service}</Link>
                     ))}
+                    {vet.services.length > 2 && <Link href={"/vets/" + vet.user_id + "#vet-services"}>More services</Link>}
                   </div>}
                   <Link className="button button-primary button-full" href={"/vets/" + vet.user_id}>
                     View veterinarian profile
