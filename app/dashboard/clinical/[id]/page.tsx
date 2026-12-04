@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import {createClient} from '@/lib/supabase/server';
 import {animalHistoryPreviewEnabled} from '@/lib/animal-history-preview';
+import {clinicalVisitPreviewEnabled} from '@/lib/clinical-visit-preview';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const time=new Intl.DateTimeFormat('en-PK',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Karachi'});
@@ -31,6 +32,7 @@ export default async function AnimalHistory({params,searchParams}:{
       <ol className="space-y-2">{events.slice(0,25).map(e=><li key={`${e.event_type}:${e.event_id}`} className="rounded border p-3">
         <p>{e.event_type==='appointment'?'Test appointment':'Clinical record'} · {e.event_status}</p>
         <time dateTime={e.event_time}>{time.format(new Date(e.event_time))} PKT</time>
+        {e.event_type==='published_test_visit' && clinicalVisitPreviewEnabled() && <p><Link href={`/dashboard/clinical/visits/${e.event_id}`}>View private test record</Link></p>}
       </li>)}</ol>
       <nav aria-label="History pages" className="flex flex-wrap gap-4">
         {page>1&&<Link href={`?page=${page-1}`}>Previous page</Link>}

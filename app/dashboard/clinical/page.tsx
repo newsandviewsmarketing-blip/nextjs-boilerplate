@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { speciesOptions } from '@/lib/clinical-fields';
 import { animalLifecyclePreviewEnabled } from '@/lib/animal-lifecycle-preview';
 import { animalHistoryPreviewEnabled } from '@/lib/animal-history-preview';
+import { clinicalVisitPreviewEnabled } from '@/lib/clinical-visit-preview';
 import { registerAnimal, requestAnimalTransfer, respondAnimalTransfer, setAnimalLifecycle } from './actions';
 
 type Animal={id:string;name:string;species:string;breed:string;birth_date?:string|null;birth_date_estimated?:boolean;lifecycle?:string};
@@ -38,6 +39,7 @@ export default async function ClinicalPage({searchParams}:{searchParams:Promise<
   return <main className="mx-auto max-w-4xl space-y-6 p-4 sm:p-8">
     <Link href="/dashboard">Back to dashboard</Link><h1 className="text-2xl font-semibold">My animals</h1>
     {enhanced && <p>Preview only. Use synthetic animals and test accounts.</p>}
+    {clinicalVisitPreviewEnabled() && <Link href="/dashboard/clinical/visits">Veterinarian test visits</Link>}
     {params.result==='saved' && <p role="status">Animal record updated.</p>}
     {params.result==='error' && <p role="alert">The change could not be saved. Review the details and try again.</p>}
     {records.error ? <p role="alert">Records unavailable. Please contact support.</p> : <>
