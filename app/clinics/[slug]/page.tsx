@@ -1,3 +1,4 @@
+import { isApprovedPublicClinic, loadCompatibleClinicQuery } from "@/lib/public-clinic-compat";
 /* eslint-disable @next/next/no-img-element -- Approved Supabase Storage clinic media is displayed directly. */
 
 import type { Metadata } from "next";
@@ -145,17 +146,16 @@ async function loadClinic(
   if (!isSupabaseConfigured()) return null;
 
   const supabase = await createClient();
-  const { data } = await supabase
+  const runQuery = (fields: string) => supabase
     .from("public_clinics")
-    .select(
-      "id, slug, clinic_name, facility_type, description, city, province, district, tehsil, logo_url, cover_image_url, address, public_phone, public_email, website, working_hours, emergency_service, services, species, profile_verified, other_cities",
-    )
+    .select(fields)
     .eq("slug", slug)
     .maybeSingle();
+  const result = await loadCompatibleClinicQuery(runQuery);
+  if (result.error) throw new Error("The public clinic profile could not be loaded.");
 
-  const clinic =
-    (data as PublicClinic | null) ?? null;
-  if (!clinic?.profile_verified || clinic.is_sample) return null;
+  const clinic = (result.data as unknown as PublicClinic | null) ?? null;
+  if (!clinic || !isApprovedPublicClinic(clinic)) return null;
 
   if (!clinic.id || clinic.is_sample) {
     return {
