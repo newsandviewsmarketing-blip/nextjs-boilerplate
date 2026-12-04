@@ -1,3 +1,4 @@
+import DemoBooking from "../DemoBooking";
 import { isApprovedPublicClinic, loadCompatibleClinicQuery } from "@/lib/public-clinic-compat";
 /* eslint-disable @next/next/no-img-element -- Approved Supabase Storage clinic media is displayed directly. */
 
@@ -699,6 +700,11 @@ export default async function ClinicDetailPage({
         </section>
       )}
 
+      {clinic.is_sample && <section className="section compact-section"><div className="shell">
+        <h2>Try a demo appointment</h2>
+        <p>Choose a service, visit type and example slot to preview the booking.</p>
+        <DemoBooking services={clinic.services} />
+      </div></section>}
       {appointmentEnabled && clinic.id && (
         <section id="appointment" className="section compact-section">
           <div className="shell two-col">

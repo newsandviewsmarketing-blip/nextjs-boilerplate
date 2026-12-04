@@ -1,3 +1,4 @@
+import { isDemoPreview } from "@/app/demo/review-fixtures";
 import Link from "next/link";
 import AdminNav from "./components/AdminNav";
 import { isSuspiciousProfileName } from "@/lib/profile-name";
@@ -219,7 +220,7 @@ export default async function AdminOverviewPage({searchParams}:{searchParams:Pro
       <div className="admin-control-sidebar"><AdminNav roles={identity.roles}/></div>
       <div className="admin-control-content vc-admin-main">
         <div className="vc-admin-toolbar">
-          <div><span className="section-kicker">VETCONNECT / ADMIN CONTROL</span><h1>Administration overview</h1><p>Approvals first. Then recent updates, operational indicators and full records.</p></div>
+          <div><span className="section-kicker">VETCONNECT / ADMIN CONTROL</span><h1>Administration overview</h1>{isDemoPreview() && <Link href="/admin/demo-reviews">Demo applications review</Link>}<p>Approvals first. Then recent updates, operational indicators and full records.</p></div>
           <div className="vc-admin-actions">
             <Link className="button button-secondary" href="/admin">Refresh</Link>
             {auditAllowed&&<Link className="button button-secondary" href="/admin/reports">Reports & CSV</Link>}
