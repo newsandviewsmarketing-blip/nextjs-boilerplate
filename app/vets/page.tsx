@@ -6,6 +6,7 @@ import "../components/people-directory.css";
 
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
+import VetVerificationBadges from "../components/VetVerificationBadges";
 import ProfilePhoto from "../components/ProfilePhoto";
 
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -145,14 +146,10 @@ export default async function VeterinarianDirectoryPage({
    * Main veterinary sectors stay visible even when
    * no current veterinarian exists in a particular sector.
    */
-  const sectors = [
-    "Pets",
-    "Livestock",
-    "Poultry",
-    "Dairy",
-    "Fisheries",
-    "Equine",
-  ];
+  const sectors = [...new Set([
+    "Pets", "Livestock", "Poultry", "Dairy", "Fisheries", "Equine",
+    ...veterinarians.map(vet => vet.veterinary_sector).filter((sector): sector is string => Boolean(sector)),
+  ])].sort((a, b) => a.localeCompare(b));
 
   const showingSamples = veterinarians.some(
     (vet) => vet.is_sample,
@@ -347,7 +344,8 @@ export default async function VeterinarianDirectoryPage({
                   {/* NAME */}
 
                   <h3>{vet.full_name}</h3>
-                  <div>{vet.pvmc_verified&&<span className="vc-trust vc-trust-pvmc">✓ PVMC Verified</span>}{vet.profile_verified&&<span className="vc-trust vc-trust-platform">✓ VetConnect Verified</span>}</div>
+                  <VetVerificationBadges credentialVerified={vet.pvmc_verified}
+                    profileVerified={vet.profile_verified} sample={vet.is_sample} />
 
                   {/* MAIN SECTOR + CITY */}
 
@@ -375,41 +373,12 @@ export default async function VeterinarianDirectoryPage({
                       </span>
                     )}
 
-                    <span>
-                      {vet.years_experience}{" "}
-                      {vet.years_experience === 1
-                        ? "year"
-                        : "years"}
-                    </span>
+                    {vet.years_experience > 0 && <span>
+                      {vet.years_experience} {vet.years_experience === 1 ? "year" : "years"}
+                    </span>}
                   </div>
 
-                  {/* VERIFICATION / SERVICES */}
-
                   <dl>
-                    <div>
-                      <dt>PVMC credential</dt>
-
-                      <dd>
-                        {!vet.is_sample && vet.pvmc_verified
-                          ? "PVMC Certified"
-                          : vet.is_sample
-                            ? "Sample"
-                            : "Pending"}
-                      </dd>
-                    </div>
-
-                    <div>
-                      <dt>VetConnect profile</dt>
-
-                      <dd>
-                        {!vet.is_sample && vet.profile_verified
-                          ? "Vet‑Connect Verified"
-                          : vet.is_sample
-                            ? "Sample"
-                            : "Pending"}
-                      </dd>
-                    </div>
-
                     <div>
                       <dt>Services</dt>
 

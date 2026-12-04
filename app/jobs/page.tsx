@@ -7,7 +7,7 @@ import JobPosterThumbnail from "../components/JobPosterThumbnail";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { type PublicJob } from "@/lib/jobs";
-import { matchesJobLocation } from "@/lib/job-location";
+import { locationSearchOptions, matchesJobLocation } from "@/lib/job-location";
 
 export const metadata: Metadata = {
   title: "Veterinary Jobs in Pakistan",
@@ -83,6 +83,7 @@ export default async function JobsPage({
   const shownJobs = visibleJobs.slice((page-1)*pageSize,page*pageSize);
   const pageUrl=(next:number)=>"/jobs?"+new URLSearchParams({...(params.q?{q:params.q}:{}),...(params.city&&params.city!=="All cities"?{city:params.city}:{}),...(params.sector&&params.sector!=="All sectors"?{sector:params.sector}:{}),page:String(next)}).toString()+"#jobs";
   const cities = uniqueCities([
+    ...locationSearchOptions(),
     ...jobs.flatMap(job => [job.city, job.coverage?.province, ...(job.coverage_areas?.map(a=>a.city || a.district || a.label) ?? [])]),
   ]);
   const sectors=[...new Set(jobs.map(j=>j.sector).filter((x):x is string=>Boolean(x)))].sort();
