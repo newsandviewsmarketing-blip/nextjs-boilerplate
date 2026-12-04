@@ -143,7 +143,7 @@ async function loadHomeQuickSearchOptions():Promise<QuickSearchOptions>{
   supabase.from("public_jobs").select("city,sector,deadline").limit(2000)
  ]);
  const vetRows=[...(vets.data??[]),...(managedVets.data??[])];
- const clinicRows=(clinics.data??[]) as {city:string|null; facility_type:string|null; other_cities?:string[]|null}[];
+ const clinicRows=(clinics.data??[]) as unknown as {city:string|null; facility_type:string|null; other_cities?:string[]|null}[];
  const proRows=[...(pros.data??[]),...(managedPros.data??[])];
  const currentDate=new Date().toISOString().slice(0,10);
  const openJobs=(jobs.data??[]).filter(job=>!job.deadline||job.deadline>=currentDate);
