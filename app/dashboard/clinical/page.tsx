@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { speciesOptions } from '@/lib/clinical-fields';
 import { animalLifecyclePreviewEnabled } from '@/lib/animal-lifecycle-preview';
+import { animalHistoryPreviewEnabled } from '@/lib/animal-history-preview';
 import { registerAnimal, requestAnimalTransfer, respondAnimalTransfer, setAnimalLifecycle } from './actions';
 
 type Animal={id:string;name:string;species:string;breed:string;birth_date?:string|null;birth_date_estimated?:boolean;lifecycle?:string};
@@ -54,6 +55,7 @@ export default async function ClinicalPage({searchParams}:{searchParams:Promise<
           <h2 className="font-semibold">{a.name}</h2><p>{a.species} · {a.breed||'Breed not recorded'}</p>
           {a.birth_date && <p>{a.birth_date_estimated?'Estimated birth date':'Birth date'}: {a.birth_date}</p>}
           {enhanced && <p>Status: {a.lifecycle}</p>}
+          {animalHistoryPreviewEnabled() && <Link href={`/dashboard/clinical/${a.id}`}>View private history</Link>}
           {enhanced && a.lifecycle!=='deceased' && <details>
             <summary>Manage this animal</summary>
             <form action={setAnimalLifecycle} className="my-2">
