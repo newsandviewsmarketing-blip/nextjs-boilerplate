@@ -24,8 +24,13 @@ export default async function ClinicalPage({searchParams}:{searchParams:Promise<
   const page=Math.min(maxPage,Math.max(1,requested));
   const start=(page-1)*pageSize;
   const enhanced=animalLifecyclePreviewEnabled();
-  const list=db.from('clinical_animals').select(enhanced?'id,name,species,breed,birth_date,birth_date_estimated,lifecycle':'id,name,species,breed')
-    .eq('owner_id',user.id).order('created_at',{ascending:false}).order('id').range(start,start+pageSize);
+  const animals=db.from('clinical_animals');
+  // Keep each PostgREST projection a literal so Supabase can infer its row shape.
+  const projection=enhanced
+    ? animals.select('id,name,species,breed,birth_date,birth_date_estimated,lifecycle')
+    : animals.select('id,name,species,breed');
+  const list=projection.eq('owner_id',user.id)
+    .order('created_at',{ascending:false}).order('id').range(start,start+pageSize);
   const [records,transfers]=await Promise.all([list,enhanced?db.rpc('list_my_pending_animal_transfers'):null]);
   const rows=((records.data??[]) as Animal[]).slice(0,pageSize);
   const pending=(transfers?.data??[]) as Transfer[];
