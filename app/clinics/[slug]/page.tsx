@@ -1,3 +1,4 @@
+import { isApprovedPublicClinic, loadCompatibleClinicQuery } from "@/lib/public-clinic-compat";
 /* eslint-disable @next/next/no-img-element -- Approved Supabase Storage clinic media is displayed directly. */
 
 import type { Metadata } from "next";
@@ -139,8 +140,6 @@ function pakistanToday() {
   return `${values.get("year")}-${values.get("month")}-${values.get("day")}`;
 }
 
-const clinicPublicFields = "id, slug, clinic_name, facility_type, description, city, province, district, tehsil, logo_url, cover_image_url, address, public_phone, public_email, website, working_hours, emergency_service, services, species, profile_verified";
-
 async function loadClinic(
   slug: string,
 ): Promise<ClinicPageData | null> {
@@ -152,15 +151,11 @@ async function loadClinic(
     .select(fields)
     .eq("slug", slug)
     .maybeSingle();
-  let result = await runQuery(`${clinicPublicFields}, other_cities`);
-  // A missing optional column should not make an approved clinic's URL return 404.
-  if (result.error?.code === "42703" && /\bother_cities\b/i.test(result.error.message)) {
-    result = await runQuery(clinicPublicFields);
-  }
+  const result = await loadCompatibleClinicQuery(runQuery);
   if (result.error) throw new Error("The public clinic profile could not be loaded.");
 
   const clinic = (result.data as unknown as PublicClinic | null) ?? null;
-  if (!clinic?.profile_verified || clinic.is_sample) return null;
+  if (!clinic || !isApprovedPublicClinic(clinic)) return null;
 
   if (!clinic.id || clinic.is_sample) {
     return {

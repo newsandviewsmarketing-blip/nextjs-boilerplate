@@ -1,3 +1,4 @@
+import { isApprovedPublicClinic, loadCompatibleClinicQuery } from "@/lib/public-clinic-compat";
 import { uniqueCities, matchesCity } from "@/lib/city-normalization";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -16,20 +17,14 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-const clinicPublicFields = "id, slug, clinic_name, facility_type, description, city, province, district, tehsil, logo_url, cover_image_url, address, public_phone, public_email, website, working_hours, emergency_service, services, species, profile_verified";
-
 async function loadClinics(): Promise<{ clinics: PublicClinic[]; unavailable: boolean }> {
   if (!isSupabaseConfigured()) return { clinics: [], unavailable: true };
   const supabase = await createClient();
   const runQuery = (fields: string) => supabase.from("public_clinics").select(fields).order("clinic_name");
-  let result = await runQuery(`${clinicPublicFields}, other_cities`);
-  // Older public views omit optional service cities. Fall back only for that column.
-  if (result.error?.code === "42703" && /\bother_cities\b/i.test(result.error.message)) {
-    result = await runQuery(clinicPublicFields);
-  }
+  const result = await loadCompatibleClinicQuery(runQuery);
   if (result.error) return { clinics: [], unavailable: true };
   const clinics = ((result.data ?? []) as unknown as PublicClinic[])
-    .filter((row) => row.profile_verified && !row.is_sample);
+    .filter(isApprovedPublicClinic);
   return { clinics, unavailable: false };
 }
 
