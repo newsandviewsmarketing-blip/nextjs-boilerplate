@@ -1,4 +1,22 @@
 # Vet‑Connect: ریلیز رپورٹ اور Go/No‑Go
+
+## تازہ ریکارڈ: 5 دسمبر 2026 | Current status
+
+- [Public Clinics](https://www.vetconnect.com.pk/clinics) now lists one approved clinic, and its detail page opens (HTTP 200).
+- [Professionals](https://www.vetconnect.com.pk/professionals) shows the city next to the photo/identity area; the [Faisalabad filter](https://www.vetconnect.com.pk/professionals?city=Faisalabad) returned three of 13 profiles. This is the professional directory, not the list of bookable veterinarians.
+- Booking, clinic hours and invoices exist on dedicated staging. Hosted clinical encounters and an authenticated mobile booking-to-receipt/clinical acceptance test remain unverified/incomplete.
+
+## کسٹمر سے ڈاکٹر تک | Customer → doctor connection
+
+| Step | Live evidence / release gate |
+| --- | --- |
+| 1. Customer finds the right doctor | [Find a Vet](https://www.vetconnect.com.pk/vets) listed four verified veterinarian profiles on the unfiltered check; the [Faisalabad vet filter](https://www.vetconnect.com.pk/vets?city=Faisalabad) returned no match today. It is not interchangeable with Professionals or Clinics. |
+| 2. Customer sees a real booking option | The live public profile code renders an appointment button only for an eligible offer. Production aggregate counts were zero in both standard and reviewed veterinary offer views, including under the anonymous role; four public profiles opened, but the public appointment action was not available on the checked profiles. Discovery is live; direct doctor booking was **not demonstrated**. Do not show a bookable call or payment option for an unavailable doctor. |
+| 3. Customer requests a slot and doctor confirms | Published journey for acceptance: choose an independently verified, opted-in doctor and eligible service; choose a slot and authenticate; the request goes to the assigned doctor's inbox to accept or decline; only then show confirmation. [Appointments](https://www.vetconnect.com.pk/dashboard/appointments) properly required sign-in in the no-session smoke check. No actual submission, notification, payment, or signed-in dashboard test was performed. |
+| 4. What unlocks the next test | On dedicated staging, verify one consenting synthetic doctor with active credential, reviewed service/species, exact fee, and available slot. Test two separate customer/doctor accounts and an unrelated account: request → notification/inbox → confirmation → status to customer, plus conflict handling and access denial for unrelated users. Then verify test receipt, cancellation and clinical privacy separately. Do not enable public production bookings from this note. |
+
+The release assessment below is retained as **historical evidence from 4 December**, not today's live state.
+
 4 December 2026 · Prepared against Vet‑Connect Pakistan's existing web app and GitHub repository · Decision: **do not deploy the full package to production yet**.
 
 **خلاصہ:** موجودہ ویب سائٹ لائیو ہے، مگر نئے کلینک، بکنگ، اکاؤنٹس اور کلینیکل فیچرز ابھی ریلیز نہیں ہوئے۔ Draft #178 کے کوڈ چیک پاس ہیں۔ اصل staging میں بکنگ، اوقات، انوائس اور کلینیکل ٹیبلز موجود نہ ہونے کی وجہ سے سائن اِن سے موبائل پر مکمل بکنگ اور ادائیگی کا ٹیسٹ نہیں ہوا۔
