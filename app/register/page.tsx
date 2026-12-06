@@ -87,14 +87,7 @@ export default async function RegisterPage({
           {choosingProvider && <p><Link href="/register">Back to registration choices</Link></p>}
           {choosingProvider && <div className="register-grid">
             {roles.filter(([key]) => key !== "user" && key !== "candidate").map((role, index) => (
-              <article
-                className={
-                  selectedRole === role[0] && !clinicIntent
-                    ? "selected-role-card"
-                    : ""
-                }
-                key={role[0]}
-              >
+              <article key={role[0]}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
 
                 <h2>{role[1]}</h2>
@@ -110,7 +103,7 @@ export default async function RegisterPage({
               </article>
             ))}
 
-            <article className={clinicIntent ? "selected-role-card" : ""}>
+            <article>
               <span>05</span>
 
               <h2>Clinic / Veterinary Hospital</h2>
