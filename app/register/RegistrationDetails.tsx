@@ -277,8 +277,42 @@ export default function RegistrationDetails({ role, clinic = false }: { role: st
     <div><label htmlFor="lab-tests">Tests / services offered *</label><input id="lab-tests" name="tests_offered" maxLength={250} required /></div>
     <div><label htmlFor="lab-location">Laboratory street address *</label><input id="lab-location" name="lab_location" maxLength={250} required /></div>
   </>;
+  return <CustomerRegistrationFields />;
+}
+
+const customerInterests: Record<string, string[]> = {
+  "Pet Owner": ["Dogs", "Cats", "Rabbits", "Pet birds"],
+  "Farmer / Livestock Owner": ["Cattle", "Buffalo", "Goats", "Sheep", "Camels", "Equines"],
+  "Dairy Farmer": ["Dairy cattle", "Dairy buffalo", "Dairy goats"],
+  "Poultry Farmer": ["Broilers", "Layers", "Breeders", "Backyard poultry"],
+  "Fisheries / Aquaculture Producer": ["Freshwater fish", "Marine fish", "Shrimp", "Hatchery"],
+  "Shopkeeper / Retailer": [],
+  "Other Animal Owner": [],
+};
+
+export function CustomerRegistrationFields({ savedType = "", savedInterest = "" }: {
+  savedType?: string;
+  savedInterest?: string;
+}) {
+  const [customerType, setCustomerType] = useState(savedType);
+  const options = Object.keys(customerInterests);
   return <>
-    <div><label htmlFor="customer-type">Customer profile *</label><select id="customer-type" name="customer_type" required><option>Pet Owner</option><option>Farmer / Livestock Owner</option><option>Poultry Farmer</option><option>Shopkeeper / Retailer</option><option>Other Animal Owner</option></select></div>
-    <div><label htmlFor="animal-interest">Animal species / service interests</label><input name="animal_interest" id="animal-interest" maxLength={180} /></div>
+    <div>
+      <label htmlFor="customer-type">Customer profile *</label>
+      <select id="customer-type" name="customer_type" required
+        value={customerType} onChange={event => setCustomerType(event.target.value)}>
+        <option value="" disabled>Select your customer profile</option>
+        {savedType && !options.includes(savedType) && <option>{savedType}</option>}
+        {options.map(option => <option key={option}>{option}</option>)}
+      </select>
+    </div>
+    <div>
+      <label htmlFor="animal-interest">Animal species / service interests</label>
+      <input name="animal_interest" id="animal-interest" list="customer-animal-interests"
+        defaultValue={savedInterest} maxLength={180} />
+      <datalist id="customer-animal-interests">
+        {(customerInterests[customerType] ?? []).map(option => <option key={option} value={option} />)}
+      </datalist>
+    </div>
   </>;
 }
