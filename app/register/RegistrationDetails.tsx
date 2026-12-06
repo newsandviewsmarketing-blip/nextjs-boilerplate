@@ -295,24 +295,28 @@ export function CustomerRegistrationFields({ savedType = "", savedInterest = "" 
   savedInterest?: string;
 }) {
   const [customerType, setCustomerType] = useState(savedType);
+  const [interest, setInterest] = useState(savedInterest);
   const options = Object.keys(customerInterests);
+  const suggestions = options.includes(customerType) ? customerInterests[customerType] : [];
   return <>
     <div>
-      <label htmlFor="customer-type">Customer profile *</label>
+      <label htmlFor="customer-type">Which best describes you? *</label>
       <select id="customer-type" name="customer_type" required
         value={customerType} onChange={event => setCustomerType(event.target.value)}>
-        <option value="" disabled>Select your customer profile</option>
+        <option value="" disabled>Choose one</option>
         {savedType && !options.includes(savedType) && <option>{savedType}</option>}
         {options.map(option => <option key={option}>{option}</option>)}
       </select>
     </div>
     <div>
-      <label htmlFor="animal-interest">Animal species / service interests</label>
-      <input name="animal_interest" id="animal-interest" list="customer-animal-interests"
-        defaultValue={savedInterest} maxLength={180} />
-      <datalist id="customer-animal-interests">
-        {(options.includes(customerType) ? customerInterests[customerType] : []).map(option => <option key={option} value={option} />)}
-      </datalist>
+      <label htmlFor="animal-interest">Animals or services of interest (optional)</label>
+      {suggestions.length > 0 && <div role="group" aria-label="Quick choices">
+        {suggestions.map(option => <button key={option} type="button" className="button button-secondary"
+          style={{ margin: "0 .25rem .25rem 0", minHeight: 44 }}
+          aria-pressed={interest === option} onClick={() => setInterest(interest === option ? "" : option)}>{option}</button>)}
+      </div>}
+      <input name="animal_interest" id="animal-interest" value={interest}
+        onChange={event => setInterest(event.target.value)} maxLength={180} placeholder="Or type something else" />
     </div>
   </>;
 }
