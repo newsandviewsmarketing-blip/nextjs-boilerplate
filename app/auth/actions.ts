@@ -193,7 +193,7 @@ export async function requestLoginOtpAction(
     )}&next=${encodeURIComponent(
       next,
     )}&message=${encodeURIComponent(
-      "A six-digit verification code has been sent to your email.",
+      "Check your email for a sign-in link or verification code.",
     )}`,
   );
 }
@@ -340,8 +340,8 @@ export async function requestRegistrationOtpAction(
       registrationNext,
     )}&message=${encodeURIComponent(
       isClinicRegistration
-        ? "Your clinic registration verification code has been sent by email."
-        : "Your VetConnect verification code has been sent by email.",
+        ? "Check your email for a clinic registration confirmation link or code."
+        : "Check your email for a VetConnect confirmation link or code.",
     )}`,
   );
 }
@@ -412,7 +412,7 @@ export async function resendEmailOtpAction(
     )}&next=${encodeURIComponent(
       next,
     )}&message=${encodeURIComponent(
-      "A new verification code has been sent.",
+      "Check your email for the latest verification link or code.",
     )}`,
   );
 }
