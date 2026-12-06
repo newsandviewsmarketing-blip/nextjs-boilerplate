@@ -6,9 +6,13 @@ const read=(path)=>readFileSync(path,"utf8");
 test("Registration selection renders category-specific forms without default veterinarian",()=>{
  const src=read("app/register/page.tsx");
  const fields=read("app/register/RegistrationDetails.tsx");
- assert.match(src,/selectedRole \? <form/);
+ assert.match(src,/\{selectedRole && <form/);
  assert.match(src,/RegistrationDetails role=\{selectedRole\}/);
- assert.match(src,/Select your registration category above/);
+ assert.match(src,/!selectedRole && !choosingProvider && <div/);
+ assert.match(src,/href="\/register\?role=user#registration"/);
+ assert.match(src,/href="\/register\?path=provider"/);
+ assert.match(src,/choosingProvider && <div/);
+ assert.match(src,/key !== "user" && key !== "candidate"/);
  for(const path of ["veterinarian","candidate","professional","company","laboratory"])
   assert.match(fields,new RegExp('role *=== *"'+path+'"'));
  assert.match(fields,/student_college_registration_number/);
@@ -478,4 +482,17 @@ test("PVMC number is required for the veterinarian track, not a professional or 
  assert.match(form,/<AcademicQualifications id="allied-qualification"/);
  assert.match(complete,/role==="veterinarian" && !String\(metadata\.pvmc_number/);
  assert.match(consult,/data\?\.pvmc_number\?\.trim\(\)/);
+});
+
+test("Customer appointments and calendar are scoped to the signed-in requester",()=>{
+ const workspace=read("app/dashboard/customer/page.tsx");
+ const appointments=read("app/dashboard/appointments/page.tsx");
+ const actions=read("app/dashboard/appointments/actions.ts");
+ assert.match(workspace,/account_status !== "active"/);
+ assert.match(workspace,/appointments\?view=customer/);
+ assert.match(appointments,/customerView \? query\.eq\("requester_id", identity\.userId\) : query/);
+ assert.match(appointments,/appointmentQuery\(\)\.order/);
+ assert.match(appointments,/appointmentQuery\(\)\.gte/);
+ assert.match(appointments,/!customerView && a\.veterinarian_user_id === identity\.userId/);
+ assert.match(actions,/customerView && action !== "cancel"/);
 });
