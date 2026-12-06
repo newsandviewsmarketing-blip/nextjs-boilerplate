@@ -5,11 +5,13 @@ const read=(f)=>readFileSync(f,"utf8");
 
 test("Veterinary practitioner enrolment is explicitly selected, not auto-assigned",()=>{
  const registration=read("app/register/page.tsx");
- assert.match(registration,/Select your registration category above/);
+ assert.match(registration,/const choosingProvider = !selectedRole && params.path === "provider"/);
  assert.match(registration,/Registered Veterinarian \(DVM \/ PVMC\)/);
  assert.match(registration,/Veterinary Student \/ Job Seeker/);
  assert.match(registration,/Livestock \/ Allied Industry Professional/);
- assert.match(registration,/\: "";\s*return \(/);
+ assert.match(registration,/params\.role && isAllowedSelfRegistrationRole\(params\.role\)\s*\? params\.role\s*:\s*"";/);
+ assert.match(registration,/choosingProvider && <div/);
+ assert.match(registration,/\{selectedRole && <form/);
 });
 test("PVMC reviewer cannot approve credentials without source evidence",()=>{
  const guard=read("lib/veterinary-verification.ts");
