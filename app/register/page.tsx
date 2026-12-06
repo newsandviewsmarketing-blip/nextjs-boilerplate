@@ -75,30 +75,33 @@ export default async function RegisterPage({
             <h1>Create your account.</h1>
 
             <p>
-              One email for VetConnect. Choose what you want to do first.
+              One email and one sign-in. Choose what you want to do first.
             </p>
           </div>
 
           {!selectedRole && !choosingProvider && <div className="register-grid">
-            <article><h2>Find care or services</h2><p>For pet owners, farmers, and anyone looking for veterinary or animal services.</p><Link className="button button-primary button-full" href="/register?role=user#registration">Continue as a customer</Link></article>
-            <article><h2>Offer services</h2><p>For veterinarians, clinics, allied professionals, companies and diagnostic labs.</p><Link className="button button-primary button-full" href="/register?path=provider">Choose a provider type</Link></article>
+            <article><h2>Find care or services</h2><p>Get to your Customer dashboard to find a vet or clinic and see your own bookings.</p><Link className="button button-primary button-full" href="/register?role=user#registration">Continue as a customer</Link></article>
+            <article><h2>Professional, careers or business</h2><p>Make a professional profile, apply for jobs, hire, or offer eligible veterinary services.</p><Link className="button button-primary button-full" href="/register?path=provider">Choose your work area</Link></article>
           </div>}
-          {!selectedRole && !choosingProvider && <p className="center-note"><Link href="/register?role=candidate#registration">Student or looking for work? Open Careers</Link></p>}
-          {choosingProvider && <p><Link href="/register">Back to registration choices</Link></p>}
+          {choosingProvider && <section className="section-heading" aria-labelledby="work-options">
+            <Link href="/register">Back to registration choices</Link>
+            <h2 id="work-options">Choose what you want to do</h2>
+            <p>A professional profile or a Careers account does not list you for clinical appointments.</p>
+          </section>}
           {choosingProvider && <div className="register-grid">
             {roles.filter(([key]) => key !== "user" && key !== "candidate").map((role, index) => (
               <article key={role[0]}>
                 <span>{String(index + 1).padStart(2, "0")}</span>
 
-                <h2>{role[1]}</h2>
+                <h2>{role[0] === "veterinarian" ? "Veterinarian" : role[0] === "professional" ? "Create a professional profile" : role[0] === "company" ? "Company / HR" : role[1]}</h2>
 
-                <p>{role[2]}</p>
+                <p>{role[0] === "professional" ? "Show your experience and qualifications. No veterinary bookings are enabled from this profile." : role[0] === "company" ? "Manage a business profile, vacancies and hiring." : role[2]}</p>
 
                 <Link
                   className="button button-primary button-full"
                   href={`/register?role=${role[0]}#registration`}
                 >
-                  Select account type
+                  {role[0] === "veterinarian" ? "Continue as a veterinarian" : role[0] === "professional" ? "Build my profile" : role[0] === "company" ? "Open company registration" : "Register a diagnostic lab"}
                 </Link>
               </article>
             ))}
@@ -117,9 +120,10 @@ export default async function RegisterPage({
                 className="button button-primary button-full"
                 href="/register?role=company&intent=clinic#registration"
               >
-                Select account type
+                Register a clinic
               </Link>
             </article>
+            <article><span>06</span><h2>Student / Job seeker</h2><p>Build your CV, find internships, or apply for jobs.</p><Link className="button button-primary button-full" href="/register?role=candidate#registration">Continue to Careers</Link></article>
           </div>}
 
           {selectedRole && <form
@@ -145,7 +149,7 @@ export default async function RegisterPage({
               <RegistrationDetails role={selectedRole} clinic={clinicIntent} key={clinicIntent ? "clinic" : selectedRole}/>
             </div>
             <p className="form-help">{selectedRole === "user" ? "After email verification, add your customer profile photo privately and submit for review." : "After email verification, upload only the private documents requested for your category. They are not shown on public profiles."}</p>
-            <FormSubmitButton pendingLabel="Sending code...">Send registration code</FormSubmitButton>
+            <FormSubmitButton pendingLabel="Requesting email...">Send verification email</FormSubmitButton>
           </form>}
 
           <p className="center-note">
