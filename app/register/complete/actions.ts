@@ -97,3 +97,24 @@ export async function saveRegistrationProfileDraftAction(formData: FormData) {
   revalidatePath("/register/complete");
   redirect("/register/complete?message=Professional%20draft%20saved.");
 }
+
+export async function saveCustomerRegistrationDraftAction(formData: FormData) {
+  const { supabase, user, role, metadata } = await currentRegistration();
+  if (role !== "user") redirect("/register/complete");
+
+  const customerType = String(formData.get("customer_type") ?? "").trim();
+  const animalInterest = String(formData.get("animal_interest") ?? "").trim();
+  if (!customerType || [customerType, animalInterest].some(value => value.length > 180 || /[<>\u0000-\u001f]/.test(value))) {
+    redirect("/register/complete?error=" + encodeURIComponent("Please check your customer type and animal interests."));
+  }
+
+  const issue = await persistRegisteredCategoryDetails(supabase, user.id, {
+    ...metadata,
+    customer_type: customerType,
+    animal_interest: animalInterest,
+  }, { replaceSavedDetails: true });
+  if (issue) redirect("/register/complete?error=" + encodeURIComponent(issue));
+
+  revalidatePath("/register/complete");
+  redirect("/register/complete?message=" + encodeURIComponent("Customer profile draft saved."));
+}
