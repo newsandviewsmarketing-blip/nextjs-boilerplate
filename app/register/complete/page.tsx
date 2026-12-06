@@ -1,7 +1,8 @@
 import { registrationDraftMetadata } from "@/lib/registration-persistence";
 import { signOutAction } from "../../auth/actions";
-import { saveRegistrationProfileDraftAction } from "./actions";
+import { saveCustomerRegistrationDraftAction, saveRegistrationProfileDraftAction } from "./actions";
 import { redirect } from "next/navigation";
+import { CustomerRegistrationFields } from "../RegistrationDetails";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 import FormMessage from "../../components/FormMessage";
@@ -55,6 +56,17 @@ export default async function CompleteRegistrationPage({
                 <div><label htmlFor="professional_summary">Professional summary</label><textarea id="professional_summary" name="professional_summary" maxLength={250} defaultValue={String(savedMetadata.professional_summary ?? "")} /></div>
               </div>
               <button type="submit" className="button button-primary">Save professional draft</button>
+            </form>}
+            {registrationReady && role === "user" && <form action={saveCustomerRegistrationDraftAction} className="backend-form-card">
+              <h2>Customer profile</h2>
+              {params.message && <p role="status">{params.message}</p>}
+              <div className="form-grid">
+                <CustomerRegistrationFields
+                  savedType={String(savedMetadata.customer_type ?? "")}
+                  savedInterest={String(savedMetadata.animal_interest ?? "")}
+                />
+              </div>
+              <button type="submit" className="button button-secondary">Save customer profile</button>
             </form>}
             {registrationReady && <RegistrationEvidenceForm requirements={requirements} saved={existing.data ?? []} />}
             <p className="form-help">Your submitted qualifications and business credentials are kept private for category verification. Do not submit another person’s documents.</p>
