@@ -311,7 +311,7 @@ export function CustomerRegistrationFields({ savedType = "", savedInterest = "" 
       <input name="animal_interest" id="animal-interest" list="customer-animal-interests"
         defaultValue={savedInterest} maxLength={180} />
       <datalist id="customer-animal-interests">
-        {(customerInterests[customerType] ?? []).map(option => <option key={option} value={option} />)}
+        {(options.includes(customerType) ? customerInterests[customerType] : []).map(option => <option key={option} value={option} />)}
       </datalist>
     </div>
   </>;
