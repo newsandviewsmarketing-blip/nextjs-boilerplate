@@ -9,7 +9,6 @@ type SavedEvidence = { document_type: string; original_filename: string; verific
 const safeName = (name: string) => name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "evidence";
 
 export default function RegistrationEvidenceForm({ requirements, saved }: { requirements: EvidenceRequirement[]; saved: SavedEvidence[] }) {
-  const client = createClient();
   const initial = saved.reduce<Record<string,string>>((result, x) => {
     if (["draft","rejected"].includes(x.verification_status) && !result[x.document_type]) result[x.document_type] = x.original_filename;
     return result;
@@ -30,6 +29,8 @@ export default function RegistrationEvidenceForm({ requirements, saved }: { requ
     uploadInFlight.current = true;
     setBusy(type);setError("");
     try {
+      // A browser configuration failure should not crash the whole registration page.
+      const client = createClient();
       const {data:auth,error:authError} = await client.auth.getUser();
       if (authError || !auth.user) throw new Error("Sign in again to continue your saved registration.");
       const path = auth.user.id + "/" + crypto.randomUUID() + "-" + safeName(file.name);
