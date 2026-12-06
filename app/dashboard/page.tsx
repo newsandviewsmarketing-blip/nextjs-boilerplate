@@ -11,6 +11,7 @@ import { signOutAction } from "../auth/actions";
 import { updateProfileAction } from "./actions";
 import { getCurrentIdentity, isAdminRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { shouldOpenCustomerHome } from "@/lib/customer-workspace";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const dynamic = "force-dynamic";
@@ -43,7 +44,7 @@ const sectorOptions = [
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; message?: string }>;
+  searchParams: Promise<{ error?: string; message?: string; section?: string }>;
 }) {
   const params = await searchParams;
   if (!isSupabaseConfigured()) {
@@ -72,6 +73,7 @@ export default async function DashboardPage({
 
   const identity = await getCurrentIdentity();
   if (!identity) redirect("/login?next=/dashboard");
+  if (!params.error && !params.message && shouldOpenCustomerHome(identity, params.section)) redirect("/dashboard/customer");
   const supabase = await createClient();
   const role = identity.profile?.primary_role ?? identity.roles[0] ?? "user";
   const isAdmin = identity.roles.some(isAdminRole);
