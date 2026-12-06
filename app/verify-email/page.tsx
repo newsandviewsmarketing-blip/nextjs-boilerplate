@@ -35,7 +35,7 @@ export default async function VerifyEmailPage({
             <p>
               We requested a verification email for <b>{email || "your email address"}</b>.
             </p>
-            <p>If the email contains <strong>Confirm email address</strong> or a sign-in link, open it in this same browser. If it contains a code, enter it below. If nothing arrives, check Spam before resending.</p>
+            <p>If the email contains <strong>Confirm email address</strong> or a sign-in link, open it in this same browser. If it contains a code, enter it below. Use the latest email and check Spam before requesting another one.</p>
             <FormMessage error={params.error} message={params.message} />
             <input type="hidden" name="email" value={email} />
             <input type="hidden" name="mode" value={mode} />
