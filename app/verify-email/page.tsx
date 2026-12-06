@@ -31,15 +31,16 @@ export default async function VerifyEmailPage({
         <div className="single-form-shell">
           <form className="auth-card" action={verifyEmailOtpAction}>
             <span className="section-kicker">EMAIL VERIFICATION</span>
-            <h1>Enter your verification code.</h1>
+            <h1>Check your email.</h1>
             <p>
-              A code was sent to <b>{email || "your email address"}</b>.
+              We requested a verification email for <b>{email || "your email address"}</b>.
             </p>
+            <p>If the email contains <strong>Confirm email address</strong> or a sign-in link, open it in this same browser. If it contains a code, enter it below. If nothing arrives, check Spam before resending.</p>
             <FormMessage error={params.error} message={params.message} />
             <input type="hidden" name="email" value={email} />
             <input type="hidden" name="mode" value={mode} />
             <input type="hidden" name="next" value={next} />
-            <label htmlFor="token">Six-digit code</label>
+            <label htmlFor="token">Verification code (only if your email includes one)</label>
             <input
               id="token"
               name="token"
@@ -63,7 +64,7 @@ export default async function VerifyEmailPage({
               className="button button-secondary"
               pendingLabel="Sending..."
             >
-              Resend code
+              Resend verification email
             </FormSubmitButton>
             <Link href={mode === "register" ? "/register" : "/login"}>
               Use another email
