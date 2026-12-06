@@ -9,8 +9,19 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isAllowedSelfRegistrationRole } from "@/lib/auth";
 import { profileNameProblem } from "@/lib/profile-name";
+import { authEmailCallback, otpEmailError } from "@/lib/auth-email-flow";
 import {registrationExtraFields} from "@/lib/registration-categories";
 import { persistRegisteredCategoryDetails } from "@/lib/registration-persistence";
+
+async function getEmailCallback() {
+  const requestHeaders = await headers();
+  return authEmailCallback(requestHeaders.get("origin"), {
+    isPreview: process.env.VERCEL_ENV === "preview",
+    deploymentUrl: process.env.VERCEL_URL,
+    branchUrl: process.env.VERCEL_BRANCH_URL,
+    productionUrl: process.env.NEXT_PUBLIC_SITE_URL,
+  });
+}
 
 function value(formData: FormData, name: string) {
   return String(formData.get(name) ?? "").trim();
@@ -173,6 +184,7 @@ export async function requestLoginOtpAction(
     await supabase.auth.signInWithOtp({
       email,
       options: {
+        emailRedirectTo: await getEmailCallback(),
         shouldCreateUser: false,
       },
     });
@@ -182,7 +194,7 @@ export async function requestLoginOtpAction(
       withMessage(
         "/login",
         "error",
-        error.message,
+        otpEmailError(error),
       ),
     );
   }
@@ -304,6 +316,7 @@ export async function requestRegistrationOtpAction(
     await supabase.auth.signInWithOtp({
       email,
       options: {
+        emailRedirectTo: await getEmailCallback(),
         shouldCreateUser: true,
         data: {
           full_name: fullName,
@@ -328,7 +341,7 @@ export async function requestRegistrationOtpAction(
       withMessage(
         registrationPath,
         "error",
-        error.message,
+        otpEmailError(error),
       ),
     );
   }
@@ -389,6 +402,7 @@ export async function resendEmailOtpAction(
     await supabase.auth.signInWithOtp({
       email,
       options: {
+        emailRedirectTo: await getEmailCallback(),
         shouldCreateUser:
           mode === "register",
       },
@@ -401,7 +415,7 @@ export async function resendEmailOtpAction(
       )}&next=${encodeURIComponent(
         next,
       )}&error=${encodeURIComponent(
-        error.message,
+        otpEmailError(error),
       )}`,
     );
   }
