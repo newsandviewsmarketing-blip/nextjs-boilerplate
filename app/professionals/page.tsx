@@ -102,14 +102,18 @@ export default async function ProfessionalsPage({
         <h3>No profiles match your search</h3><Link href="/professionals">Browse all professionals</Link>
       </div> : <div className={styles.grid}>
         {visible.map(profile => {
-          const href = "/professionals/" + profile.slug;
+          const href = "/professionals/" + encodeURIComponent(profile.slug);
+          const photoOpensCv = !/^nonclinical-[0-9a-f-]{36}$/i.test(profile.slug);
           const city = canonicalCity(profile.city);
           const location = city || profile.tehsil || profile.district || profile.province;
           const degree = profile.user_id ? degrees.get(profile.user_id) : undefined;
           const role = profile.current_position || profile.headline || profile.professional_type;
           return <article key={profile.slug} className={styles.card}>
             <div className={styles.identity}>
-              <Link href={href} className={styles.photo} aria-label={"View profile for " + profile.full_name}>
+              <Link href={photoOpensCv ? `${href}/cv` : href}
+                target={photoOpensCv ? "_blank" : undefined} rel={photoOpensCv ? "noopener noreferrer" : undefined}
+                className={styles.photo}
+                aria-label={photoOpensCv ? `Open CV for ${profile.full_name} in a new tab` : `View profile for ${profile.full_name}`}>
                 <ProfilePhoto imageUrl={profile.image_url} name={profile.full_name} fallback={initials(profile.full_name)} />
               </Link>
               <div className={styles.identityText}>
