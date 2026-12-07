@@ -1,0 +1,23 @@
+.workspace { background: #f4f7fb; padding: clamp(1.25rem, 4vw, 3.25rem) 0; }
+.layout { display: grid; gap: 1rem; }
+.hero { background: #14264c; color: white; border-radius: 1.25rem; padding: clamp(1.1rem, 4vw, 2.75rem); }
+.hero h1 { color: white; margin: .4rem 0 1rem; font-size: clamp(1.65rem, 4vw, 2.85rem); line-height: 1.12; }
+.area { color: #ffd49a; margin: 0; font-weight: 700; }
+.search { max-width: 42rem; }
+.search label { display: block; margin-bottom: .4rem; }
+.search > div { display: flex; gap: .5rem; }
+.search input { flex: 1; min-width: 0; border: 1px solid #a6b6c9; background: white; border-radius: .6rem; color: #14264c; padding: .65rem .8rem; }
+.search :is(input, button) { min-height: 44px; }
+.shortcuts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+.shortcuts a, .account { background: white; border: 1px solid #d7e1ed; border-radius: .9rem; padding: 1rem; }
+.shortcuts a { position: relative; display: grid; align-content: start; gap: .25rem; padding-inline-end: 2rem; color: #14264c; }
+.shortcuts a:hover { border-color: #b7590b; }
+.shortcuts strong { font-size: 1rem; }
+.shortcuts span { color: #455872; font-size: .875rem; }
+.arrow { position: absolute; inset-inline-end: .6rem; top: 1rem; }
+.account summary { color: #14264c; min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
+.account dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; margin: .75rem 0; }
+.account dt { font-weight: 700; }
+.account dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 440px) { .search > div { display: grid; } }

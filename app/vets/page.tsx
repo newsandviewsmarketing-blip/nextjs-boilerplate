@@ -1,3 +1,6 @@
+import { getCurrentIdentity } from "@/lib/auth";
+import { groupNearbyVets } from "@/lib/nearby-veterinarians";
+import { PublicContactLinks } from "../components/ExternalLinks";
 import {publicConsultations} from "@/lib/consultation/public";
 import { uniqueCities, matchesCity } from "@/lib/city-normalization";
 import type { Metadata } from "next";
@@ -40,7 +43,7 @@ async function loadVeterinarians(): Promise<PublicVeterinarian[]> {
   const supabase = await createClient();
 
   const select =
-    "user_id, full_name, qualifications, specialization, veterinary_sector, years_experience, city, province, district, tehsil, services, profile_verified, pvmc_verified, image_url, address, google_maps_url";
+    "user_id, full_name, qualifications, specialization, veterinary_sector, years_experience, city, province, district, tehsil, services, profile_verified, pvmc_verified, image_url, address, google_maps_url, public_phone, contact_email";
 
   const [account, managed] = await Promise.all([
     supabase
@@ -71,6 +74,7 @@ export default async function VeterinarianDirectoryPage({
     service?: string;
     sector?: string;
     consultation?: string;
+    near?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -89,6 +93,10 @@ export default async function VeterinarianDirectoryPage({
     ...vet,
     services: [...new Set([...vet.services, ...(serviceNames.get(vet.user_id) ?? [])])],
   }));
+  const identity = params.near === "1" ? await getCurrentIdentity() : null;
+  const area = identity?.profile;
+  const { data: origin } = db && identity ? await db.from("customer_locations").select("latitude,longitude")
+    .eq("user_id", identity.userId).maybeSingle() : { data: null };
   const consultations=await publicConsultations(veterinarians.map(v=>v.user_id));
 
   const query = (params.q ?? "").trim().toLowerCase();
@@ -148,6 +156,10 @@ export default async function VeterinarianDirectoryPage({
   /* -------------------------------------------------------
      FILTER OPTIONS
   ------------------------------------------------------- */
+
+  const nearby = Boolean(area && (area.city || area.province || area.district || origin) && (!city || city === "all cities"));
+  const groups = nearby && area ? groupNearbyVets(visible, area, origin) : [visible.map(vet => ({ vet, distance: null }))];
+  const groupTitles = ["Within 25 km or your local area", `More in ${area?.province || "your region"}`, "Other areas"];
 
   const cities = uniqueCities(veterinarians.map((vet) => vet.city));
 
@@ -222,6 +234,7 @@ export default async function VeterinarianDirectoryPage({
               className="market-search"
               method="get"
             >
+              {params.near === "1" && <input type="hidden" name="near" value="1" />}
               <select name="consultation" aria-label="Online consultation" defaultValue={params.consultation??""}><option value="">All veterinarians</option><option value="enabled">Consultation enabled</option><option value="available">Online &amp; available</option></select>
               {/* NAME / EXPERTISE SEARCH */}
 
@@ -314,6 +327,9 @@ export default async function VeterinarianDirectoryPage({
               EMPTY RESULT
           ------------------------------------------------- */}
 
+          {params.near === "1" && (!city || city === "all cities") && <p>
+            {nearby ? (origin ? "Distances are straight-line estimates from published map pins. Local profiles without a pin are matched by city or district." : "Results are ranked using your saved city, district and region. Save a map pin to compare distances where available.") : "Add your city in account settings to prioritize local veterinarians."}
+          </p>}
           {visible.length === 0 ? (
             <div className="empty-state">
               <h2>
@@ -334,8 +350,10 @@ export default async function VeterinarianDirectoryPage({
                VETERINARIAN CARDS
             ----------------------------------------------- */
 
-            <div className="company-grid vc-people-grid">
-              {visible.map((vet) => (
+            groups.map((group, index) => group.length > 0 && <section key={index} className="nearby-vet-group">
+              {nearby && <h2>{groupTitles[index]}</h2>}
+              <div className="company-grid vc-people-grid">
+              {group.map(({ vet, distance }) => (
                 <article key={vet.user_id}>
                   <div className={styles.cardIdentity}>
                     <Link href={"/vets/" + vet.user_id} aria-label={"View profile for " + vet.full_name} className={"company-mark profile-photo-frame " + styles.cardPhoto}>
@@ -349,6 +367,8 @@ export default async function VeterinarianDirectoryPage({
                         {vet.province && vet.province !== vet.city && <> · {vet.province}</>}</p>
                     </div>
                   </div>
+                  {distance !== null && <p>{distance < 1 ? "Less than 1 km away" : `About ${Math.round(distance)} km away`}</p>}
+                  {(vet.public_phone || vet.contact_email || vet.google_maps_url) && <PublicContactLinks phone={vet.public_phone} email={vet.contact_email} mapUrl={vet.google_maps_url} />}
                   {vet.specialization && <p className="profile-specialization">{vet.specialization}</p>}
                   <div className="profile-chips">
                     {vet.qualifications && <span>{vet.qualifications}</span>}
@@ -365,7 +385,8 @@ export default async function VeterinarianDirectoryPage({
                   </Link>
                 </article>
               ))}
-            </div>
+              </div>
+            </section>)
           )}
         </div>
       </section>
