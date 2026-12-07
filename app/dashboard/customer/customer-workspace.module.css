@@ -1,0 +1,68 @@
+.workspace {
+  background: #f4f7fb;
+  color: #14264c;
+  padding: clamp(1.25rem, 3vw, 3rem) 0;
+}
+
+.layout { display: grid; gap: 1rem; }
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .65rem 1rem;
+}
+
+.heading h1 {
+  font-size: clamp(1.8rem, 3.3vw, 2.6rem);
+  line-height: 1.15;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.heading p { margin: .35rem 0 0; color: #455872; }
+.settings {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 .85rem;
+  background: #fff;
+  border: 1px solid #cdd9e7;
+  border-radius: .65rem;
+  font-weight: 650;
+}
+
+.overview { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; }
+.hero, .appointments { min-width: 0; padding: clamp(1.15rem, 3vw, 2rem); border-radius: 1rem; }
+.hero { background: #14264c; color: #fff; }
+.hero h2 { color: #fff; font-size: clamp(1.3rem, 2.5vw, 1.9rem); line-height: 1.15; margin: 0 0 .8rem; }
+.search label { display: block; margin-bottom: .4rem; font-size: .875rem; }
+.search > div { display: flex; gap: .5rem; }
+.search input { flex: 1; width: 100%; min-width: 0; border: 1px solid #a6b6c9; background: white; border-radius: .6rem; color: #14264c; padding: .65rem .8rem; }
+.search :is(input, button) { min-height: 44px; }
+
+.appointments, .shortcuts a, .account { background: #fff; border: 1px solid #d7e1ed; }
+.appointments { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.appointments h2 { font-size: 1.15rem; margin: 0; }
+.appointments p { color: #455872; margin: .35rem 0 .55rem; }
+.appointmentLink { min-height: 44px; display: inline-flex; align-items: center; gap: .45rem; font-weight: 700; }
+
+.shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.shortcuts a { position: relative; display: grid; align-content: start; gap: .3rem; padding: .9rem 2rem .9rem 1rem; color: #14264c; border-radius: .8rem; }
+.shortcuts a:hover, .settings:hover { border-color: #a9540b; }
+.shortcuts span { color: #455872; font-size: .875rem; }
+.arrow { position: absolute; inset-inline-end: .7rem; top: .95rem; }
+
+.account { border-radius: .8rem; }
+.account summary { color: #14264c; min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; padding: .65rem 1rem; }
+.accountBody { padding: 0 1rem 1rem; border-top: 1px solid #e4ebf3; }
+.account dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .75rem; margin: .85rem 0; }
+.account dt { color: #455872; font-size: .85rem; }
+.account dd { margin: .2rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
+
+@media (max-width: 760px) { .overview { grid-template-columns: 1fr; } }
+@media (max-width: 530px) {
+  .search > div { display: grid; }
+  .shortcuts { grid-template-columns: 1fr; }
+}

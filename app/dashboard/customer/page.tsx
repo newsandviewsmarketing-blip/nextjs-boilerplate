@@ -1,4 +1,5 @@
 import Link from "next/link";
+import styles from "./customer-workspace.module.css";
 import CustomerLocationForm from "./CustomerLocationForm";
 import { clearCustomerLocation } from "./actions";
 import { redirect } from "next/navigation";
@@ -37,26 +38,66 @@ export default async function CustomerWorkspacePage({ searchParams }: {
   const preferences = registrationDraftMetadata(user?.user_metadata ?? {}, details?.category_details);
   const animalInterest = typeof preferences.animal_interest === "string" ? preferences.animal_interest : "";
 
+  const area = [identity.profile.city, identity.profile.province].filter(Boolean).join(", ");
+  const appointmentSummary = appointmentsError || count === null
+    ? "Summary temporarily unavailable"
+    : count === 0 ? "No upcoming appointments" : `${count} pending or scheduled`;
+  const firstName = identity.profile.full_name?.trim().split(/\s+/)[0];
+  const shortcuts = [
+    { href: "/dashboard/customer/animals", label: "My animals", detail: "Add and view animal records" },
+    { href: "/clinics", label: "Clinics", detail: "Find a clinic or hospital" },
+    { href: "/marketplace", label: "Marketplace", detail: "Browse and request products" },
+  ];
+
   return <main>
     <SiteHeader />
-    <section className="section">
-      <div className="shell">
-        <div className="section-heading">
-          <span className="section-kicker">CUSTOMER WORKSPACE</span>
-          <h1>Find care for your animals.</h1>
-          <p>You are using your existing VetConnect account as a customer.</p>
-          <div className="card-actions"><Link className="button button-secondary" href="/dashboard?section=account">Account settings</Link>{!isCustomerOnly && <Link className="button button-primary" href="/dashboard">Switch to provider workspace</Link>}</div>
+    <section className={styles.workspace}>
+      <div className={`shell ${styles.layout}`}>
+        <header className={styles.heading}>
+          <div>
+            <h1>{firstName ? `Welcome, ${firstName}` : "Your dashboard"}</h1>
+            <p>{area || "Add your city to prioritize local veterinarians"}</p>
+          </div>
+          <Link className={styles.settings} href="/dashboard?section=account">Account settings</Link>
+        </header>
+        <div className={styles.overview}>
+        <section className={styles.hero} aria-labelledby="customer-title">
+          <h2 id="customer-title">Find a veterinarian near you</h2>
+          <form action="/vets" className={styles.search}>
+            <input type="hidden" name="near" value="1" />
+            <label htmlFor="vet-expertise">Name or expertise (optional)</label>
+            <div>
+              <input id="vet-expertise" name="q" placeholder="e.g. small animals or poultry" />
+              <button type="submit" className="button button-primary">Find a vet</button>
+            </div>
+          </form>
+        </section>
+        <section className={styles.appointments} aria-labelledby="customer-appointments">
+          <h2 id="customer-appointments">Appointments</h2>
+          <p>{appointmentSummary}</p>
+          <Link className={styles.appointmentLink} href="/dashboard/appointments?view=customer">View appointments <span aria-hidden="true">→</span></Link>
+        </section>
         </div>
+        <nav className={styles.shortcuts} aria-label="Customer services">
+          {shortcuts.map(item => <Link key={item.href} href={item.href}>
+            <strong>{item.label}</strong><span>{item.detail}</span><span aria-hidden="true" className={styles.arrow}>→</span>
+          </Link>)}
+        </nav>
         {params.setup === "details-unavailable" && <p role="alert">Some signup details could not be saved. Check your contact details in Account settings.</p>}
-        <section className="backend-form-card" aria-label="Saved contact details">
-          <h2>Your contact details</h2>
+        <details className={styles.account} open={Boolean(params.location)}>
+          <summary>Contact details and location</summary>
+          <div className={styles.accountBody}>
           <dl>
-            <dt>Name</dt><dd>{identity.profile.full_name || "Add your name in Account settings"}</dd>
-            <dt>Email</dt><dd>{identity.email}</dd>
-            <dt>Mobile</dt><dd>{identity.profile.phone || "Add your mobile in Account settings"}</dd>
-            <dt>Location</dt><dd>{[identity.profile.city, identity.profile.province].filter(Boolean).join(", ") || "Add your location in Account settings"}</dd>
-            {animalInterest && <><dt>Animal interests</dt><dd>{animalInterest}</dd></>}
+            <div><dt>Name</dt><dd>{identity.profile.full_name || "Not added"}</dd></div>
+            <div><dt>Email</dt><dd>{identity.email}</dd></div>
+            <div><dt>Mobile</dt><dd>{identity.profile.phone || "Not added"}</dd></div>
+            <div><dt>Location</dt><dd>{area || "Not added"}</dd></div>
+            {animalInterest && <div><dt>Animal interests</dt><dd>{animalInterest}</dd></div>}
           </dl>
+          <div className="card-actions">
+            <Link href="/dashboard?section=account">Edit account details</Link>
+            {!isCustomerOnly && <Link href="/dashboard">Switch to provider workspace</Link>}
+          </div>
           <h3>Optional map location</h3>
           <p>Save your current location privately. Your city remains available as a manual option.</p>
           {params.location === "saved" && <p role="status">Location saved.</p>}
@@ -69,14 +110,8 @@ export default async function CustomerWorkspacePage({ searchParams }: {
             </>}
             <CustomerLocationForm />
           </>}
-        </section>
-        <div className="feature-columns">
-          <article className="backend-form-card"><h2>Find a veterinarian</h2><p>Search the public directory. Only listed availability can be requested.</p><Link className="button button-primary" href="/vets">Find a Vet</Link></article>
-          <article className="backend-form-card"><h2>My appointments</h2><p>{appointmentsError || count === null ? "Appointment summary is temporarily unavailable. Open your appointments to retry." : count === 0 ? "No pending or scheduled appointments." : `${count} pending or scheduled appointment${count === 1 ? "" : "s"}.`}</p><Link className="button button-secondary" href="/dashboard/appointments?view=customer">Open my appointments</Link></article>
-          <article className="backend-form-card"><h2>Browse products</h2><p>Find products and send an enquiry to the supplier.</p><Link className="button button-secondary" href="/marketplace">Open Marketplace</Link></article>
-          <article className="backend-form-card"><h2>Find a clinic</h2><p>Browse reviewed clinics and their listed services.</p><Link className="button button-secondary" href="/clinics">Find a clinic</Link></article>
-          <article className="backend-form-card"><h2>My animals</h2><p>Add and view your private animal records.</p><Link className="button button-secondary" href="/dashboard/customer/animals">Open My animals</Link></article>
-        </div>
+          </div>
+        </details>
       </div>
     </section>
     <SiteFooter />
