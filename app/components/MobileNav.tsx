@@ -7,10 +7,10 @@ type NavigationItem = readonly [label: string, href: string];
 
 export default function MobileNav({
   items,
-  isAuthenticated = false,
+  accountLabel,
 }: {
   items: readonly NavigationItem[];
-  isAuthenticated?: boolean;
+  accountLabel: string | null;
 }) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -69,13 +69,14 @@ export default function MobileNav({
           VNV News
         </a>
 
-        {isAuthenticated ? (
+        {accountLabel ? (
           <Link
             className="mobile-sign-in"
             href="/dashboard"
+            aria-label={`${accountLabel}, signed in. Open dashboard`}
             onClick={() => setIsOpen(false)}
           >
-            My VetConnect
+            <span dir="auto">{accountLabel}</span>
           </Link>
         ) : (
           <Link
