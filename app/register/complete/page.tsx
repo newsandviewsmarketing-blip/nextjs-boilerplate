@@ -1,6 +1,7 @@
 import { registrationDraftMetadata } from "@/lib/registration-persistence";
 import { signOutAction } from "../../auth/actions";
 import { saveCustomerRegistrationDraftAction, saveRegistrationProfileDraftAction } from "./actions";
+import { canUseVerifiedCustomerWorkspace } from "@/lib/customer-workspace";
 import { redirect } from "next/navigation";
 import { CustomerRegistrationFields } from "../RegistrationDetails";
 import SiteHeader from "../../components/SiteHeader";
@@ -21,8 +22,12 @@ export default async function CompleteRegistrationPage({
   if (!auth.user) redirect("/login?next=/register/complete");
 
   const { data: profile, error: profileError } = await supabase
-    .from("profiles").select("primary_role").eq("id", auth.user.id).maybeSingle();
+    .from("profiles").select("primary_role,account_status").eq("id", auth.user.id).maybeSingle();
   const role = profile?.primary_role ?? "";
+  if (!profileError && canUseVerifiedCustomerWorkspace(profile, auth.user.email_confirmed_at)) {
+    if (params.error) redirect("/dashboard/customer?setup=details-unavailable");
+    redirect("/dashboard/customer");
+  }
   const { data: gate, error: gateError } = await supabase.from("registration_completion_gate")
     .select("registration_intent, student_track, completed_at, review_status").eq("user_id", auth.user.id).maybeSingle();
   const requirements = registrationEvidenceRequirements(role, gate?.registration_intent ?? "", gate?.student_track ?? "");

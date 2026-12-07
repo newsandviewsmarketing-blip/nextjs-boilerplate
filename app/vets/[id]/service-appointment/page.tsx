@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { notFound } from "next/navigation";
+import { getCurrentIdentity } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { vetServiceSpeciesLabels, type VetServiceSector } from "@/lib/vet-practice-services";
 import { requestReviewedService } from "./actions";
@@ -31,6 +32,11 @@ export default async function ReviewedServiceAppointmentPage({params,searchParam
     ? await db.rpc("get_veterinarian_open_slots",{p_veterinarian_user_id:id,p_date:selectedDate})
     : null;
   const slots=(slotResult?.data??[]) as Slot[];
+  const identity = slots.length ? await getCurrentIdentity() : null;
+  const bookingQuery = new URLSearchParams({ offer: q.offer });
+  if (eligible) bookingQuery.set("animal", eligible.species);
+  if (selectedDate) bookingQuery.set("date", selectedDate);
+  const loginHref = `/login?next=${encodeURIComponent(`/vets/${id}/service-appointment?${bookingQuery}`)}`;
   const label = (row: Offer) => row.sector ? (vetServiceSpeciesLabels({sector:row.sector,species:[row.species]})[0]??row.species) : row.species;
   return <main className="section"><div className="shell">
     <Link href={`/vets/${id}`}>Back to veterinarian profile</Link>
@@ -51,7 +57,8 @@ export default async function ReviewedServiceAppointmentPage({params,searchParam
       </form>
       {slotResult?.error && <p role="alert">Available times could not be loaded for this date.</p>}
       {slotResult && !slotResult.error && slots.length===0 && <p role="status">No times available. Choose another date.</p>}
-      {eligible && selectedDate && slots.length>0 && <form className="backend-form-card backend-form" action={requestReviewedService}>
+      {eligible && selectedDate && slots.length > 0 && !identity && <Link className="button button-primary" href={loginHref}>Sign in to request an appointment</Link>}
+      {eligible && selectedDate && slots.length>0 && identity && <form className="backend-form-card backend-form" action={requestReviewedService}>
         <input type="hidden" name="veterinarian" value={id} />
         <input type="hidden" name="offer" value={eligible.id} />
         <input type="hidden" name="revision" value={eligible.revision} />
@@ -63,9 +70,9 @@ export default async function ReviewedServiceAppointmentPage({params,searchParam
           {slots.map((s)=><option key={s.slot_time} value={s.slot_time.slice(0,5)}>{s.slot_time.slice(0,5)} ({s.duration_minutes} min)</option>)}
         </select></label>
         {synthetic && <label>Animal profile name <input name="animal_name" required maxLength={80} /></label>}
-        <label>Name <input name="name" autoComplete="name" required maxLength={160} /></label>
-        <label>Email <input name="email" autoComplete="email" type="email" maxLength={254} /></label>
-        <label>Phone <input name="phone" autoComplete="tel" type="tel" maxLength={40} /></label>
+        <label>Name <input name="name" autoComplete="name" defaultValue={identity.profile?.full_name ?? ""} required maxLength={160} /></label>
+        <label>Email <input name="email" autoComplete="email" defaultValue={identity.email} type="email" maxLength={254} /></label>
+        <label>Phone <input name="phone" autoComplete="tel" defaultValue={identity.profile?.phone ?? ""} type="tel" maxLength={40} /></label>
         <p>Enter email or phone. Do not include private documents in the reason.</p>
         <label>Reason <textarea name="reason" rows={3} required minLength={3} maxLength={2000} /></label>
         <button className="button button-primary" type="submit">{synthetic?"Hold test appointment":"Request appointment"}</button>
