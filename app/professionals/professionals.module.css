@@ -4,8 +4,8 @@
 .results{display:flex;flex-wrap:wrap;gap:.5rem 1rem;justify-content:space-between;align-items:baseline;margin:1.25rem 0 .75rem}
 .results h2{font-size:1.1rem;margin:0}
 .results a,.location a{text-decoration:underline;text-underline-offset:.17em;color:#164a80}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:1rem;align-items:start}
-.card{display:grid;align-content:start;gap:.6rem;min-width:0;background:#fff;border:1px solid #dce4ed;border-radius:14px;padding:1rem;color:#152b4f;overflow-wrap:anywhere;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:1rem;align-items:stretch}
+.card{display:grid;grid-template-rows:auto auto auto 1fr;gap:.6rem;min-width:0;background:#fff;border:1px solid #dce4ed;border-radius:14px;padding:1rem;color:#152b4f;overflow-wrap:anywhere;line-height:1.5}
 .card :is(h3,p,ul){margin:0}
 .card h3{font-size:1.05rem;line-height:1.35}
 .identity{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:start;gap:.75rem}
@@ -31,3 +31,34 @@
 @media(max-width:360px){.search{grid-template-columns:1fr}}
 
 .identityText .location,.detailHero .location{line-height:1.45;margin:0}
+
+.card .identityText { grid-template-rows: 2.5rem 1.35rem; align-content: start; }
+.card h3 { line-height: 1.15; }
+.card h3 a, .card .role {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.card .role { block-size: 2.8em; line-height: 1.4; }
+.cardFacts { display: grid; grid-template-rows: repeat(2, 1.45rem); }
+.cardFacts .location { grid-row: 1; }
+.cardFacts .experience { grid-row: 2; }
+.cardFacts p { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cardActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-self: end;
+  gap: .35rem;
+  border-top: 1px solid #e7edf4;
+  padding-top: .4rem;
+}
+.card .profileLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  color: #164a80;
+  font-size: .85rem;
+  font-weight: 700;
+}
+.profileLink:hover { text-decoration: underline; }

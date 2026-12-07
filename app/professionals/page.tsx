@@ -25,29 +25,6 @@ async function loadProfessionals(): Promise<PublicProfessional[]> {
   return [...new Map(rows.filter(row=>row.profile_verified && !row.is_sample).map(row=>[row.slug,row])).values()];
 }
 
-async function loadDegrees(professionals: PublicProfessional[]) {
-  const ids = [...new Set(professionals.flatMap(profile => profile.user_id ? [profile.user_id] : []))];
-  const degrees = new Map<string, string>();
-  if (!ids.length) return degrees;
-  const supabase = await createClient();
-  const batches = Array.from({ length: Math.ceil(ids.length / 100) }, (_, index) => ids.slice(index * 100, (index + 1) * 100));
-  const results = await Promise.all(batches.map(batch => supabase.from("professional_education")
-    .select("professional_user_id,degree")
-    .eq("visibility", "public")
-    .in("professional_user_id", batch)
-    .order("is_current", { ascending: false })
-    .order("start_date", { ascending: false, nullsFirst: false })
-    .order("id")));
-  for (const { data } of results) {
-    for (const entry of data ?? []) {
-      if (entry.degree?.trim() && !degrees.has(entry.professional_user_id)) {
-        degrees.set(entry.professional_user_id, entry.degree.trim());
-      }
-    }
-  }
-  return degrees;
-}
-
 export default async function ProfessionalsPage({
   searchParams,
 }: {
@@ -65,7 +42,6 @@ export default async function ProfessionalsPage({
       && (!type || type === "all professional types" || specialties.includes(type))
       && matchesCity(profile.city, params.city);
   });
-  const degrees = await loadDegrees(visible);
   const types = [...new Set(professionals.map(profile => profile.professional_type))].sort();
   const cities = uniqueCities(professionals.map(profile => profile.city));
   const selectedCity = cities.find(city => params.city && matchesCity(city, params.city)) ?? "";
@@ -102,32 +78,36 @@ export default async function ProfessionalsPage({
         <h3>No profiles match your search</h3><Link href="/professionals">Browse all professionals</Link>
       </div> : <div className={styles.grid}>
         {visible.map(profile => {
-          const href = "/professionals/" + profile.slug;
+          const href = "/professionals/" + encodeURIComponent(profile.slug);
+          const photoOpensCv = !/^nonclinical-[0-9a-f-]{36}$/i.test(profile.slug);
           const city = canonicalCity(profile.city);
           const location = city || profile.tehsil || profile.district || profile.province;
-          const degree = profile.user_id ? degrees.get(profile.user_id) : undefined;
           const role = profile.current_position || profile.headline || profile.professional_type;
           return <article key={profile.slug} className={styles.card}>
             <div className={styles.identity}>
-              <Link href={href} className={styles.photo} aria-label={"View profile for " + profile.full_name}>
+              <Link href={photoOpensCv ? `${href}/cv` : href}
+                target={photoOpensCv ? "_blank" : undefined} rel={photoOpensCv ? "noopener noreferrer" : undefined}
+                className={styles.photo}
+                aria-label={photoOpensCv ? `Open CV for ${profile.full_name} in a new tab` : `View profile for ${profile.full_name}`}>
                 <ProfilePhoto imageUrl={profile.image_url} name={profile.full_name} fallback={initials(profile.full_name)} />
               </Link>
               <div className={styles.identityText}>
-                <h3><Link href={href}>{profile.full_name}</Link><VetVerificationBadges profileVerified={profile.profile_verified} /></h3>
-                {profile.years_experience > 0 && <p className={styles.experience}>{profile.years_experience} {profile.years_experience === 1 ? "year" : "years"} of experience</p>}
-                {location && <p className={styles.location}>
-                  {city ? <Link href={"/professionals?" + new URLSearchParams({ city })}>{city}</Link> : location}
-                  {city && profile.province && profile.province !== city && <>, {profile.province}</>}
-                </p>}
-                {degree && <p className={styles.degree}>{degree}</p>}
+                <h3><Link href={href} title={profile.full_name}>{profile.full_name}</Link></h3>
+                <VetVerificationBadges profileVerified={profile.profile_verified} />
               </div>
             </div>
-            <p className={styles.role}>{role}</p>
-            {profile.public_summary && <p className={styles.summary}>{profile.public_summary}</p>}
-            {profile.skills.length > 0 && <ul className={styles.skills} aria-label="Skills">
-              {[...new Set(profile.skills)].slice(0, 2).map(skill => <li key={skill}>{skill}</li>)}
-            </ul>}
-            <Link className={"button button-secondary " + styles.profileLink} href={href}>View profile</Link>
+            <p className={styles.role} title={role}>{role}</p>
+            <div className={styles.cardFacts}>
+              {location && <p className={styles.location} title={[location, city && profile.province !== city ? profile.province : null].filter(Boolean).join(", ")}>
+                {city ? <Link href={"/professionals?" + new URLSearchParams({ city })}>{city}</Link> : location}
+                {city && profile.province && profile.province !== city && <>, {profile.province}</>}
+              </p>}
+              {profile.years_experience > 0 && <p className={styles.experience}>{profile.years_experience} {profile.years_experience === 1 ? "year" : "years"} of experience</p>}
+            </div>
+            <div className={styles.cardActions}>
+              <Link className={styles.profileLink} href={href}>View profile</Link>
+              {photoOpensCv && <Link className={styles.profileLink} href={`${href}/cv`} target="_blank" rel="noopener noreferrer">Open CV <span aria-hidden="true">↗</span></Link>}
+            </div>
           </article>;
         })}
       </div>}
