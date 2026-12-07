@@ -40,9 +40,9 @@ export default async function CompleteRegistrationPage({
         <div className="shell">
           <div className="backend-form-card vc-register-specific">
             <div className="section-heading">
-              <span className="section-kicker">IDENTITY AND CREDENTIAL CHECK</span>
-              <h1>Complete your registration</h1>
-              <p>{role === "company" ? "Your company registration is saved as a private application. Complete the required business evidence below. Your management workspace becomes available after approval and company membership activation." : "Upload the documents required for your selected category. Files are saved privately as you upload them. Nothing becomes public until an administrator approves your application."}</p>
+              <span className="section-kicker">{role === "user" ? "CUSTOMER ACCOUNT SETUP" : "IDENTITY AND CREDENTIAL CHECK"}</span>
+              <h1>{role === "user" ? "Complete your customer account" : "Complete your registration"}</h1>
+              <p>{role === "company" ? "Your company registration is saved as a private application. Complete the required business evidence below. Your management workspace becomes available after approval and company membership activation." : role === "user" ? "Complete the remaining requirements for your existing customer account. Your uploads are saved privately, and you can return using the same email." : "Upload the documents required for your selected category. Files are saved privately as you upload them. Nothing becomes public until an administrator approves your application."}</p>
             </div>
             <FormMessage error={!registrationReady ? "Registration completion is temporarily unavailable. Please contact VetConnect support, then sign in with the same email to continue. Do not upload identity documents until this step is available." : params.error} />
             {registrationReady && ["veterinarian", "candidate", "professional"].includes(role) && <form action={saveRegistrationProfileDraftAction} className="backend-form-card">
@@ -57,7 +57,7 @@ export default async function CompleteRegistrationPage({
               <button type="submit" className="button button-primary">Save professional draft</button>
             </form>}
             {registrationReady && <RegistrationEvidenceForm requirements={requirements} saved={existing.data ?? []} />}
-            <p className="form-help">Your submitted qualifications and business credentials are kept private for category verification. Do not submit another person’s documents.</p>
+            <p className="form-help">{role === "user" ? "Your registration evidence is kept private. Do not submit another person’s documents." : "Your submitted qualifications and business credentials are kept private for category verification. Do not submit another person’s documents."}</p>
             {["candidate","professional","veterinarian"].includes(role)&&<p><a className="button button-primary" href="/career">Continue with your private CV and job interests</a></p>}
             <LinkBack />
           </div>
