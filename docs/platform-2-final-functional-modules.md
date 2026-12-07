@@ -4,6 +4,33 @@
 
 7 December 2026. Start from main after merged PRs #184, #186 and #187; #185 closed as superseded. Production OTP request and login/signup verification succeeded earlier today; subsequent merged release runtime is not verified. Preserve approved navy/orange visual identity. One authoritative production Supabase, one email identity, multiple authorized workspaces. Do not change OTP, SMTP, auth templates, redirects, API keys, production environment bindings, existing identity records or security controls without explicit authorization and a rollback plan. Use isolated synthetic fixtures only for write tests; do not connect unreviewed previews to production. No secrets or real customer documents in test evidence.
 
+## Verified status on 7 December 2026
+
+Reviewed production baseline [`3c1b036`](https://github.com/newsandviewsmarketing-blip/nextjs-boilerplate/commit/3c1b0365d9c585d0eab7961c22057d6e114cfcd8). [PR #188](https://github.com/newsandviewsmarketing-blip/nextjs-boilerplate/pull/188/files) changed this specification only. [CI run 769](https://github.com/newsandviewsmarketing-blip/nextjs-boilerplate/actions/runs/47816395881) passed repository audit, lint, source safety tests, TypeScript, build and dependency audit. [Vercel](https://vercel.com/vet-connectpk/vetconnect/CTMVbrFnKjtEWtWyEWEYF77WfEt9) reported that exact production deployment READY.
+
+Signed-out HTTP requests returned 200 for home, registration, veterinarians, clinics, professionals, marketplace, companies and jobs. Registration completion, customer dashboard, professional dashboard and admin reviews returned 307 to sign-in. This confirms route reachability and signed-out behavior. Authenticated acceptance remains pending. A separate Supabase staging project exists. The deployed preview binding and authorized test identities were not verified during this review.
+
+| # | Module | Observed status | Remaining release work |
+|---|---|---|---|
+| 1 | Customer Registration | Merged, public entry checked | Synthetic new/existing customer OTP, session, draft save, photo, refresh and submit. |
+| 2 | Basic forms | Partial | Verify each role’s required fields, shared geography, draft recovery, persistence and duplicate submit. |
+| 3 | Customer Dashboard | Partial, protected route checked | Verify own appointment counts and animal access, then integrate remaining health records, orders, receipts and notifications. |
+| 4 | Same-email workspace switching | Navigation implemented | Verify same identity round trip, new role application and approval gates. |
+| 5 | Professional Profiling | Builder and public directory present | Verify six-step create/edit/publish, private fields and credential display on mobile. |
+| 6 | Admin Centre | Review workspace present | Verify decision, correction/resubmission, audit and PVMC publication rules. |
+| 7 | Animal Accounts | Clinical pilot implemented | Verify ownership isolation, flock/herd/aquatic workflows, lifecycle, transfers and health cards. |
+| 8 | Veterinarian Connectivity | Public directory verified | Verify authenticated booking, provider receipt and eligible species scope. |
+| 9 | Clinic & Appointments | Public directory and scheduling code present | Verify clinic staff, availability, concurrent booking, cancellation and rescheduling. |
+| 10 | Online Consultation | Implementation under release hold | Verify isolated two-party audio/video, private room access and clinical record delivery. |
+| 11 | Marketplace | Public informational catalogue verified | Implement or complete stock, cart, orders and sandbox checkout. |
+| 12 | Payments & Wallet | Synthetic checkout code present | Verify provider sandbox, wallet ledger, payment callbacks, refunds and receipts. |
+| 13 | Notifications | Registration email and appointment job code present | Verify transactional email and in-app delivery, deduplication and retry. |
+| 14 | Database Security | CI source safety tests passed | Verify staging role/ownership matrix, private storage and backup/restore. |
+| 15 | Frontend | Public pages render and directory changes merged | Verify mobile layouts, keyboard navigation and zoom. |
+| 16 | Backend Integration | Partial | Verify live dependencies and UI-to-database persistence for each enabled action. |
+| 17 | End-to-End QA | Exact-head CI and signed-out smoke passed | Run authenticated customer, provider, admin and commerce journeys against confirmed isolated staging. |
+| 18 | Production Verification | Deployment READY and public routes checked | Verify signed-in release flows, migration compatibility, monitoring and owner sign-off. |
+
 ## Final module register
 
 ### 01. Customer Registration & Profile Completion (P0)
