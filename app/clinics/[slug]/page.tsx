@@ -469,6 +469,10 @@ export default async function ClinicDetailPage({
                 <span>Emergency service</span>
               )}
             </div>
+            {!clinic.is_sample && <div className="card-actions">
+              {appointmentEnabled && <Link className="button button-primary" href="#appointment">Request an appointment</Link>}
+              {!appointmentEnabled && clinic.public_phone && <a className="button button-primary" href={`tel:${clinic.public_phone.replace(/[^+\d]/g, "")}`}>Call clinic</a>}
+            </div>}
           </div>
         </div>
       </section>
@@ -571,8 +575,9 @@ export default async function ClinicDetailPage({
               {appointmentEnabled
                 ? "This clinic accepts appointment requests on selected published days and times."
                 : clinic.is_sample ? "Example booking: choose a service, check the published hours, then request a time. This demo does not submit appointments."
-                  : "Online appointment requests are not currently enabled. Use the published contact details."}
+                  : "Online booking is unavailable at this clinic. Contact the clinic to arrange your visit."}
             </p>
+            {!clinic.is_sample && <p>Confirm the fee and payment method directly with the clinic. Online payment is unavailable on this page.</p>}
           </div>
         </div>
       </section>
