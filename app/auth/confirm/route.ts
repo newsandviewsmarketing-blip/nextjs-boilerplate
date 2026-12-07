@@ -34,11 +34,20 @@ export async function GET(request: NextRequest) {
     url.searchParams.get("next") ??
     "/dashboard";
 
-  const next =
-    requestedNext.startsWith("/") &&
-    !requestedNext.startsWith("//")
-      ? requestedNext
-      : "/dashboard";
+  // Resolve and verify the destination before creating an authenticated redirect.
+  // Backslashes and URL parser normalization must not allow an external origin.
+  let next = "/dashboard";
+  if (requestedNext.startsWith("/") && !requestedNext.startsWith("//") &&
+      !requestedNext.includes("\\")) {
+    try {
+      const destination = new URL(requestedNext, url.origin);
+      if (destination.origin === url.origin) {
+        next = destination.pathname + destination.search + destination.hash;
+      }
+    } catch {
+      // Invalid destinations fall back to the account dashboard.
+    }
+  }
 
   if (!isSupabaseConfigured()) {
     return loginRedirect(
