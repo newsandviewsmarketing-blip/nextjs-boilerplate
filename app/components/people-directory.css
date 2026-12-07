@@ -8,3 +8,11 @@
 .vc-trust-pvmc{background:#e5edff;color:#174a9b}
 @media(max-width:900px){.vc-people-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.vc-people-grid{grid-template-columns:minmax(0,1fr)}}
+
+.nearby-vet-group + .nearby-vet-group {
+  margin-top: 2rem;
+}
+
+.nearby-vet-group > h2 {
+  margin-bottom: .75rem;
+}
