@@ -2,6 +2,7 @@ import Link from "next/link";
 import styles from "./customer-workspace.module.css";
 import CustomerLocationForm from "./CustomerLocationForm";
 import { clearCustomerLocation } from "./actions";
+import { signOutAction } from "../../auth/actions";
 import { redirect } from "next/navigation";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
@@ -58,7 +59,12 @@ export default async function CustomerWorkspacePage({ searchParams }: {
             <h1>{firstName ? `Welcome, ${firstName}` : "Your dashboard"}</h1>
             <p>{area || "Add your city to prioritize local veterinarians"}</p>
           </div>
-          <Link className={styles.settings} href="/dashboard?section=account">Account settings</Link>
+          <div className="card-actions">
+            <Link className={styles.settings} href="/dashboard?section=account">Account settings</Link>
+            <form action={signOutAction}>
+              <button className={styles.settings} type="submit">Sign out</button>
+            </form>
+          </div>
         </header>
         <div className={styles.overview}>
         <section className={styles.hero} aria-labelledby="customer-title">
