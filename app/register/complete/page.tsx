@@ -1,7 +1,8 @@
 import { registrationDraftMetadata } from "@/lib/registration-persistence";
 import { signOutAction } from "../../auth/actions";
-import { saveRegistrationProfileDraftAction } from "./actions";
+import { saveCustomerRegistrationDraftAction, saveRegistrationProfileDraftAction } from "./actions";
 import { redirect } from "next/navigation";
+import { CustomerRegistrationFields } from "../RegistrationDetails";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 import FormMessage from "../../components/FormMessage";
@@ -40,9 +41,9 @@ export default async function CompleteRegistrationPage({
         <div className="shell">
           <div className="backend-form-card vc-register-specific">
             <div className="section-heading">
-              <span className="section-kicker">IDENTITY AND CREDENTIAL CHECK</span>
-              <h1>Complete your registration</h1>
-              <p>{role === "company" ? "Your company registration is saved as a private application. Complete the required business evidence below. Your management workspace becomes available after approval and company membership activation." : "Upload the documents required for your selected category. Files are saved privately as you upload them. Nothing becomes public until an administrator approves your application."}</p>
+              <span className="section-kicker">{role === "user" ? "CUSTOMER SETUP" : "IDENTITY AND CREDENTIAL CHECK"}</span>
+              <h1>{role === "user" ? "Finish your customer setup" : "Complete your registration"}</h1>
+              <p>{role === "user" ? "You are signed in. Check your customer details, then add your profile photo and submit for review." : role === "company" ? "Your company registration is saved as a private application. Complete the required business evidence below. Your management workspace becomes available after approval and company membership activation." : "Upload the documents required for your selected category. Files are saved privately as you upload them. Nothing becomes public until an administrator approves your application."}</p>
             </div>
             <FormMessage error={!registrationReady ? "Registration completion is temporarily unavailable. Please contact VetConnect support, then sign in with the same email to continue. Do not upload identity documents until this step is available." : params.error} />
             {registrationReady && ["veterinarian", "candidate", "professional"].includes(role) && <form action={saveRegistrationProfileDraftAction} className="backend-form-card">
@@ -56,8 +57,22 @@ export default async function CompleteRegistrationPage({
               </div>
               <button type="submit" className="button button-primary">Save professional draft</button>
             </form>}
-            {registrationReady && <RegistrationEvidenceForm requirements={requirements} saved={existing.data ?? []} />}
-            <p className="form-help">Your submitted qualifications and business credentials are kept private for category verification. Do not submit another person’s documents.</p>
+            {registrationReady && role === "user" && <form action={saveCustomerRegistrationDraftAction} className="backend-form-card">
+              <h2>1. Check your customer details</h2>
+              {params.message && <p role="status">{params.message}</p>}
+              <div className="form-grid">
+                <CustomerRegistrationFields
+                  savedType={String(savedMetadata.customer_type ?? "")}
+                  savedInterest={String(savedMetadata.animal_interest ?? "")}
+                />
+              </div>
+              <button type="submit" className="button button-secondary">Save customer details</button>
+            </form>}
+            {registrationReady && <section aria-label={role === "user" ? "Photo and submission" : "Registration evidence"}>
+              {role === "user" && <><h2>2. Add your photo and submit</h2><p>For customer registration, only your profile photo is requested. No CNIC or professional documents are required.</p></>}
+              <RegistrationEvidenceForm requirements={requirements} saved={existing.data ?? []} />
+            </section>}
+            {role !== "user" && <p className="form-help">Your submitted qualifications and business credentials are kept private for category verification. Do not submit another person’s documents.</p>}
             {["candidate","professional","veterinarian"].includes(role)&&<p><a className="button button-primary" href="/career">Continue with your private CV and job interests</a></p>}
             <LinkBack />
           </div>
