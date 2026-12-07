@@ -89,6 +89,7 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     await db.query("insert into public.consultation_test_accounts values ($1),($2)",[vet,customer]);
     await db.query("insert into public.consultation_sessions(id,requester,veterinarian,mode,state,expires_at) values ($1,$2,$3,'audio','ready',now()+interval '10 minutes')",[existingCall,customer,vet]);
     await db.exec(await migration("20261129194728_vet_appointment_engine_core"));
+    await db.exec(await migration("20261207144500_vet_appointment_email_summary"));
     await db.exec(await migration("20261203183000_vet_practice_opt_in"));
     assert.deepEqual((await db.query("select user_id from public.public_veterinarians")).rows,[{user_id:vet}],"explicit No or a whitespace-only PVMC record is excluded; the eligible legacy account stays public");
     assert.deepEqual((await db.query("select full_name from public.public_managed_veterinarians order by full_name")).rows.map(row=>row.full_name),
@@ -138,6 +139,18 @@ test("clinic confirmations reserve provider time atomically and release it on cl
     assert.equal((await directBooking()).rows[0].id,requested.rows[0].id,"duplicate form submission returns the original request");
     await db.exec("reset role");
     assert.equal((await db.query("select count(*)::int as n from public.appointment_notification_outbox where appointment_id=$1 and event_type='request_received'",[requested.rows[0].id])).rows[0].n,1,"request email is enqueued once");
+    const { rows: [doctorEmail] } = await db.query(
+      "select recipient_profile_id, body_text from public.appointment_notification_outbox where appointment_id=$1 and event_type='request_received'",
+      [requested.rows[0].id],
+    );
+    assert.match(doctorEmail.body_text, new RegExp(`Booking reference: ${requested.rows[0].id}`));
+    assert.equal(doctorEmail.recipient_profile_id, vet);
+    assert.match(doctorEmail.body_text, /Customer: Pet owner/);
+    assert.match(doctorEmail.body_text, /Visit type: Online consultation/);
+    assert.doesNotMatch(doctorEmail.body_text, /Routine check-up/);
+    assert.match(doctorEmail.body_text, /Requested time: .+ PKT/);
+    assert.doesNotMatch(doctorEmail.body_text, /@/);
+
     await login(vet);
     assert.equal((await db.query("select public.get_my_vet_practice_intent() as enabled")).rows[0].enabled,true,"existing approved legacy visibility does not change");
     assert.equal((await db.query("select public.set_my_vet_practice_intent(false) as enabled")).rows[0].enabled,false);
