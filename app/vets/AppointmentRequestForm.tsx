@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
+import { createClient } from "@/lib/supabase/server";
 import { getCurrentIdentity } from "@/lib/auth";
 import { requestVeterinarianAppointment } from "./actions";
 import "./appointment-request.css";
@@ -7,6 +8,8 @@ import "./appointment-request.css";
 export default async function AppointmentRequestForm({ veterinarianId, feePkr, selectedDate, slots, slotLoadFailed, minDate, maxDate }: { veterinarianId: string; feePkr: number | null; selectedDate?: string; slots?: {time:string;duration:number}[]; slotLoadFailed?: boolean;minDate:string;maxDate:string }) {
   const showRequest = Boolean(selectedDate && !slotLoadFailed && slots?.length);
   const identity = showRequest ? await getCurrentIdentity() : null;
+  const { data: animals } = identity ? await (await createClient()).from("clinical_animals")
+    .select("id,name,species").eq("owner_id", identity.userId).order("name").limit(100) : { data: null };
   return <section id="appointment" className="backend-form-card vet-appointment-request" aria-label="Request a veterinarian appointment">
     <h2>Request an appointment</h2>
     <p>Choose a time in Pakistan Standard Time. The veterinarian must confirm your request before it becomes a booking.</p>
@@ -26,7 +29,12 @@ export default async function AppointmentRequestForm({ veterinarianId, feePkr, s
       <label>Email<input name="contact_email" type="email" maxLength={254} autoComplete="email" defaultValue={identity.email}/></label>
       <label>Phone<input name="contact_phone" type="tel" maxLength={40} autoComplete="tel" defaultValue={identity.profile?.phone ?? ""}/></label>
       <p className="form-help">Provide an email address or phone number.</p>
-      <label>Animal / species<input name="animal_species" maxLength={80} placeholder="For example, dog, cat, dairy cow"/></label>
+      {Boolean(animals?.length) && <label>Saved animal<select name="animal_id" defaultValue="">
+        <option value="">Enter a species manually</option>
+        {animals?.map(animal => <option key={animal.id} value={animal.id}>{animal.name} ({animal.species})</option>)}
+      </select></label>}
+      <label>Species if entering manually<input name="animal_species" maxLength={80} placeholder="For example, dog, cat, dairy cow"/></label>
+      <Link href="/dashboard/customer/animals">Manage saved animals</Link>
       <label>Reason for appointment<textarea name="reason" required minLength={3} maxLength={2000} rows={4}/></label>
       <button className="button button-primary" type="submit">Send appointment request</button>
     </form>}

@@ -20,15 +20,23 @@ export async function createProductInquiryAction(formData: FormData) {
   if (!identity) {
     redirect(`/login?next=${encodeURIComponent(`/marketplace/${slug}`)}`);
   }
+  if (identity.profile?.account_status !== "active") redirect("/dashboard?section=account");
   const inquiryType = field(formData, "inquiry_type");
   const contactName = field(formData, "contact_name");
   const contactEmail = field(formData, "contact_email");
   const message = field(formData, "message");
+  const quantity = field(formData, "requested_quantity");
+  const city = field(formData, "delivery_city");
+  const address = field(formData, "delivery_address");
+  const phone = field(formData, "contact_phone");
   if (
     !productId ||
     !contactName ||
     !contactEmail ||
-    !message ||
+    !message || message.length > 2000 || contactName.length > 160 ||
+    contactEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail) ||
+    phone.length > 40 || city.length > 120 || address.length > 300 ||
+    (quantity && (!/^\d{1,6}$/.test(quantity) || Number(quantity) < 1 || Number(quantity) > 100000)) ||
     !["information", "quotation", "contact"].includes(inquiryType)
   ) {
     redirect(productPath(slug, "error", "Complete all required request fields."));
@@ -54,11 +62,14 @@ export async function createProductInquiryAction(formData: FormData) {
     inquiry_type: inquiryType,
     contact_name: contactName,
     contact_email: contactEmail,
-    contact_phone: field(formData, "contact_phone") || null,
+    contact_phone: phone || null,
+    requested_quantity: quantity ? Number(quantity) : null,
+    delivery_city: city || null,
+    delivery_address: address || null,
     organization: field(formData, "organization") || null,
     message,
   });
-  if (error) redirect(productPath(slug, "error", error.message));
+  if (error) redirect(productPath(slug, "error", "Your product request could not be saved. Please try again."));
   revalidatePath("/dashboard/company");
   redirect(productPath(slug, "message", "Your request was sent to the company."));
 }
