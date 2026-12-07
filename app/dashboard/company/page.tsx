@@ -60,6 +60,9 @@ type ProductRow = {
 };
 
 type InquiryRow = {
+  requested_quantity: number | null;
+  delivery_city: string | null;
+  delivery_address: string | null;
   id: string;
   product_id: string;
   inquiry_type: string;
@@ -190,7 +193,7 @@ export default async function CompanyDashboardPage({
         supabase
           .from("product_inquiries")
           .select(
-            "id, product_id, inquiry_type, contact_name, contact_email, contact_phone, organization, message, status, created_at",
+            "id, product_id, inquiry_type, contact_name, contact_email, contact_phone, organization, message, status, created_at, requested_quantity, delivery_city, delivery_address",
           )
           .eq("company_user_id", workspace.legacy_company_user_id)
           .order("created_at", { ascending: false }),
@@ -568,6 +571,9 @@ export default async function CompanyDashboardPage({
                       <p><b>{inquiry.contact_name}</b> · {inquiry.contact_email}</p>
                       {inquiry.contact_phone && <p>{inquiry.contact_phone}</p>}
                       {inquiry.organization && <p>{inquiry.organization}</p>}
+                      {inquiry.requested_quantity !== null && <p>Requested quantity {inquiry.requested_quantity}</p>}
+                      {inquiry.delivery_city && <p>Delivery city {inquiry.delivery_city}</p>}
+                      {inquiry.delivery_address && <p>Dispatch address {inquiry.delivery_address}</p>}
                       <p>{inquiry.message}</p>
                       <form className="inline-status-form" action={updateInquiryStatusAction}><input type="hidden" name="company_id" value={workspace.company_id} />
                         <input type="hidden" name="inquiry_id" value={inquiry.id} />

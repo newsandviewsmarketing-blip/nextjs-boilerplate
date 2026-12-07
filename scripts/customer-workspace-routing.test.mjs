@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { customerSetupDestination, shouldOpenCustomerHome } from "../lib/customer-workspace.ts";
+import { canUseVerifiedCustomerWorkspace, customerSetupDestination, shouldOpenCustomerHome } from "../lib/customer-workspace.ts";
 
 test("Only active customer-only accounts default to the customer workspace", () => {
   const member = { profile: { primary_role: "user", account_status: "active" }, roles: ["user"] };
@@ -36,4 +36,15 @@ test("Provider memberships and inactive accounts do not default to customer home
   for (const status of ["pending", "suspended", "inactive"]) {
     assert.equal(shouldOpenCustomerHome({ profile: { ...profile, account_status: status }, roles: ["user"] }), false);
   }
+});
+
+
+test("Only active customer profiles with a confirmed email skip the evidence screen", () => {
+  const profile = { primary_role: "user", account_status: "active" };
+  const confirmed = "2026-12-07T12:00:00Z";
+  assert.equal(canUseVerifiedCustomerWorkspace(profile, confirmed), true);
+  assert.equal(canUseVerifiedCustomerWorkspace(profile, undefined), false);
+  assert.equal(canUseVerifiedCustomerWorkspace(null, confirmed), false);
+  assert.equal(canUseVerifiedCustomerWorkspace({ ...profile, account_status: "suspended" }, confirmed), false);
+  assert.equal(canUseVerifiedCustomerWorkspace({ ...profile, primary_role: "veterinarian" }, confirmed), false);
 });

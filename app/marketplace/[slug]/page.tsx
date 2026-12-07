@@ -196,6 +196,8 @@ export default async function ProductDetailPage({
             <h2>Send a product request.</h2>
             {product.is_sample || !product.id ? (
               <div className="setup-notice"><p>This is preview data. Requests activate when an approved company publishes this product.</p></div>
+            ) : identity?.profile?.account_status !== "active" ? (
+              <Link className="button button-primary" href={`/login?next=${encodeURIComponent(`/marketplace/${product.slug}#request`)}`}>Sign in to contact the company</Link>
             ) : (
               <form action={createProductInquiryAction}>
                 <input type="hidden" name="slug" value={product.slug} />
@@ -207,17 +209,23 @@ export default async function ProductDetailPage({
                   <option value="contact">Contact company</option>
                 </select>
                 <label htmlFor="contact_name">Your name</label>
-                <input id="contact_name" name="contact_name" defaultValue={identity?.profile?.full_name ?? ""} required />
+                <input id="contact_name" name="contact_name" maxLength={160} defaultValue={identity?.profile?.full_name ?? ""} required />
                 <label htmlFor="contact_email">Email</label>
-                <input id="contact_email" name="contact_email" type="email" defaultValue={identity?.email ?? ""} required />
+                <input id="contact_email" name="contact_email" maxLength={254} type="email" defaultValue={identity?.email ?? ""} required />
                 <label htmlFor="contact_phone">Phone</label>
-                <input id="contact_phone" name="contact_phone" defaultValue={identity?.profile?.phone ?? ""} />
+                <input id="contact_phone" name="contact_phone" type="tel" maxLength={40} defaultValue={identity?.profile?.phone ?? ""} />
                 <label htmlFor="organization">Organization</label>
                 <input id="organization" name="organization" />
+                <label htmlFor="requested_quantity">Requested quantity (optional)</label>
+                <input id="requested_quantity" name="requested_quantity" type="number" min={1} max={100000} />
+                <label htmlFor="delivery_city">Delivery city (optional)</label>
+                <input id="delivery_city" name="delivery_city" maxLength={120} defaultValue={identity.profile.city ?? ""} />
+                <label htmlFor="delivery_address">Dispatch address (optional)</label>
+                <textarea id="delivery_address" name="delivery_address" maxLength={300} />
+                <p className="form-help">The supplier receives the contact and delivery details you enter to prepare your quote.</p>
                 <label htmlFor="message">Message</label>
-                <textarea id="message" name="message" placeholder="Tell the company what information or quantity you need." required />
+                <textarea id="message" name="message" maxLength={2000} placeholder="Tell the company what information or quantity you need." required />
                 <FormSubmitButton pendingLabel="Sending request...">Send request</FormSubmitButton>
-                {!identity && <p className="form-help">You will be asked to sign in before the request is sent.</p>}
               </form>
             )}
           </div>

@@ -89,3 +89,50 @@ test('owner workspace supports 25 animals, archive, deceased and consented trans
    assert.notEqual(await request(ids[4]),expired,"expired request does not permanently block a new transfer");
  } finally { await db.close(); }
 });
+
+test('customer forms migration keeps existing animals and scopes location and booking linkage to the owner', async () => {
+  const db = new PGlite();
+  const owner = '00000000-0000-4000-8000-000000000071';
+  const other = '00000000-0000-4000-8000-000000000072';
+  const animal = '00000000-0000-4000-8000-000000000073';
+  const request = '00000000-0000-4000-8000-000000000074';
+  try {
+    await db.exec(`
+      create role anon; create role authenticated;
+      create schema auth; grant usage on schema auth to authenticated;
+      create function auth.uid() returns uuid language sql as
+        $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+      create function public.is_account_active() returns boolean language sql as $$select auth.uid() is not null$$;
+      create table public.profiles(id uuid primary key);
+      insert into public.profiles values ('${owner}'), ('${other}');
+      create table public.product_inquiries(id uuid primary key);
+      create table public.vet_appointments(id uuid primary key, requester_id uuid, animal_species text);
+      create function public.request_veterinarian_appointment(uuid,uuid,date,time,text,text,text,text,text,text)
+        returns uuid language sql as $$
+          insert into public.vet_appointments values ($2, auth.uid(), $9)
+          on conflict (id) do update set id = excluded.id returning id
+        $$;
+    `);
+    await db.exec(readFileSync('docs/clinical-addon/candidate-schema.sql', 'utf8'));
+    await db.query("insert into clinical_animals(id, owner_id, name, species) values ($1,$2,'Existing dog','Dog')", [animal, owner]);
+    await db.exec(readFileSync('supabase/migrations/20261207122500_customer_location_and_animals.sql', 'utf8'));
+    await db.exec(`set role authenticated; set request.jwt.claim.sub = '${owner}'`);
+    assert.equal((await db.query('select id from clinical_animals')).rows[0].id, animal);
+    await db.query('insert into customer_locations values ($1,31.4,73.1)', [owner]);
+    await assert.rejects(db.query('insert into customer_locations values ($1,31.4,73.1)', [other]));
+    const book = () => db.query(`
+      select public.request_veterinarian_appointment_for_animal(
+        $1,$2,current_date,'12:00','online','Test','test@example.test',null,$3,'Checkup'
+      )
+    `, [other, request, animal]);
+    await book();
+    await book();
+    await db.exec(`set request.jwt.claim.sub = '${other}'`);
+    assert.deepEqual((await db.query('select * from customer_locations')).rows, []);
+    await assert.rejects(book(), /Choose an animal from your own account/);
+    await db.exec('reset role');
+    assert.equal((await db.query('select customer_animal_id from vet_appointments')).rows[0].customer_animal_id, animal);
+  } finally {
+    await db.close();
+  }
+});
