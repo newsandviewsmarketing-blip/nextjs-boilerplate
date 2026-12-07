@@ -17,6 +17,8 @@ export default function RegistrationEvidenceForm({ requirements, saved }: { requ
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const uploadInFlight = useRef(false);
+  const requiredCount = requirements.length;
+  const savedCount = requirements.filter(item => Boolean(files[item.type])).length;
 
   async function upload(type: string, file: File | undefined) {
     if (!file || uploadInFlight.current) return;
@@ -46,18 +48,19 @@ export default function RegistrationEvidenceForm({ requirements, saved }: { requ
 
   return <form action={completeRegistrationAction}>
     <FormMessage error={error}/>
+    <p className="form-help" role="status" aria-live="polite">{savedCount} of {requiredCount} required files saved. {savedCount === requiredCount ? "Ready for review submission." : "Complete the remaining uploads before submitting."}</p>
     <div className="form-grid">
       {requirements.map(item=><div key={item.type}>
         <label htmlFor={item.type}>{item.label} *</label>
         <input id={item.type} type="file" disabled={Boolean(busy)}
           accept={item.imageOnly?".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp":".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"}
           onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value="";void upload(item.type,file);}}/>
-        <small>{busy===item.type?"Uploading and saving securely…":files[item.type]?"Saved: "+files[item.type]:"Choose a file to save it to your private draft."}</small>
+        <small aria-live="polite">{busy===item.type?"Uploading and saving securely…":files[item.type]?"Saved: "+files[item.type]:"Choose a file to save it to your private draft. You can return with the same account."}</small>
       </div>)}
     </div>
     <p className="form-help">Only category-specific evidence is collected. Each file remains private, and identity documents are not required. Your documents are not attached to email notifications.</p>
     <button className="button button-primary button-full" type="submit"
-      disabled={Boolean(busy)||requirements.some(x=>!files[x.type])}>
+      disabled={Boolean(busy)||savedCount!==requiredCount}>
       {busy?"Saving securely…":"Submit for administrator review"}
     </button>
   </form>;
