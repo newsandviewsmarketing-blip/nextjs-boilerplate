@@ -6,10 +6,25 @@ import ProfilePhoto from "../../../components/ProfilePhoto";
 import { initials } from "@/lib/directories";
 import { formatDate, loadProfessional } from "../public-profile";
 import CvActions from "./CvActions";
+import { absoluteUrl, seoDescription } from "@/lib/seo";
 import styles from "./public-cv.module.css";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Professional CV | VetConnect", robots: { index: false, follow: true } };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const data = await loadProfessional(slug);
+  const robots = { index: false, follow: true };
+  if (!data || data.nonClinicalException) return { title: "Professional CV", robots };
+  const title = `${data.profile.full_name} | VetConnect Professional CV`;
+  const description = seoDescription(data.profile.headline, "Professional CV shared from VetConnect Pakistan.");
+  const path = `/professionals/${encodeURIComponent(data.profile.slug)}/cv`;
+  return {
+    title, description, robots,
+    alternates: { canonical: path },
+    openGraph: { title, description, url: path, siteName: "VetConnect Pakistan", type: "website" },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
 
 function dates(start: string | null, end: string | null, current: boolean) {
   return [formatDate(start), current ? "Present" : formatDate(end)].filter(Boolean).join(" – ");
@@ -25,12 +40,13 @@ export default async function PublicCvPage({ params }: { params: Promise<{ slug:
   const title = profile.headline?.trim() || profile.professional_type?.trim();
   const location = [...new Set([profile.city, profile.district, profile.province]
     .map(value => value?.trim()).filter(Boolean))].join(", ");
+  const shareUrl = absoluteUrl(`/professionals/${encodeURIComponent(profile.slug)}/cv`);
   const skills = [...new Set((profile.skills ?? []).map(skill => skill.trim()).filter(Boolean))];
 
   return <main className={styles.page}>
     <nav className={styles.toolbar} aria-label="CV actions">
       <Link href={`/professionals/${encodeURIComponent(profile.slug)}`}>Back to profile</Link>
-      <div><CvActions /></div>
+      <div><CvActions shareUrl={shareUrl} name={profile.full_name} /></div>
     </nav>
 
     <article className={styles.sheet}>
@@ -76,6 +92,7 @@ export default async function PublicCvPage({ params }: { params: Promise<{ slug:
           {skills.map(skill => <li key={skill}>{skill}</li>)}
         </ul></section>}
       </div>}
+      <footer className={styles.attribution}>Professional CV shared from <Link href="/">VetConnect Pakistan</Link></footer>
     </article>
   </main>;
 }

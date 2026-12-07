@@ -36,3 +36,6 @@
   .body h2 { break-after: avoid; }
   .body li { background: #fff; break-inside: avoid; }
 }
+
+.attribution { padding: .85rem 1rem; border-top: 1px solid #e1e9f2; text-align: center; font-size: .88rem; color: #455872; }
+.attribution a { color: #142545; font-weight: 700; }

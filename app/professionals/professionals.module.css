@@ -31,3 +31,10 @@
 @media(max-width:360px){.search{grid-template-columns:1fr}}
 
 .identityText .location,.detailHero .location{line-height:1.45;margin:0}
+
+.grid { align-items: stretch; }
+.card { display: flex; flex-direction: column; }
+.cardActions { display: flex; flex-wrap: wrap; gap: .3rem .8rem; margin-top: auto; border-top: 1px solid #e7edf4; padding-top: .5rem; }
+.profileLink { display: inline-flex; align-items: center; gap: .25rem; color: #164a80; font-size: .88rem; font-weight: 700; }
+.profileLink:hover { text-decoration: underline; }
+.card h3 > span { display: block; margin-top: .25rem; }
