@@ -92,15 +92,18 @@ export default async function ProfessionalsPage({
                 <ProfilePhoto imageUrl={profile.image_url} name={profile.full_name} fallback={initials(profile.full_name)} />
               </Link>
               <div className={styles.identityText}>
-                <h3><Link href={href}>{profile.full_name}</Link><VetVerificationBadges profileVerified={profile.profile_verified} /></h3>
-                {profile.years_experience > 0 && <p className={styles.experience}>{profile.years_experience} {profile.years_experience === 1 ? "year" : "years"} of experience</p>}
-                {location && <p className={styles.location}>
-                  {city ? <Link href={"/professionals?" + new URLSearchParams({ city })}>{city}</Link> : location}
-                  {city && profile.province && profile.province !== city && <>, {profile.province}</>}
-                </p>}
+                <h3><Link href={href} title={profile.full_name}>{profile.full_name}</Link></h3>
+                <VetVerificationBadges profileVerified={profile.profile_verified} />
               </div>
             </div>
-            <p className={styles.role}>{role}</p>
+            <p className={styles.role} title={role}>{role}</p>
+            <div className={styles.cardFacts}>
+              {location && <p className={styles.location} title={[location, city && profile.province !== city ? profile.province : null].filter(Boolean).join(", ")}>
+                {city ? <Link href={"/professionals?" + new URLSearchParams({ city })}>{city}</Link> : location}
+                {city && profile.province && profile.province !== city && <>, {profile.province}</>}
+              </p>}
+              {profile.years_experience > 0 && <p className={styles.experience}>{profile.years_experience} {profile.years_experience === 1 ? "year" : "years"} of experience</p>}
+            </div>
             <div className={styles.cardActions}>
               <Link className={styles.profileLink} href={href}>View profile</Link>
               {photoOpensCv && <Link className={styles.profileLink} href={`${href}/cv`} target="_blank" rel="noopener noreferrer">Open CV <span aria-hidden="true">↗</span></Link>}
