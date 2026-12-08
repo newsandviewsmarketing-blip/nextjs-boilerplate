@@ -507,3 +507,18 @@ test("company offerings retain their specific sector, subsector and activities",
   assert.equal(parseRegistrationSegments(JSON.stringify([poultry,{...poultry,roles:["Exporter"]}])),null);
   assert.equal(parseRegistrationSegments(JSON.stringify([{...dairy,roles:["Importer"]}])),null);
 });
+
+test("company registration accepts ordered sectors and subsectors without optional offerings", async () => {
+  const {validate} = await registrationModules();
+  const selection = [{sector:"Dairy",subsectors:["Dairy Cattle"]},{sector:"Poultry",subsectors:["Broiler"]}];
+  const form = registrationForm();
+  form.set("organization_name","Example Company");
+  form.set("company_sector_selection",JSON.stringify(selection));
+  const result = validate(form,"company","");
+  assert.equal(result.error,undefined);
+  assert.deepEqual(JSON.parse(result.data.company_sector_selection),selection);
+  assert.deepEqual(Array.from(result.data.industry_sectors),["Dairy","Poultry"]);
+  assert.equal(result.data.company_segments,undefined);
+  form.set("company_segments",JSON.stringify([{sector:"Dairy",subsector:"Dairy Buffalo",kind:"Product",offering:"Semen",roles:["Importer"],breed:"",coverage:""}]));
+  assert.ok(validate(form,"company","").error);
+});

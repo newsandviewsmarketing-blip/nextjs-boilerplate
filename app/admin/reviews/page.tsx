@@ -1,4 +1,4 @@
-import { parseRegistrationSegments } from "@/lib/company-registration-segments";
+import { parseRegistrationSegments, parseRegistrationSectorSelection } from "@/lib/company-registration-segments";
 import { redirect } from "next/navigation";
 import FormMessage from "../../components/FormMessage";
 import FormSubmitButton from "../../components/FormSubmitButton";
@@ -363,8 +363,10 @@ export default async function AdminPage({
           const submittedDetails=registrationDetailMap.get(row.user_id)??{};
           const companySegments = typeof submittedDetails.company_segments === "string"
             ? parseRegistrationSegments(submittedDetails.company_segments) : null;
+          const companySectorSelection = typeof submittedDetails.company_sector_selection === "string"
+            ? parseRegistrationSectorSelection(submittedDetails.company_sector_selection) : null;
           const detailEntries=Object.entries(submittedDetails).filter(([key,value])=>
-            !["sector_ids","subcategory_ids","company_segments"].includes(key) &&
+            !["sector_ids","subcategory_ids","company_segments","company_sector_selection"].includes(key) &&
             (typeof value==="string"?value.length>0:Array.isArray(value)&&value.length>0)
           );
           const displayList=(key:string)=>Array.isArray(submittedDetails[key])?
@@ -385,6 +387,9 @@ export default async function AdminPage({
             {profile?.primary_role === "veterinarian" && <p><b>Veterinary service intent:</b> {submittedDetails.offer_veterinary_services === true ? "Yes — wants to offer services" : submittedDetails.offer_veterinary_services === false ? "No — professional profile only" : "Not recorded (legacy application)"}. This is the applicant’s choice, not approval to practice.</p>}
             <p>Sector reference ID(s): {Array.isArray(submittedDetails.sector_ids) && submittedDetails.sector_ids.length ? submittedDetails.sector_ids.join(", ") : "Not mapped"}</p>
             <p>Subcategory reference ID(s): {Array.isArray(submittedDetails.subcategory_ids) && submittedDetails.subcategory_ids.length ? submittedDetails.subcategory_ids.join(", ") : Array.isArray(submittedDetails.specializations) && submittedDetails.specializations.length ? submittedDetails.specializations.map((value:unknown)=>specialtyIdFor(String(value)) || "Not mapped").join(", ") : "Not mapped"}</p>
+            {companySectorSelection && <ul aria-label="Company sectors and subsectors">
+              {companySectorSelection.map(entry => <li key={entry.sector}><strong>{entry.sector}</strong> · {entry.subsectors.join(", ")}</li>)}
+            </ul>}
             {companySegments && <ul aria-label="Company products and services">
               {companySegments.map(segment => <li key={JSON.stringify(segment)}>
                 <strong>{segment.sector} › {segment.subsector} › {segment.offering}</strong>
