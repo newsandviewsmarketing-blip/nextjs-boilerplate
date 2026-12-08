@@ -151,7 +151,6 @@ export default async function RegisterPage({
               <p><Link href="/register">Change registration purpose</Link></p>
             </div>
             <FormMessage error={params.error} message={params.message}/>
-            <p className="form-help"><strong>Registration and verification fee: PKR 0. Free of cost.</strong> No payment is required. After email verification, sign in with the same email to resume your saved application.</p>
             <input type="hidden" name="role" value={selectedRole}/>
             {clinicIntent&&<input type="hidden" name="registration_intent" value="clinic"/>}
             {selectedRole === "company" && !clinicIntent
