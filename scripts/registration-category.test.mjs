@@ -122,7 +122,7 @@ test("Allied professional registration accepts the category qualification select
      assert.ok(gate.includes(name));
      assert.ok(persistence.includes('"'+name+'"'));
    }
-   assert.ok(read("app/register/page.tsx").includes("Registration and verification fee: PKR 0"));
+   assert.ok(!read("app/register/page.tsx").includes("Registration and verification fee: PKR 0"));
  });
 
 test("First registration migration declares the role variable and review status before policies need them", () => {

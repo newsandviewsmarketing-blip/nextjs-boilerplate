@@ -94,16 +94,29 @@ export default function CompanyRegistrationWizard({ children, submit }: { childr
     const saved = {...row, offering: row.offering.trim(), breed: row.breed.trim(), coverage: row.coverage.trim()};
     const next = edit === null ? [...rows, saved] : rows.map((item, index) => index === edit ? saved : item);
     if (!sectors.includes(saved.sector) || !subsectors[saved.sector]?.includes(saved.subsector) || !parseRegistrationSegments(JSON.stringify(next))) {
-      setError("Choose a sector, subsector, offering and at least one activity. Use a unique entry (up to 20 during registration).");
-      return;
+      setError("Choose an item and at least one business activity, or continue without this entry. Each entry must be unique.");
+      return false;
     }
     setRows(next);
     setRow({...empty, sector: saved.sector, subsector: saved.subsector});
     setEdit(null);
     setError("");
+    return true;
   }
 
   const sectorSelection = JSON.stringify(sectors.map(sector => ({sector, subsectors: subsectors[sector] ?? []})));
+
+  function review(skipCurrent = false) {
+    const selection = parseRegistrationSectorSelection(sectorSelection);
+    if (!selection) {
+      setError("Choose at least one subsector for every selected sector.");
+      return;
+    }
+    if (!skipCurrent && hasDraft && !saveRow()) return;
+    setRow(empty);
+    setEdit(null);
+    go(2);
+  }
 
   const summary = rows.length > 0 && <ul className="company-wizard-summary">
     {rows.map((entry, index) => <li key={index}>
@@ -128,7 +141,7 @@ export default function CompanyRegistrationWizard({ children, submit }: { childr
           {(subsectors[row.sector] ?? []).map(value => <option key={value}>{value}</option>)}
         </select></label>
       </div>
-      <fieldset><legend>Choose one {row.kind.toLowerCase()} per entry</legend>
+      <fieldset><legend>What do you offer?</legend>
         {Object.entries(registrationOfferings[row.kind]).map(([group, options]) => <details key={group}>
           <summary>{group}</summary>
           <div className="service-checkbox-grid">{(options as readonly string[]).map(value => <label key={value} className="checkbox-line">
@@ -141,22 +154,26 @@ export default function CompanyRegistrationWizard({ children, submit }: { childr
             maxLength={100} onChange={e => setRow({...row, offering: e.target.value})} /></label>
         </details>
       </fieldset>
-      {row.offering && <p>Selected offering: <strong>{row.offering}</strong></p>}
-      <fieldset><legend>Business activities for this offering</legend><div className="service-checkbox-grid">
+      {row.offering.trim() && <><p>Selected: <strong>{row.offering}</strong></p>
+      <fieldset><legend>What does your company do with this item?</legend><div className="service-checkbox-grid">
         {(row.kind === "Product" ? productRoles : serviceRoles).map(role => <label className="checkbox-line" key={role}>
           <input type="checkbox" checked={row.roles.includes(role)} onChange={() => setRow({...row, roles: toggle(row.roles, role)})} />{role}
         </label>)}
       </div></fieldset>
-      <div className="form-grid">
-        <label>Breed or strain (optional)<input value={row.breed} maxLength={100} onChange={e => setRow({...row, breed: e.target.value})} /></label>
-        <label>Markets or service coverage (optional)<input value={row.coverage} maxLength={100} onChange={e => setRow({...row, coverage: e.target.value})} /></label>
+      <details><summary>More details (optional)</summary>
+        <div className="form-grid">
+          <label>Breed or strain<input value={row.breed} maxLength={100} onChange={e => setRow({...row, breed: e.target.value})} /></label>
+          <label>Markets or service coverage<input value={row.coverage} maxLength={100} onChange={e => setRow({...row, coverage: e.target.value})} /></label>
+        </div>
+      </details></>}
+      <div className="company-wizard-actions">
+        {row.offering.trim() && <button className="button button-secondary" type="button" onClick={saveRow}>{edit === null ? "Save and add another" : "Save changes"}</button>}
+        <button className="button button-secondary" type="button" onClick={() => {
+          setRow(empty);
+          setEdit(null);
+          setError("");
+        }}>Close without saving</button>
       </div>
-      <button className="button button-secondary" type="button" onClick={saveRow}>{edit === null ? "Add offering" : "Save changes"}</button>
-      <button className="button button-secondary" type="button" onClick={() => {
-        setRow(empty);
-        setEdit(null);
-        setError("");
-      }}>Clear current entry</button>
   </section>;
 
   return <div className="company-registration-wizard">
@@ -215,14 +232,8 @@ export default function CompanyRegistrationWizard({ children, submit }: { childr
       })}
       {summary}
       <button type="button" className="button button-secondary" onClick={() => go(0)}>Back</button>
-      <button className="button button-primary" type="button" onClick={() => {
-        if (!parseRegistrationSectorSelection(sectorSelection)) {
-          setError("Choose at least one subsector for every selected sector.");
-          return;
-        }
-        if (hasDraft) { setError("Save or clear the current offering before reviewing."); return; }
-        go(2);
-      }}>Continue to review</button>
+      <button className="button button-primary" type="button" onClick={() => review()}>Continue to review</button>
+      {hasDraft && <button className="button button-secondary" type="button" onClick={() => review(true)}>Continue without this entry</button>}
     </section>}
     {step === 2 && <section aria-label="Review and verification">
       <h3>Selected sectors and subsectors</h3>
