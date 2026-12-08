@@ -1,4 +1,4 @@
-import { parseRegistrationSegments } from "@/lib/company-registration-segments";
+import { parseRegistrationSegments, parseRegistrationSectorSelection } from "@/lib/company-registration-segments";
 import {parseCompanyClassification} from "@/lib/company-classification";
 import {isPakistanLocationInProvince} from "@/lib/pakistan-locations";
 import {createClient} from "@/lib/supabase/server";
@@ -65,6 +65,13 @@ export async function persistRegisteredCategoryDetails(supabase:Db,userId:string
     categoryDetails.company_segments = JSON.stringify(segments);
     categoryDetails.industry_sectors = [...new Set(segments.map(row => row.sector))];
     categoryDetails.industry_sector = (categoryDetails.industry_sectors as string[])[0];
+  }
+  if (role === "company" && meta.company_sector_selection !== undefined) {
+    const selection = typeof meta.company_sector_selection === "string" ? parseRegistrationSectorSelection(meta.company_sector_selection) : null;
+    if (!selection) return "Please check your company sectors and subsectors before saving.";
+    categoryDetails.company_sector_selection = JSON.stringify(selection);
+    categoryDetails.industry_sectors = selection.map(row => row.sector);
+    categoryDetails.industry_sector = selection[0].sector;
   }
   if(role==="company" && meta.company_classification !== undefined && meta.company_classification !== ""){
     const raw=meta.company_classification;

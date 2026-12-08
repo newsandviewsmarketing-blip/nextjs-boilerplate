@@ -1,4 +1,4 @@
-import { parseRegistrationSegments } from "@/lib/company-registration-segments";
+import { parseRegistrationSegments, parseRegistrationSectorSelection } from "@/lib/company-registration-segments";
 import {parseCompanyClassification} from "@/lib/company-classification";
 import {registrationInstitution} from "@/lib/registration-institutions";
 import { isPakistanLocation, isPakistanLocationInProvince, PAKISTAN_PROVINCES } from "@/lib/pakistan-locations";
@@ -168,13 +168,19 @@ export function registrationExtraFields(form:FormData,role:string,intent:string)
   }else if(role==="company"){
     if(!required("organization_name",180))return {error:"Company name is required.",data:{}};
     if(!capture("company_registration_number",180))return {error:"Invalid registration / NTN number.",data:{}};
+    const selectionRaw=field(form,"company_sector_selection");
     const segmentRaw=field(form,"company_segments");
-    if (segmentRaw) {
-      const segments=parseRegistrationSegments(segmentRaw);
-      if(!segments)return {error:"Save valid company sectors, products or services and activities.",data:{}};
-      const sectors=[...new Set(segments.map(row=>row.sector))];
-      const companyTypes=[...new Set(segments.map(row=>row.roles[0]))];
-      return {data:{...data,company_segments:JSON.stringify(segments),company_type:companyTypes[0],
+    if(selectionRaw || segmentRaw){
+      const selection=selectionRaw ? parseRegistrationSectorSelection(selectionRaw) : null;
+      const segments=segmentRaw ? parseRegistrationSegments(segmentRaw) : null;
+      if((selectionRaw && !selection) || (segmentRaw && !segments) || (!selection && !segments) ||
+         (selection && segments?.some(row=>!selection.some(item=>item.sector===row.sector && item.subsectors.includes(row.subsector)))))
+        return {error:"Check the selected sectors, subsectors and any products or services.",data:{}};
+      const sectors=[...new Set((selection ?? segments ?? []).map(row=>row.sector))];
+      const roles=[...new Set(segments?.flatMap(row=>row.roles) ?? [])].slice(0,17);
+      const companyTypes=roles.length ? roles : ["Company"];
+      return {data:{...data,...(selection ? {company_sector_selection:JSON.stringify(selection)} : {}),
+        ...(segments ? {company_segments:JSON.stringify(segments)} : {}),company_type:companyTypes[0],
         company_types:companyTypes,industry_sector:sectors[0],industry_sectors:sectors}};
     }
     const types=values(form,"company_types");

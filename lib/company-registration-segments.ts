@@ -69,3 +69,27 @@ export function parseRegistrationSegments(raw: string): RegistrationSegment[] | 
     return null;
   }
 }
+
+export function parseRegistrationSectorSelection(raw: string): { sector: string; subsectors: string[] }[] | null {
+  if (!raw || raw.length > 6000) return null;
+  try {
+    const rows: unknown = JSON.parse(raw);
+    if (!Array.isArray(rows) || rows.length < 1 || rows.length > 20) return null;
+    const sectors = new Set<string>();
+    const result = [];
+    for (const row of rows) {
+      if (!row || !clean(row.sector, 80) || !row.sector || sectors.has(row.sector.toLowerCase()) ||
+          !Array.isArray(row.subsectors) || row.subsectors.length < 1 || row.subsectors.length > 20) return null;
+      const subsectors = new Set<string>();
+      for (const value of row.subsectors) {
+        if (!clean(value, 80) || !value || subsectors.has(value.toLowerCase())) return null;
+        subsectors.add(value.toLowerCase());
+      }
+      sectors.add(row.sector.toLowerCase());
+      result.push({sector: row.sector as string, subsectors: row.subsectors as string[]});
+    }
+    return result;
+  } catch {
+    return null;
+  }
+}
