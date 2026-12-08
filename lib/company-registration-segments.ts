@@ -95,3 +95,35 @@ export function parseRegistrationSectorSelection(raw: string): { sector: string;
     return null;
   }
 }
+
+export const companyBusinessNatures = [
+  "Manufacturer", "Importer", "Exporter", "Distributor", "Wholesaler",
+  "Retailer", "Supplier", "Farm / Producer", "Service Provider", "Other",
+] as const;
+
+export const companyBusinessCategories = [
+  "Feed", "Feed Additives", "Nutrition & Supplements", "Nutraceuticals",
+  "Veterinary Medicines", "Vaccines", "Biologicals", "Disinfectants",
+  "Equipment", "Diagnostics", "Breeding & Genetics", "Farming & Food Products",
+  "Veterinary Treatment", "Other Products or Services",
+] as const;
+
+export function parseCompanyBusinessBasics(raw: string) {
+  if (!raw || raw.length > 12000) return null;
+  try {
+    const rows = JSON.parse(raw);
+    if (!Array.isArray(rows) || !rows.length || rows.length > 20) return null;
+    const seen = new Set<string>();
+    const result: { sector: string; categories: string[] }[] = [];
+    for (const row of rows) {
+      if (!row || !clean(row.sector, 80) || !row.sector || seen.has(row.sector.toLowerCase()) ||
+          !Array.isArray(row.categories) || new Set(row.categories).size !== row.categories.length ||
+          !row.categories.every((category: string) => (companyBusinessCategories as readonly string[]).includes(category))) return null;
+      seen.add(row.sector.toLowerCase());
+      result.push({sector: row.sector, categories: row.categories});
+    }
+    return result;
+  } catch {
+    return null;
+  }
+}
