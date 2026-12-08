@@ -8,7 +8,7 @@ import {
 import "./company-registration-wizard.css";
 
 const empty: RegistrationSegment = {sector: "", subsector: "", kind: "Product", offering: "", roles: [], breed: "", coverage: ""};
-const stepLabels = ["Company & representative", "Sectors & subsectors", "Products, services & review"];
+const stepLabels = ["Company & representative", "Sectors, products & services", "Review & verify"];
 
 function toggle(values: string[], value: string) {
   return values.includes(value) ? values.filter(item => item !== value) : [...values, value];
@@ -18,7 +18,7 @@ export default function CompanyRegistrationWizard({ children, submit }: { childr
   const [step, setStep] = useState(0);
   const [sectors, setSectors] = useState<string[]>([]);
   const [customSectors, setCustomSectors] = useState<string[]>([]);
-  const offeringEditor = useRef<HTMLDetailsElement>(null);
+
   const identityFields = useRef<HTMLFieldSetElement>(null);
   const [subsectors, setSubsectors] = useState<Record<string, string[]>>({});
   const [customSubsectors, setCustomSubsectors] = useState<Record<string, string[]>>({});
@@ -29,12 +29,27 @@ export default function CompanyRegistrationWizard({ children, submit }: { childr
   const [edit, setEdit] = useState<number | null>(null);
   const [error, setError] = useState("");
 
+  const hasDraft = edit !== null || Boolean(row.offering.trim() || row.roles.length || row.breed.trim() || row.coverage.trim());
+
+  function openOffering(sector: string, kind: RegistrationSegment["kind"]) {
+    if (hasDraft) {
+      setError("Save or clear the current offering before opening another.");
+      return;
+    }
+    setRow({...empty, sector, subsector: subsectors[sector]?.[0] ?? "", kind});
+    setError("");
+  }
+
   function go(next: number) {
     setError("");
     setStep(next);
   }
 
   function changeSector(sector: string) {
+    if (sectors.includes(sector) && row.sector === sector && hasDraft) {
+      setError("Save or clear the current offering before removing this sector.");
+      return;
+    }
     if (sectors.includes(sector) && rows.some(item => item.sector === sector)) {
       setError("Remove the saved offerings for this sector before unchecking it.");
       return;
@@ -44,6 +59,10 @@ export default function CompanyRegistrationWizard({ children, submit }: { childr
   }
 
   function changeSubsector(sector: string, value: string) {
+    if (subsectors[sector]?.includes(value) && row.sector === sector && row.subsector === value && hasDraft) {
+      setError("Save or clear the current offering before removing this subsector.");
+      return;
+    }
     if (subsectors[sector]?.includes(value) && rows.some(item => item.sector === sector && item.subsector === value)) {
       setError("Remove the saved offerings for this subsector before unchecking it.");
       return;
@@ -90,9 +109,9 @@ export default function CompanyRegistrationWizard({ children, submit }: { childr
     {rows.map((entry, index) => <li key={index}>
       <strong>{entry.sector} › {entry.subsector} › {entry.offering}</strong>
       <span>{[entry.kind, ...entry.roles, entry.breed, entry.coverage].filter(Boolean).join(" · ")}</span>
-      {step === 2 && <div className="company-wizard-actions">
-        <button type="button" onClick={() => {setRow(entry); setEdit(index); if (offeringEditor.current) offeringEditor.current.open = true;}}>Edit</button>
-        <button type="button" onClick={() => {setRow(entry); setEdit(null); if (offeringEditor.current) offeringEditor.current.open = true;}}>Duplicate</button>
+      {step === 1 && <div className="company-wizard-actions">
+        <button type="button" onClick={() => {setRow(entry); setEdit(index);}}>Edit</button>
+        <button type="button" onClick={() => {setRow(entry); setEdit(null);}}>Duplicate</button>
         <button type="button" onClick={() => {
           setRows(rows.filter((_, position) => position !== index));
           if (edit !== null) {setEdit(null); setRow({...empty, sector: row.sector, subsector: row.subsector});}
@@ -100,6 +119,45 @@ export default function CompanyRegistrationWizard({ children, submit }: { childr
       </div>}
     </li>)}
   </ul>;
+
+  const editor = <section aria-label={`${row.sector} ${row.kind.toLowerCase()} editor`}>
+      <h3>{row.sector} {row.kind === "Product" ? "products" : "services"}</h3>
+      <div className="form-grid">
+        <label>Applies to subsector<select value={row.subsector} onChange={e => setRow({...row, subsector: e.target.value})}>
+          <option value="" disabled>Choose a subsector</option>
+          {(subsectors[row.sector] ?? []).map(value => <option key={value}>{value}</option>)}
+        </select></label>
+      </div>
+      <fieldset><legend>Choose one {row.kind.toLowerCase()} per entry</legend>
+        {Object.entries(registrationOfferings[row.kind]).map(([group, options]) => <details key={group}>
+          <summary>{group}</summary>
+          <div className="service-checkbox-grid">{(options as readonly string[]).map(value => <label key={value} className="checkbox-line">
+            <input type="checkbox" checked={row.offering === value}
+              onChange={() => setRow({...row, offering: row.offering === value ? "" : value})} />{value}
+          </label>)}</div>
+        </details>)}
+        <details><summary>Other {row.kind.toLowerCase()}</summary>
+          <label>Custom offering name<input value={Object.values(registrationOfferings[row.kind]).some(options => (options as readonly string[]).includes(row.offering)) ? "" : row.offering}
+            maxLength={100} onChange={e => setRow({...row, offering: e.target.value})} /></label>
+        </details>
+      </fieldset>
+      {row.offering && <p>Selected offering: <strong>{row.offering}</strong></p>}
+      <fieldset><legend>Business activities for this offering</legend><div className="service-checkbox-grid">
+        {(row.kind === "Product" ? productRoles : serviceRoles).map(role => <label className="checkbox-line" key={role}>
+          <input type="checkbox" checked={row.roles.includes(role)} onChange={() => setRow({...row, roles: toggle(row.roles, role)})} />{role}
+        </label>)}
+      </div></fieldset>
+      <div className="form-grid">
+        <label>Breed or strain (optional)<input value={row.breed} maxLength={100} onChange={e => setRow({...row, breed: e.target.value})} /></label>
+        <label>Markets or service coverage (optional)<input value={row.coverage} maxLength={100} onChange={e => setRow({...row, coverage: e.target.value})} /></label>
+      </div>
+      <button className="button button-secondary" type="button" onClick={saveRow}>{edit === null ? "Add offering" : "Save changes"}</button>
+      <button className="button button-secondary" type="button" onClick={() => {
+        setRow(empty);
+        setEdit(null);
+        setError("");
+      }}>Clear current entry</button>
+  </section>;
 
   return <div className="company-registration-wizard">
     <ol className="company-wizard-steps" aria-label="Registration steps">
@@ -127,10 +185,16 @@ export default function CompanyRegistrationWizard({ children, submit }: { childr
         <label>Sector name<input value={customSector} maxLength={80} onChange={e => setCustomSector(e.target.value)} /></label>
         <button type="button" onClick={() => addCustom()}>Add another sector</button>
       </details>
-      {sectors.map(sector => <fieldset key={sector}>
+      {sectors.map(sector => {
+        const options = [...(Object.hasOwn(registrationSectors, sector) ? registrationSectors[sector] : []), ...(customSubsectors[sector] ?? [])];
+        return <fieldset key={sector}>
         <legend>{sector} subsectors</legend>
+        {options.length > 0 && <button className="button button-secondary" type="button" onClick={() => {
+          setSubsectors(prev => ({...prev, [sector]: [...new Set([...(prev[sector] ?? []), ...options])]}));
+          setError("");
+        }}>Select all {sector} subsectors</button>}
         <div className="service-checkbox-grid">
-          {[...(Object.hasOwn(registrationSectors, sector) ? registrationSectors[sector] : []), ...(customSubsectors[sector] ?? [])].map(value => <label className="checkbox-line" key={value}>
+          {options.map(value => <label className="checkbox-line" key={value}>
             <input type="checkbox" checked={subsectors[sector]?.includes(value) ?? false} onChange={() => changeSubsector(sector, value)} />{value}
           </label>)}
         </div>
@@ -139,74 +203,39 @@ export default function CompanyRegistrationWizard({ children, submit }: { childr
             onChange={e => setCustom(prev => ({...prev, [sector]: e.target.value}))} /></label>
           <button className="button button-secondary" type="button" onClick={() => addCustom(sector)}>Add another subsector</button>
         </details>
-      </fieldset>)}
+        {(subsectors[sector]?.length ?? 0) > 0 && <>
+          <div className="company-wizard-actions">
+            <button className="button button-secondary" type="button" onClick={() => openOffering(sector, "Product")}>Add {sector} product</button>
+            <button className="button button-secondary" type="button" onClick={() => openOffering(sector, "Service")}>Add {sector} service</button>
+          </div>
+          <p className="form-help">Optional details for the selected subsectors.</p>
+        </>}
+        {row.sector === sector && editor}
+      </fieldset>;
+      })}
+      {summary}
       <button type="button" className="button button-secondary" onClick={() => go(0)}>Back</button>
       <button className="button button-primary" type="button" onClick={() => {
         if (!parseRegistrationSectorSelection(sectorSelection)) {
           setError("Choose at least one subsector for every selected sector.");
           return;
         }
-        if (!sectors.includes(row.sector) || !subsectors[row.sector]?.includes(row.subsector)) {
-          setRow({...empty, sector: sectors[0], subsector: subsectors[sectors[0]][0]});
-        }
+        if (hasDraft) { setError("Save or clear the current offering before reviewing."); return; }
         go(2);
-      }}>Continue to optional details</button>
+      }}>Continue to review</button>
     </section>}
-    {step === 2 && <section aria-label="Products and services">
-      <p>Products and services are optional. You can send verification with your basic company and sector information.</p>
-      <details ref={offeringEditor}><summary>Add a product or service</summary>
-      <div className="form-grid">
-        <label>Sector<select value={row.sector} onChange={e => setRow({...row, sector: e.target.value, subsector: subsectors[e.target.value][0]})}>
-          {sectors.map(sector => <option key={sector}>{sector}</option>)}
-        </select></label>
-        <label>Subsector<select value={row.subsector} onChange={e => setRow({...row, subsector: e.target.value})}>
-          {(subsectors[row.sector] ?? []).map(value => <option key={value}>{value}</option>)}
-        </select></label>
-      </div>
-      <fieldset><legend>Offering type</legend><div className="service-checkbox-grid">
-        {(["Product", "Service"] as const).map(kind => <label className="checkbox-line" key={kind}>
-          <input type="radio" name="company_offering_editor_kind" checked={row.kind === kind}
-            onChange={() => setRow({...row, kind, offering: "", roles: []})} />{kind}
-        </label>)}
-      </div></fieldset>
-      <fieldset><legend>Choose one {row.kind.toLowerCase()} per entry</legend>
-        {Object.entries(registrationOfferings[row.kind]).map(([group, options]) => <details key={group}>
-          <summary>{group}</summary>
-          <div className="service-checkbox-grid">{(options as readonly string[]).map(value => <label key={value} className="checkbox-line">
-            <input type="checkbox" checked={row.offering === value}
-              onChange={() => setRow({...row, offering: row.offering === value ? "" : value})} />{value}
-          </label>)}</div>
-        </details>)}
-        <details><summary>Other {row.kind.toLowerCase()}</summary>
-          <label>Custom offering name<input value={Object.values(registrationOfferings[row.kind]).some(options => (options as readonly string[]).includes(row.offering)) ? "" : row.offering}
-            maxLength={100} onChange={e => setRow({...row, offering: e.target.value})} /></label>
-        </details>
-      </fieldset>
-      {row.offering && <p>Selected offering: <strong>{row.offering}</strong></p>}
-      <fieldset><legend>Business activities for this offering</legend><div className="service-checkbox-grid">
-        {(row.kind === "Product" ? productRoles : serviceRoles).map(role => <label className="checkbox-line" key={role}>
-          <input type="checkbox" checked={row.roles.includes(role)} onChange={() => setRow({...row, roles: toggle(row.roles, role)})} />{role}
-        </label>)}
-      </div></fieldset>
-      <div className="form-grid">
-        <label>Breed or strain (optional)<input value={row.breed} maxLength={100} onChange={e => setRow({...row, breed: e.target.value})} /></label>
-        <label>Markets or service coverage (optional)<input value={row.coverage} maxLength={100} onChange={e => setRow({...row, coverage: e.target.value})} /></label>
-      </div>
-      <button className="button button-secondary" type="button" onClick={saveRow}>{edit === null ? "Add offering" : "Save changes"}</button>
-      <button className="button button-secondary" type="button" onClick={() => {
-        setRow({...empty, sector: row.sector, subsector: row.subsector});
-        setEdit(null);
-        setError("");
-      }}>Clear current entry</button>
-      </details>
+    {step === 2 && <section aria-label="Review and verification">
+      <h3>Selected sectors and subsectors</h3>
+      <ul className="company-wizard-summary">
+        {sectors.map(sector => <li key={sector}><strong>{sector}</strong><span>{subsectors[sector].join(", ")}</span></li>)}
+      </ul>
+      {rows.length > 0 && <h3>Saved products and services</h3>}
       {summary}
       <input type="hidden" name="company_sector_selection" value={sectorSelection} />
       <input type="hidden" name="company_segments" value={rows.length ? JSON.stringify(rows) : ""} />
       <div className="company-wizard-actions">
         <button type="button" className="button button-secondary" onClick={() => go(1)}>Back</button>
-        {edit === null && !row.offering.trim() && !row.roles.length && !row.breed.trim() && !row.coverage.trim()
-          ? submit
-          : <p className="form-help">Save your current entry or clear it to send verification.</p>}
+        {submit}
       </div>
     </section>}
   </div>;
