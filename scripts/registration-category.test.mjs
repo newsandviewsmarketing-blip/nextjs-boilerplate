@@ -517,7 +517,7 @@ test("company registration accepts ordered sectors and subsectors without option
   const result = validate(form,"company","");
   assert.equal(result.error,undefined);
   assert.deepEqual(JSON.parse(result.data.company_sector_selection),selection);
-  assert.deepEqual(result.data.industry_sectors,["Dairy","Poultry"]);
+  assert.deepEqual(Array.from(result.data.industry_sectors),["Dairy","Poultry"]);
   assert.equal(result.data.company_segments,undefined);
   form.set("company_segments",JSON.stringify([{sector:"Dairy",subsector:"Dairy Buffalo",kind:"Product",offering:"Semen",roles:["Importer"],breed:"",coverage:""}]));
   assert.ok(validate(form,"company","").error);
