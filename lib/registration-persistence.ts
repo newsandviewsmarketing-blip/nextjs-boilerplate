@@ -1,3 +1,4 @@
+import { parseRegistrationSegments } from "@/lib/company-registration-segments";
 import {parseCompanyClassification} from "@/lib/company-classification";
 import {isPakistanLocationInProvince} from "@/lib/pakistan-locations";
 import {createClient} from "@/lib/supabase/server";
@@ -58,6 +59,13 @@ export async function persistRegisteredCategoryDetails(supabase:Db,userId:string
     categoryDetails.offer_veterinary_services=meta.offer_veterinary_services;
   // Preserve validated classification in the private pending registration only.
   // Canonical company assignment must occur through the approved company workflow.
+  if (role === "company" && meta.company_segments !== undefined) {
+    const segments = typeof meta.company_segments === "string" ? parseRegistrationSegments(meta.company_segments) : null;
+    if (!segments) return "Please check your company products and services before saving.";
+    categoryDetails.company_segments = JSON.stringify(segments);
+    categoryDetails.industry_sectors = [...new Set(segments.map(row => row.sector))];
+    categoryDetails.industry_sector = (categoryDetails.industry_sectors as string[])[0];
+  }
   if(role==="company" && meta.company_classification !== undefined && meta.company_classification !== ""){
     const raw=meta.company_classification;
     const classification=typeof raw==="string" ? parseCompanyClassification(raw) : null;

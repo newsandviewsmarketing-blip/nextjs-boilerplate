@@ -1,5 +1,4 @@
 "use client";
-import CompanyClassificationFields from "@/app/components/CompanyClassificationFields";
 import AwardingInstitutionField from "./AwardingInstitutionField";
 import { useRef, useState } from "react";
 import { PRACTICE_AREAS, SPECIALIZATIONS, PROFESSIONAL_CATEGORIES, VETERINARY_QUALIFICATIONS, ACADEMIC_QUALIFICATIONS, STUDENT_PROGRAMS_BY_TRACK } from "@/lib/registration-categories";
@@ -83,18 +82,7 @@ function QualificationField({ id, name, label, options, onChange }: {
 }
 
 
-const COMPANY_ACTIVITIES = [
-  "Veterinary Pharmaceuticals", "Veterinary Medicines", "Vaccines / Biologicals",
-  "Feed Manufacturing", "Feed Additives", "Animal Nutrition", "Poultry",
-  "Livestock / Dairy", "Aquaculture / Fisheries", "Pet Products / Services",
-  "Diagnostics / Laboratory", "Veterinary Equipment", "Distribution / Retail",
-  "Farm / Producer", "Research / Education", "Recruitment / HR",
-] as const;
-
 function CompanyRegistrationFields() {
-  const [selected,setSelected] = useState<string[]>([]);
-  const [custom,setCustom] = useState("");
-  const activities = [...selected, ...(custom.trim() ? [custom.trim()] : [])];
   return <>
     <div><label htmlFor="company-name">Registered company name *</label>
       <input id="company-name" name="organization_name" required maxLength={180}
@@ -102,27 +90,6 @@ function CompanyRegistrationFields() {
     <div><label htmlFor="company-reg">Registration / NTN number (optional)</label>
       <input id="company-reg" name="company_registration_number" maxLength={180}
         placeholder="Official registration or NTN"/></div>
-    <fieldset className="form-span-2 vc-company-activities">
-      <legend>Company business activities *</legend>
-      <p className="form-help">Select all relevant activities. Your company can later manage jobs, products and services from one account.</p>
-      <div className="service-checkbox-grid">
-        {COMPANY_ACTIVITIES.map(activity => <label className="checkbox-line" key={activity}>
-          <input type="checkbox" checked={selected.includes(activity)}
-            onChange={event=>setSelected(current=>event.target.checked
-              ? [...current,activity] : current.filter(item=>item!==activity))}/>
-          {activity}
-        </label>)}
-      </div>
-      <label htmlFor="company-activity-other">Other business activity (optional)</label>
-      <input id="company-activity-other" maxLength={100} value={custom}
-        onChange={event=>setCustom(event.target.value)} placeholder="Specify another activity"/>
-      <input type="hidden" name="company_type" value={activities[0] ?? ""}/>
-      <input type="hidden" name="industry_sector" value={activities[0] ?? ""}/>
-      {activities.map(activity=><input type="hidden" name="company_types" value={activity} key={"type-"+activity}/>)}
-      {activities.map(activity=><input type="hidden" name="industry_sectors" value={activity} key={"sector-"+activity}/>)}
-      <small>At least one activity is required. Management contacts are added after registration.</small>
-    </fieldset>
-    <CompanyClassificationFields/>
   </>;
 }
 

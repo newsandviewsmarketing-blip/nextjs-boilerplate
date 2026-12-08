@@ -434,12 +434,14 @@ test("registration evidence follows one veterinarian-only PVMC policy without re
 
 
 test("Company classification is wired through registration validation and private persistence",()=>{
- const fields=read("app/register/RegistrationDetails.tsx");
- const component=read("app/components/CompanyClassificationFields.tsx");
+ const fields=read("app/register/page.tsx");
+ const component=read("app/register/CompanyRegistrationWizard.tsx");
  const gate=read("lib/registration-categories.ts");
  const persist=read("lib/registration-persistence.ts");
- assert.ok(fields.includes("<CompanyClassificationFields/>"));
- assert.ok(component.includes('name="company_classification"'));
+ assert.ok(fields.includes("<CompanyRegistrationWizard"));
+ assert.ok(component.includes('name="company_segments"'));
+ assert.ok(gate.includes("parseRegistrationSegments(segmentRaw)"));
+ assert.ok(persist.includes("categoryDetails.company_segments = JSON.stringify(segments)"));
  assert.ok(gate.includes("parseCompanyClassification(classificationRaw)"));
  assert.ok(persist.includes("parseCompanyClassification(raw)"));
  assert.ok(persist.includes("categoryDetails.industry_sectors=classification.map(row=>row.sector)"));
@@ -495,4 +497,13 @@ test("Customer appointments and calendar are scoped to the signed-in requester",
  assert.match(appointments,/appointmentQuery\(\)\.gte/);
  assert.match(appointments,/!customerView && a\.veterinarian_user_id === identity\.userId/);
  assert.match(actions,/customerView && action !== "cancel"/);
+});
+
+test("company offerings retain their specific sector, subsector and activities", async () => {
+  const { parseRegistrationSegments } = await import("../lib/company-registration-segments.ts");
+  const poultry = {sector:"Poultry",subsector:"General Poultry",kind:"Product",offering:"Feed Enzymes",roles:["Importer","Distributor"],breed:"",coverage:""};
+  const dairy = {sector:"Dairy",subsector:"Dairy Cattle",kind:"Service",offering:"IVF",roles:["Service Provider"],breed:"Jersey",coverage:"Punjab"};
+  assert.deepEqual(parseRegistrationSegments(JSON.stringify([poultry,dairy])),[poultry,dairy]);
+  assert.equal(parseRegistrationSegments(JSON.stringify([poultry,{...poultry,roles:["Exporter"]}])),null);
+  assert.equal(parseRegistrationSegments(JSON.stringify([{...dairy,roles:["Importer"]}])),null);
 });
