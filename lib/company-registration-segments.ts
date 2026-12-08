@@ -12,8 +12,10 @@ export const registrationSectors: Record<string, readonly string[]> = {
 
 export const registrationOfferings = {
   Product: {
-    "Feed & Nutrition": ["Complete Feed", "Feed Ingredients", "Premixes", "Feed Enzymes", "Mineral Supplements", "Nutraceuticals", "Aquafeed"],
-    "Animal Health": ["Veterinary Medicines", "Antibiotics", "Vaccines", "Biologicals", "Disinfectants", "Diagnostic Kits"],
+    "Feed & Nutrition": ["Complete Feed", "Feed Ingredients", "Premixes", "Feed Additives", "Feed Enzymes", "Mineral Supplements", "Nutraceuticals", "Aquafeed"],
+    "Vaccines & Biologicals": ["Vaccines", "Biologicals"],
+    "Veterinary Medicines": ["Veterinary Medicines", "Antibiotics"],
+    "Biosecurity & Diagnostics": ["Disinfectants", "Diagnostic Kits"],
     "Genetics & Breeding": ["Semen", "Embryos", "Breeding Stock", "Hatching Eggs", "Day-old Chicks"],
     "Farming & Food": ["Live Birds", "Table Eggs", "Raw Milk", "Fresh Fish", "Packaged Eggs", "Processed Poultry", "Pasteurized Milk", "Dairy Products"],
     "Equipment & Plants": ["Poultry Equipment", "Incubators", "Milking Machines", "Bulk Milk Coolers", "Dairy Processing Plants", "Feed Mill Machinery", "Aquaculture Equipment", "Farm Buildings"],
@@ -21,7 +23,7 @@ export const registrationOfferings = {
   Service: {
     "Genetics & Reproduction": ["Artificial Insemination", "IVF", "Embryo Transfer", "Breeding Consultancy", "Contract Hatching", "Hatchery Management"],
     "Farming & Nutrition": ["Feed Formulation", "Ration Balancing", "Nutrition Consultancy", "Contract Growing", "Farm Management", "Flock Monitoring"],
-    "Veterinary & Laboratory": ["Veterinary Consultation", "Vaccination Services", "Laboratory Testing", "Biosecurity Services"],
+    "Veterinary & Laboratory": ["Veterinary Treatment", "Veterinary Consultation", "Vaccination Services", "Laboratory Testing", "Biosecurity Services"],
     "Processing & Technical": ["Contract Processing", "Grading & Packing", "Cold Chain", "Installation", "Maintenance", "Farm Design & Construction", "Training", "Farm Software"],
   },
 } as const;
