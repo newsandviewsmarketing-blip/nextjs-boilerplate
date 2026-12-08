@@ -1,4 +1,4 @@
-import { parseRegistrationSegments, parseRegistrationSectorSelection } from "@/lib/company-registration-segments";
+import { companyBusinessNatures, parseCompanyBusinessBasics, parseRegistrationSegments, parseRegistrationSectorSelection } from "@/lib/company-registration-segments";
 import {parseCompanyClassification} from "@/lib/company-classification";
 import {registrationInstitution} from "@/lib/registration-institutions";
 import { isPakistanLocation, isPakistanLocationInProvince, PAKISTAN_PROVINCES } from "@/lib/pakistan-locations";
@@ -168,6 +168,15 @@ export function registrationExtraFields(form:FormData,role:string,intent:string)
   }else if(role==="company"){
     if(!required("organization_name",180))return {error:"Company name is required.",data:{}};
     if(!capture("company_registration_number",180))return {error:"Invalid registration / NTN number.",data:{}};
+    const basicsRaw = field(form, "company_business_basics");
+    if (basicsRaw) {
+      const basics = parseCompanyBusinessBasics(basicsRaw);
+      const types = [...new Set(values(form, "company_types"))];
+      if (!basics || !types.length || types.some(type => !(companyBusinessNatures as readonly string[]).includes(type)))
+        return {error:"Check your business types and sectors.",data:{}};
+      return {data:{...data, company_business_basics:JSON.stringify(basics), company_type:types[0],
+        company_types:types, industry_sector:basics[0].sector, industry_sectors:basics.map(row=>row.sector)}};
+    }
     const selectionRaw=field(form,"company_sector_selection");
     const segmentRaw=field(form,"company_segments");
     if(selectionRaw || segmentRaw){

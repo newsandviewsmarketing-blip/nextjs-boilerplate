@@ -1,4 +1,4 @@
-import { parseRegistrationSegments, parseRegistrationSectorSelection } from "@/lib/company-registration-segments";
+import { parseCompanyBusinessBasics, parseRegistrationSegments, parseRegistrationSectorSelection } from "@/lib/company-registration-segments";
 import {parseCompanyClassification} from "@/lib/company-classification";
 import {isPakistanLocationInProvince} from "@/lib/pakistan-locations";
 import {createClient} from "@/lib/supabase/server";
@@ -80,6 +80,13 @@ export async function persistRegisteredCategoryDetails(supabase:Db,userId:string
     categoryDetails.company_classification=JSON.stringify(classification);
     categoryDetails.industry_sector=classification[0].sector;
     categoryDetails.industry_sectors=classification.map(row=>row.sector);
+  }
+  if (role === "company" && meta.company_business_basics !== undefined) {
+    const basics = typeof meta.company_business_basics === "string" ? parseCompanyBusinessBasics(meta.company_business_basics) : null;
+    if (!basics) return "Please check your business sectors and categories before saving.";
+    categoryDetails.company_business_basics = JSON.stringify(basics);
+    categoryDetails.industry_sectors = basics.map(row => row.sector);
+    categoryDetails.industry_sector = basics[0].sector;
   }
   // Resolve sector/specialization canonical IDs using trusted active master data.
   // Names are retained for backward compatibility; no user-supplied ID is trusted.

@@ -439,7 +439,7 @@ test("Company classification is wired through registration validation and privat
  const gate=read("lib/registration-categories.ts");
  const persist=read("lib/registration-persistence.ts");
  assert.ok(fields.includes("<CompanyRegistrationWizard"));
- assert.ok(component.includes('name="company_segments"'));
+ assert.ok(component.includes('name="company_business_basics"'));
  assert.ok(gate.includes("parseRegistrationSegments(segmentRaw)"));
  assert.ok(persist.includes("categoryDetails.company_segments = JSON.stringify(segments)"));
  assert.ok(gate.includes("parseCompanyClassification(classificationRaw)"));
@@ -520,5 +520,28 @@ test("company registration accepts ordered sectors and subsectors without option
   assert.deepEqual(Array.from(result.data.industry_sectors),["Dairy","Poultry"]);
   assert.equal(result.data.company_segments,undefined);
   form.set("company_segments",JSON.stringify([{sector:"Dairy",subsector:"Dairy Buffalo",kind:"Product",offering:"Semen",roles:["Importer"],breed:"",coverage:""}]));
+  assert.ok(validate(form,"company","").error);
+});
+
+
+test("company registration accepts basic business types and ordered sectors without subsectors", async () => {
+  const {validate} = await registrationModules();
+  const form = registrationForm();
+  form.set("organization_name", "Example Animal Health");
+  form.append("company_types", "Manufacturer");
+  form.append("company_types", "Distributor");
+  const basics = [
+    {sector:"Poultry", categories:["Feed Additives", "Vaccines"]},
+    {sector:"Dairy", categories:["Feed Additives", "Veterinary Treatment"]},
+    {sector:"Livestock", categories:[]},
+  ];
+  form.set("company_business_basics", JSON.stringify(basics));
+  const result = validate(form,"company","");
+  assert.equal(result.error, undefined);
+  assert.deepEqual(Array.from(result.data.industry_sectors), ["Poultry", "Dairy", "Livestock"]);
+  assert.deepEqual(Array.from(result.data.company_types), ["Manufacturer", "Distributor"]);
+  assert.deepEqual(JSON.parse(result.data.company_business_basics), basics);
+  basics[0].categories.push("Invalid category");
+  form.set("company_business_basics", JSON.stringify(basics));
   assert.ok(validate(form,"company","").error);
 });
