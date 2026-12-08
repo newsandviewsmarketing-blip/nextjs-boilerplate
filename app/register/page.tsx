@@ -5,6 +5,7 @@ import FormMessage from "../components/FormMessage";
 import FormSubmitButton from "../components/FormSubmitButton";
 import { requestRegistrationOtpAction } from "../auth/actions";
 import { isAllowedSelfRegistrationRole } from "@/lib/auth";
+import CompanyRegistrationWizard from "./CompanyRegistrationWizard";
 import RegistrationDetails, { PakistanCityField } from "./RegistrationDetails";
 
 const roles = [
@@ -62,6 +63,18 @@ export default async function RegisterPage({
       : "";
 
   const choosingProvider = !selectedRole && params.path === "provider";
+
+  const registrationFields = selectedRole ? <>
+    <div className="form-grid">
+      <div><label htmlFor="full_name">{clinicIntent?"Clinic owner / authorized representative *":selectedRole === "company"?"Authorized company representative *":"Full name *"}</label><input id="full_name" name="full_name" autoComplete="name" required maxLength={120}/></div>
+      <div><label htmlFor="email">{selectedRole === "company" && !clinicIntent ? "Official company email (registration & verification) *" : "Email address *"}</label><input id="email" name="email" type="email" autoComplete="email" required maxLength={254}/></div>
+      <div><label htmlFor="phone">Phone number</label><input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={35}/></div>
+      <PakistanCityField id="city" name="city" label="City / town *" required singleInput={selectedRole === "company" && !clinicIntent}/>
+      <RegistrationDetails role={selectedRole} clinic={clinicIntent} key={clinicIntent ? "clinic" : selectedRole}/>
+    </div>
+    <p className="form-help">{selectedRole === "user" ? "After email verification, add your customer profile photo privately and submit for review." : "After email verification, upload only the private documents requested for your category. They are not shown on public profiles."}</p>
+  </> : null;
+  const registrationSubmit = <FormSubmitButton pendingLabel="Requesting email...">Send verification email</FormSubmitButton>;
 
   return (
     <main>
@@ -141,15 +154,9 @@ export default async function RegisterPage({
             <p className="form-help"><strong>Registration and verification fee: PKR 0. Free of cost.</strong> No payment is required. After email verification, sign in with the same email to resume your saved application.</p>
             <input type="hidden" name="role" value={selectedRole}/>
             {clinicIntent&&<input type="hidden" name="registration_intent" value="clinic"/>}
-            <div className="form-grid">
-              <div><label htmlFor="full_name">{clinicIntent?"Clinic owner / authorized representative *":selectedRole === "company"?"Authorized company representative *":"Full name *"}</label><input id="full_name" name="full_name" autoComplete="name" required maxLength={120}/></div>
-              <div><label htmlFor="email">{selectedRole === "company" && !clinicIntent ? "Official company email (registration & verification) *" : "Email address *"}</label><input id="email" name="email" type="email" autoComplete="email" required maxLength={254}/></div>
-              <div><label htmlFor="phone">Phone number</label><input id="phone" name="phone" type="tel" autoComplete="tel" maxLength={35}/></div>
-              <PakistanCityField id="city" name="city" label="City / town *" required singleInput={selectedRole === "company" && !clinicIntent}/>
-              <RegistrationDetails role={selectedRole} clinic={clinicIntent} key={clinicIntent ? "clinic" : selectedRole}/>
-            </div>
-            <p className="form-help">{selectedRole === "user" ? "After email verification, add your customer profile photo privately and submit for review." : "After email verification, upload only the private documents requested for your category. They are not shown on public profiles."}</p>
-            <FormSubmitButton pendingLabel="Requesting email...">Send verification email</FormSubmitButton>
+            {selectedRole === "company" && !clinicIntent
+              ? <CompanyRegistrationWizard submit={registrationSubmit}>{registrationFields}</CompanyRegistrationWizard>
+              : <>{registrationFields}{registrationSubmit}</>}
           </form>}
 
           <p className="center-note">
