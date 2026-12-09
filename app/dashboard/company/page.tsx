@@ -1,4 +1,5 @@
 import "./company-workspace-tabs.css";
+import CompanyEditorAssignments,{type EditorTask} from "@/app/components/CompanyEditorAssignments";
 import CompanyProfileSaveForm from "./CompanyProfileSaveForm";
 import { companyBusinessNatures, parseCompanyBusinessBasics } from "@/lib/company-registration-segments";
 import JobCompensationFields from "@/app/components/JobCompensationFields";
@@ -129,7 +130,7 @@ export default async function CompanyDashboardPage({
   searchParams: Promise<{ error?: string; message?: string; submitted?: string; company?: string; tab?: string; view?: string }>;
 }) {
   const params = await searchParams;
-  const { supabase, workspace, workspaces } = await getCurrentCompanyWorkspace(params.company);
+  const { identity, supabase, workspace, workspaces } = await getCurrentCompanyWorkspace(params.company);
 
   const canManageCompany = workspaceHasPermission(workspace, "company.manage");
   const canViewPrivateCompany = workspaceHasPermission(
@@ -307,7 +308,10 @@ export default async function CompanyDashboardPage({
     canManageApplicants ||
     canManageMembers;
 
-  const tabs = [{id:"overview",label:"Overview",allowed:true},{id:"profile",label:"Company profile",allowed:canManageCompany},{id:"products",label:"Products",allowed:canManageProducts},{id:"jobs",label:"Jobs",allowed:canManageJobs},{id:"inquiries",label:"Inquiries",allowed:canManageProducts},{id:"applications",label:"Applicants",allowed:canManageApplicants},{id:"team",label:"Team & access",allowed:canManageMembers}].filter(t=>t.allowed);
+  const assignmentAccess=canManageCompany&&canManageMembers ? await supabase.rpc("can_assign_company_editor",{p_company:workspace.company_id}) : null;
+  const canAssign=assignmentAccess?.data===true;
+  const assignments=canAssign&&params.tab==="editor" ? await supabase.from("company_editor_assignments").select("id,company_id,assignee_id,section,title,draft,status,review_note,updated_at").eq("company_id",workspace.company_id).order("updated_at",{ascending:false}).limit(100) : null;
+  const tabs = [{id:"overview",label:"Overview",allowed:true},{id:"profile",label:"Company profile",allowed:canManageCompany},{id:"products",label:"Products",allowed:canManageProducts},{id:"jobs",label:"Jobs",allowed:canManageJobs},{id:"inquiries",label:"Inquiries",allowed:canManageProducts},{id:"applications",label:"Applicants",allowed:canManageApplicants},{id:"editor",label:"Editorial assignments",allowed:canAssign},{id:"team",label:"Team & access",allowed:canManageMembers}].filter(t=>t.allowed);
   const activeTab = tabs.some(t=>t.id===params.tab) ? params.tab : "overview";
   const tabHref=(tab:string,view?:string)=>`/dashboard/company?${new URLSearchParams({company:workspace.company_id,tab,...(view?{view}:{})}).toString()}`;
   const addView=params.view==="add";
@@ -669,6 +673,8 @@ export default async function CompanyDashboardPage({
           )}
 
 
+          {activeTab==="editor"&&canAssign&&(assignments?.error?<p role="alert">Assignments unavailable. Please retry.</p>:<CompanyEditorAssignments tasks={(assignments?.data??[]) as EditorTask[]} companyId={workspace.company_id} userId={identity.userId} canAssign/>)}
+          <div className="management-links"><Link href="/dashboard/company-editor">My assigned editorial work</Link></div>
           {activeTab==="team" && canManageMembers && (
             <div className="backend-form-card">
               <div className="section-heading">
