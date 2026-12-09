@@ -19,3 +19,14 @@ test("workspace actions retain company and section after submit",()=>{
  for(const tab of ["products","jobs","inquiries"])assert.ok(actions.includes("workspaceMessage(workspace.company_id,\""+tab+"\""));
  assert.ok(actions.includes("&tab=profile"));
 });
+
+test("responsive dashboard figures are database-linked and accessible",()=>{
+ const css=readFileSync("app/dashboard/company/company-workspace-tabs.css","utf8");
+ assert.match(page,/count:"exact",head:true/);
+ for(const metric of ["totalProducts","approvedProducts","totalInquiries","totalJobs","totalApplications"])assert.ok(page.includes(metric+'.toLocaleString("en-PK")'));
+ assert.match(page,/<progress value=\{Math.min\(approvedProducts,totalProducts\)\}/);
+ assert.match(css,/repeat\(3,minmax\(0,1fr\)\)/);
+ assert.match(css,/@media\(max-width:600px\)/);
+ assert.match(css,/min-height:44px/);
+ assert.match(css,/grid-template-columns:minmax\(0,1fr\)/);
+});
