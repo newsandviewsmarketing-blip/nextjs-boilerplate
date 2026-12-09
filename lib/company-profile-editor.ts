@@ -71,7 +71,7 @@ export function companyPresentationFromForm(form: FormData): CompanyPresentation
   for (const key of ["brand_primary","brand_secondary"] as const) {
     const value=field(form,key,7);
     if(value && !/^#[0-9a-f]{6}$/i.test(value)) throw new Error("Invalid brand colour.");
-    if(value) result[key]=value;
+    if(form.has(key)) result[key]=value;
   }
   const font=field(form,"brand_font",10);
   if(font==="system"||font==="serif") result.brand_font=font;
