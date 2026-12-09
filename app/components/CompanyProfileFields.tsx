@@ -33,7 +33,7 @@ const contactFields: Array<{ key:keyof ManagementContact; label:string; placehol
 
 export default function CompanyProfileFields({mode,initial,presentation,contacts:initialContacts=[],businessBasics}:Props) {
   const isCreate = mode === "admin-create";
-  const tabbed=mode==="company-edit";
+  const tabbed=mode!=="admin-create";
   const [profileTab,setProfileTab]=useState("identity");
   const sections=[["identity","Company information"],["business","Business & sectors"],["online","Online presence"],["story","Introduction & branding"],["management","Private management"]];
   const isAdmin = mode !== "company-edit";

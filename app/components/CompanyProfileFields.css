@@ -71,3 +71,5 @@
 .vc-public-company .section.compact-section{padding-block:28px}
 .vc-public-company .site-header{position:relative;top:auto}
 @media(max-width:768px){.vc-public-company .company-profile-hero{gap:15px;align-items:flex-start}.vc-public-company .company-contact-grid{grid-template-columns:1fr}.vc-public-company .vc-company-story{padding:14px;font-size:16px}.vc-public-company .profile-chips span{font-size:12px}}
+
+.vc-company-editor .vc-profile-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.vc-company-editor .vc-profile-tabs button{min-height:44px;border:1px solid #dce3eb;border-radius:8px;background:white;color:#17365b;padding:8px 12px;cursor:pointer}.vc-company-editor .vc-profile-tabs button[aria-pressed=true]{background:#17365b;color:white}.vc-company-editor .vc-profile-panel[hidden]{display:none!important}@media(max-width:600px){.vc-company-editor .vc-profile-tabs button{flex:1 1 45%;white-space:normal}}

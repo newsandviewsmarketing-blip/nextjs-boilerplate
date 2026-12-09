@@ -4,7 +4,7 @@ import SiteHeader from "../../../../components/SiteHeader";
 import SiteFooter from "../../../../components/SiteFooter";
 import FormMessage from "../../../../components/FormMessage";
 import FormSubmitButton from "../../../../components/FormSubmitButton";
-import { productCategories } from "@/lib/marketplace";
+import ProductEditorFields from "../../../../components/ProductEditorFields";
 import { updateProductAction } from "../../actions";
 import {
   getCurrentCompanyWorkspace,
@@ -49,10 +49,6 @@ type ProductEditRow = {
   verification_status: string;
   rejection_reason: string | null;
 };
-
-function csv(items: string[] | null) {
-  return (items ?? []).join(", ");
-}
 
 export default async function CompanyProductEditPage({
   params,
@@ -134,40 +130,7 @@ export default async function CompanyProductEditPage({
               <h2>Edit product information.</h2>
               <p>Material changes may return an approved record to review.</p>
             </div>
-            <div className="form-grid">
-              <div><label htmlFor="product_name">Product name</label><input id="product_name" name="product_name" required defaultValue={row.product_name} /></div>
-              <div><label htmlFor="category">Category</label><select id="category" name="category" required defaultValue={row.category}>{productCategories.map((category) => <option key={category}>{category}</option>)}</select></div>
-              <div><label htmlFor="brand_name">Brand</label><input id="brand_name" name="brand_name" defaultValue={row.brand_name ?? ""} /></div>
-              <div><label htmlFor="generic_name">Generic name</label><input id="generic_name" name="generic_name" defaultValue={row.generic_name ?? ""} /></div>
-              <div><label htmlFor="product_code">Product code / SKU</label><input id="product_code" name="product_code" defaultValue={row.product_code ?? ""} /></div>
-              <div><label htmlFor="subclass">Product subclass</label><input id="subclass" name="subclass" defaultValue={row.subclass ?? ""} /></div>
-              <div><label htmlFor="therapeutic_class">Therapeutic / functional class</label><input id="therapeutic_class" name="therapeutic_class" defaultValue={row.therapeutic_class ?? ""} /></div>
-              <div><label htmlFor="sectors">Sectors</label><input id="sectors" name="sectors" defaultValue={csv(row.sectors)} /></div>
-              <div><label htmlFor="species">Species</label><input id="species" name="species" defaultValue={csv(row.species)} /></div>
-              <div><label htmlFor="production_systems">Production systems</label><input id="production_systems" name="production_systems" defaultValue={csv(row.production_systems)} /></div>
-              <div><label htmlFor="use_areas">Disease / use areas</label><input id="use_areas" name="use_areas" defaultValue={csv(row.use_areas)} /></div>
-              <div><label htmlFor="routes">Routes</label><input id="routes" name="routes" defaultValue={csv(row.routes)} /></div>
-              <div><label htmlFor="dosage_form">Dosage / product form</label><input id="dosage_form" name="dosage_form" defaultValue={row.dosage_form ?? ""} /></div>
-              <div><label htmlFor="strength">Strength</label><input id="strength" name="strength" defaultValue={row.strength ?? ""} /></div>
-              <div><label htmlFor="pack_sizes">Pack sizes</label><input id="pack_sizes" name="pack_sizes" defaultValue={csv(row.pack_sizes)} /></div>
-              <div className="form-span-2"><label htmlFor="composition">Composition</label><textarea id="composition" name="composition" defaultValue={row.composition ?? ""} /></div>
-              <div className="form-span-2"><label htmlFor="indications">Indications / intended use</label><textarea id="indications" name="indications" defaultValue={row.indications ?? ""} /></div>
-              <div className="form-span-2"><label htmlFor="precautions">Precautions</label><textarea id="precautions" name="precautions" defaultValue={row.precautions ?? ""} /></div>
-              <div><label htmlFor="contraindications">Contraindications</label><textarea id="contraindications" name="contraindications" defaultValue={row.contraindications ?? ""} /></div>
-              <div><label htmlFor="warnings">Warnings</label><textarea id="warnings" name="warnings" defaultValue={row.warnings ?? ""} /></div>
-              <div><label htmlFor="meat_withdrawal">Meat withdrawal</label><input id="meat_withdrawal" name="meat_withdrawal" defaultValue={row.meat_withdrawal ?? ""} /></div>
-              <div><label htmlFor="milk_withdrawal">Milk withdrawal</label><input id="milk_withdrawal" name="milk_withdrawal" defaultValue={row.milk_withdrawal ?? ""} /></div>
-              <div><label htmlFor="egg_withdrawal">Egg withdrawal</label><input id="egg_withdrawal" name="egg_withdrawal" defaultValue={row.egg_withdrawal ?? ""} /></div>
-              <div className="form-span-2"><label htmlFor="description">Public description</label><textarea id="description" name="description" required defaultValue={row.description ?? ""} /></div>
-              <div className="form-span-2"><label htmlFor="storage_instructions">Storage instructions</label><input id="storage_instructions" name="storage_instructions" defaultValue={row.storage_instructions ?? ""} /></div>
-              <div><label htmlFor="temperature_range">Temperature range</label><input id="temperature_range" name="temperature_range" defaultValue={row.temperature_range ?? ""} /></div>
-              <div><label htmlFor="shelf_life">Shelf life</label><input id="shelf_life" name="shelf_life" defaultValue={row.shelf_life ?? ""} /></div>
-              <div><label htmlFor="country_of_origin">Country of origin</label><input id="country_of_origin" name="country_of_origin" defaultValue={row.country_of_origin ?? ""} /></div>
-              <label className="checkbox-line"><input type="checkbox" name="cold_chain" defaultChecked={row.cold_chain} /> Cold chain required</label>
-              <div><label htmlFor="regulatory_number">Regulatory reference</label><input id="regulatory_number" name="regulatory_number" defaultValue={regulatory?.registration_number ?? ""} /></div>
-              <div><label htmlFor="availability">Availability</label><input id="availability" name="availability" defaultValue={row.availability ?? ""} /></div>
-              <div className="form-span-2"><label htmlFor="image_url">Public image URL</label><input id="image_url" name="image_url" type="url" defaultValue={row.image_url ?? ""} /></div>
-            </div>
+            <ProductEditorFields product={{...row,regulatory_number:regulatory?.registration_number??null}}/>
             <FormSubmitButton pendingLabel="Saving and submitting changes...">
               Save and submit changes
             </FormSubmitButton>

@@ -1,4 +1,7 @@
 import "./company-workspace-tabs.css";
+import CompanyCatalogueTable from "@/app/components/CompanyCatalogueTable";
+import CompanyServiceOffers,{type ServiceOffer} from "@/app/components/CompanyServiceOffers";
+import CompanyEditorAssignments,{type EditorTask} from "@/app/components/CompanyEditorAssignments";
 import CompanyProfileSaveForm from "./CompanyProfileSaveForm";
 import { companyBusinessNatures, parseCompanyBusinessBasics } from "@/lib/company-registration-segments";
 import JobCompensationFields from "@/app/components/JobCompensationFields";
@@ -129,7 +132,7 @@ export default async function CompanyDashboardPage({
   searchParams: Promise<{ error?: string; message?: string; submitted?: string; company?: string; tab?: string; view?: string }>;
 }) {
   const params = await searchParams;
-  const { supabase, workspace, workspaces } = await getCurrentCompanyWorkspace(params.company);
+  const { identity, supabase, workspace, workspaces } = await getCurrentCompanyWorkspace(params.company);
 
   const canManageCompany = workspaceHasPermission(workspace, "company.manage");
   const canViewPrivateCompany = workspaceHasPermission(
@@ -307,7 +310,11 @@ export default async function CompanyDashboardPage({
     canManageApplicants ||
     canManageMembers;
 
-  const tabs = [{id:"overview",label:"Overview",allowed:true},{id:"profile",label:"Company profile",allowed:canManageCompany},{id:"products",label:"Products",allowed:canManageProducts},{id:"jobs",label:"Jobs",allowed:canManageJobs},{id:"inquiries",label:"Inquiries",allowed:canManageProducts},{id:"applications",label:"Applicants",allowed:canManageApplicants},{id:"team",label:"Team & access",allowed:canManageMembers}].filter(t=>t.allowed);
+  const assignmentAccess=canManageCompany&&canManageMembers ? await supabase.rpc("can_assign_company_editor",{p_company:workspace.company_id}) : null;
+  const canAssign=assignmentAccess?.data===true;
+  const assignments=canAssign&&params.tab==="editor" ? await supabase.from("company_editor_assignments").select("id,company_id,assignee_id,section,title,draft,status,review_note,updated_at").eq("company_id",workspace.company_id).order("updated_at",{ascending:false}).limit(100) : null;
+  const services=canAssign&&params.tab==="services"?await supabase.from("company_service_offers").select("id,name,category_label,description,coverage,status,review_note").eq("company_id",workspace.company_id).order("updated_at",{ascending:false}).limit(100):null;
+  const tabs = [{id:"overview",label:"Overview",allowed:true},{id:"profile",label:"Company profile",allowed:canManageCompany},{id:"products",label:"Products",allowed:canManageProducts},{id:"jobs",label:"Jobs",allowed:canManageJobs},{id:"inquiries",label:"Inquiries",allowed:canManageProducts},{id:"applications",label:"Applicants",allowed:canManageApplicants},{id:"services",label:"Services",allowed:canAssign},{id:"editor",label:"Editorial assignments",allowed:canAssign},{id:"team",label:"Team & access",allowed:canManageMembers}].filter(t=>t.allowed);
   const activeTab = tabs.some(t=>t.id===params.tab) ? params.tab : "overview";
   const tabHref=(tab:string,view?:string)=>`/dashboard/company?${new URLSearchParams({company:workspace.company_id,tab,...(view?{view}:{})}).toString()}`;
   const addView=params.view==="add";
@@ -498,33 +505,7 @@ export default async function CompanyDashboardPage({
                   <span id="company-products" className="section-kicker vc-review-target">MY PRODUCTS</span>
                   <h2>Approval status.</h2>
                 </div>
-                {productRows.length === 0 ? (
-                  <div className="empty-state"><p>No products submitted yet.</p></div>
-                ) : (
-                  <div className="management-list">
-                    {productRows.map((product) => (
-                      <article key={product.id}>
-                        <div>
-                          <span className={`status-pill status-${product.verification_status}`}>{product.verification_status}</span>
-                          <h3>{product.product_name}</h3>
-                          <p>{product.category}</p>
-                          {product.rejection_reason && <small>{product.rejection_reason}</small>}
-                        </div>
-                        <div className="management-links">
-                          <Link href={`/dashboard/company/products/${product.id}?company=${encodeURIComponent(workspace.company_id)}`}>Edit</Link>
-                          {product.verification_status === "approved" ? (
-                            <Link href={`/marketplace/${product.slug}`}>View listing</Link>
-                          ) : (
-                            <form action={deletePendingProductAction}><input type="hidden" name="company_id" value={workspace.company_id} />
-                              <input type="hidden" name="product_id" value={product.id} />
-                              <button className="text-button" type="submit">Remove</button>
-                            </form>
-                          )}
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                )}
+                <CompanyCatalogueTable rows={productRows} companyId={workspace.company_id} mode="company" extraActions={Object.fromEntries(productRows.filter(product=>product.verification_status!=="approved").map(product=>[product.id,<form key={product.id} action={deletePendingProductAction}><input type="hidden" name="company_id" value={workspace.company_id} /><input type="hidden" name="product_id" value={product.id}/><button className="text-button" type="submit">Remove</button></form>]))}/>
               </div>}
             </div>
           )}
@@ -669,6 +650,9 @@ export default async function CompanyDashboardPage({
           )}
 
 
+          {activeTab==="services"&&canAssign&&(services?.error?<p role="alert">Services unavailable. Please retry.</p>:<CompanyServiceOffers companyId={workspace.company_id} rows={(services?.data??[]) as ServiceOffer[]}/>)}
+          {activeTab==="editor"&&canAssign&&(assignments?.error?<p role="alert">Assignments unavailable. Please retry.</p>:<CompanyEditorAssignments tasks={(assignments?.data??[]) as EditorTask[]} companyId={workspace.company_id} userId={identity.userId} canAssign/>)}
+          <div className="management-links"><Link href="/dashboard/company-editor">My assigned editorial work</Link></div>
           {activeTab==="team" && canManageMembers && (
             <div className="backend-form-card">
               <div className="section-heading">
