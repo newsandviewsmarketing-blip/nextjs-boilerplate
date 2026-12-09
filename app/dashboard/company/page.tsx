@@ -317,7 +317,7 @@ export default async function CompanyDashboardPage({
               location:submittedCoverage?.display_text ?? submittedJob.city ?? submittedJob.province ?? "Not specified",
               verification_status:submittedJob.verification_status}}/>}
 
-          <div className="backend-form-card">
+          {activeTab==="team" && <div className="backend-form-card">
             <div className="section-heading">
               <span className="section-kicker">WORKSPACE ACCESS</span>
               <h2>{roleLabel(workspace.member_role)}</h2>
@@ -339,7 +339,7 @@ export default async function CompanyDashboardPage({
                 <span className="status-pill">No operational permissions</span>
               )}
             </div>
-          </div>
+          </div>}
 
           {!approved && (
             <div className="setup-notice">
@@ -400,7 +400,7 @@ export default async function CompanyDashboardPage({
             )}
             {canManageApplicants && (
               <article>
-                <a className="vc-metric-link" href={tabHref("applications")}><b>{applicationRows.length}</b><span>Recent applications</span></a>
+                <a className="vc-metric-link" href={tabHref("applications")}><b>{applicationRows.length}</b><span>Recent applications (up to 25)</span></a>
               </article>
             )}
           </div>
