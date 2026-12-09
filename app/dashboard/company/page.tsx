@@ -179,7 +179,7 @@ export default async function CompanyDashboardPage({
     const [canonicalResult, presentationResult, contactResult] = await Promise.all([
       supabase.from("companies").select("canonical_name,legal_name,trade_name,business_type,registration_number,public_email,public_phone,province,district,tehsil,city,address,website,google_maps_url,logo_url,cover_image_url,description").eq("id",workspace.company_id).maybeSingle(),
       supabase.from("company_profile_content").select("*").eq("company_id",workspace.company_id).maybeSingle(),
-      supabase.from("company_private_contacts").select("full_name,designation,department,office_phone,mobile_phone,email,reports_to,notes")
+      supabase.from("company_private_contacts").select("id,full_name,designation,department,office_phone,mobile_phone,email,reports_to,notes,is_active,is_public,public_email,public_office_phone,public_mobile_phone")
         .eq("company_id",workspace.company_id).order("sort_order",{ascending:true}),
     ]);
     if (canonicalResult.error) redirect("/dashboard/company?error="+encodeURIComponent(canonicalResult.error.message));
