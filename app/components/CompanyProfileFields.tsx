@@ -33,6 +33,9 @@ const contactFields: Array<{ key:keyof ManagementContact; label:string; placehol
 
 export default function CompanyProfileFields({mode,initial,presentation,contacts:initialContacts=[],businessBasics}:Props) {
   const isCreate = mode === "admin-create";
+  const tabbed=mode==="company-edit";
+  const [profileTab,setProfileTab]=useState("identity");
+  const sections=[["identity","Company information"],["business","Business & sectors"],["online","Online presence"],["story","Introduction & branding"],["management","Private management"]];
   const isAdmin = mode !== "company-edit";
   const data = initial ?? {};
   const extra = presentation ?? {};
@@ -45,7 +48,7 @@ export default function CompanyProfileFields({mode,initial,presentation,contacts
     setContacts(previous => previous.map((item,i)=>i===index?{...item,[key]:value}:item));
   }
 
-  return <div className="vc-company-editor">
+  return <div className="vc-company-editor" onInvalidCapture={event=>{if(!tabbed)return; const target=event.target as HTMLElement;const panel=target.closest<HTMLElement>("[data-profile-section]");if(panel?.dataset.profileSection){setProfileTab(panel.dataset.profileSection);requestAnimationFrame(()=>target.focus());}}}>
     <header className="vc-company-editor-intro">
       <span className="vc-company-editor-intro-icon" aria-hidden="true">▣</span>
       <div><span className="section-kicker">COMPANY PROFILE STUDIO</span>
@@ -53,8 +56,9 @@ export default function CompanyProfileFields({mode,initial,presentation,contacts
         <p>One company identity for VetConnect, with polished public details, social links and protected internal management records. Your company profile can also be prepared for print or PDF.</p>
       </div>
     </header>
+    {tabbed&&<nav className="vc-profile-tabs" aria-label="Profile sections">{sections.map(([id,label])=><button key={id} type="button" aria-pressed={profileTab===id} onClick={()=>setProfileTab(id)}>{label}</button>)}</nav>}
 
-    <section className="vc-company-section">
+    <div className="vc-profile-panel" data-profile-section="identity" hidden={tabbed&&profileTab!=="identity"}><section className="vc-company-section">
       <div className="vc-company-section-heading"><span className="vc-company-heading-icon" aria-hidden="true">▦</span>
         <div><h3>Company information</h3><p>Official organization details. Do not repeat owner information in the public description.</p>
           {isCreate && <p><Link href="/companies" target="_blank" rel="noreferrer">Look up an approved company (opens in a new tab)</Link> before adding a record. Confirm its legal name and registration separately; a similar name or shared brand is not proof of identity.</p>}
@@ -77,18 +81,18 @@ export default function CompanyProfileFields({mode,initial,presentation,contacts
         <div><label htmlFor="vc-cover">Cover image URL</label><input id="vc-cover" name="cover_image_url" type="url" maxLength={512} defaultValue={get("cover_image_url")}/></div>
         {isAdmin && <div><label htmlFor="vc-reg-evidence">Private registration / NTN evidence</label><input id="vc-reg-evidence" type="file" name="supporting_document" accept=".pdf,.doc,.docx,image/jpeg,image/png,image/webp"/><small>Private evidence, never shown on the public page.</small></div>}
       </div>
-    </section>
+    </section></div>
 
-    <CompanyBusinessBasicsFields initial={businessBasics ?? {business_type:get("business_type"),...(extra.business_classification && typeof extra.business_classification==="object" && !Array.isArray(extra.business_classification) ? extra.business_classification : {})}}/>
-    <section className="vc-company-section">
+    <div className="vc-profile-panel" data-profile-section="business" hidden={tabbed&&profileTab!=="business"}><CompanyBusinessBasicsFields initial={businessBasics ?? {business_type:get("business_type"),...(extra.business_classification && typeof extra.business_classification==="object" && !Array.isArray(extra.business_classification) ? extra.business_classification : {})}}/></div>
+    <div className="vc-profile-panel" data-profile-section="online" hidden={tabbed&&profileTab!=="online"}><section className="vc-company-section">
       <div className="vc-company-section-heading"><span className="vc-company-heading-icon" aria-hidden="true">↗</span><div><h3>Social & online presence</h3><p>Use only the company’s official website and verified social accounts.</p></div></div>
       <div className="vc-company-editor-grid vc-company-social-grid">
         <div><label htmlFor="vc-website">Website</label><input id="vc-website" data-draft="allow" name="website" type="url" maxLength={512} defaultValue={get("website")} placeholder="https://example.com"/></div>
         {([["facebook_url","Facebook"],["instagram_url","Instagram"],["linkedin_url","LinkedIn"],["youtube_url","YouTube"],["other_url","Other official link (X, WhatsApp, etc.)"]] as const).map(([key,label])=><div key={key}><label htmlFor={"vc-"+key}>{label}</label><input id={"vc-"+key} name={key} type="url" maxLength={512} defaultValue={getExtra(key)} placeholder="https://"/></div>)}
       </div>
-    </section>
+    </section></div>
 
-    <section className="vc-company-section vc-company-story-editor">
+    <div className="vc-profile-panel" data-profile-section="story" hidden={tabbed&&profileTab!=="story"}><section className="vc-company-section vc-company-story-editor">
       <div className="vc-company-section-heading"><span className="vc-company-heading-icon" aria-hidden="true">▤</span><div><h3>Company introduction & description</h3><p>Use headings, bold text and bullet points to create a professional public profile and print layout.</p></div></div>
       <div className="vc-company-editor-grid">
         <div className="vc-company-wide"><label htmlFor="vc-tagline">Introduction / one-line summary</label><input id="vc-tagline" data-draft="allow" name="tagline" maxLength={240} defaultValue={getExtra("tagline")} placeholder="A concise introduction to the company and its work"/></div>
@@ -97,9 +101,9 @@ export default function CompanyProfileFields({mode,initial,presentation,contacts
           <FormattedTextEditor name="description" value={description} onChange={setDescription} maxLength={6000} label="Company description" tone={tone}/>
         </div>
       </div>
-    </section>
+    </section></div>
 
-    <section className="vc-company-section vc-company-private-section">
+    <div className="vc-profile-panel" data-profile-section="management" hidden={tabbed&&profileTab!=="management"}><section className="vc-company-section vc-company-private-section">
       <div className="vc-company-section-heading"><span className="vc-company-heading-icon" aria-hidden="true">♙</span><div><h3>Private management hierarchy</h3><p>Owner, CEO, directors, managers and internal contacts. These cards are never included in public profiles.</p></div><span className="vc-company-private-badge">INTERNAL ONLY</span></div>
       <p className="vc-company-privacy-note">Private contact cards do not grant account access or change company membership permissions. Internal PDF exports require authorized access.</p>
       <input type="hidden" name="private_contacts_json" value={JSON.stringify(contacts)}/>
@@ -112,6 +116,7 @@ export default function CompanyProfileFields({mode,initial,presentation,contacts
         </div>)}</div>
       </div>)}
       <button className="button button-secondary vc-add-contact" type="button" disabled={contacts.length>=30} onClick={()=>setContacts(old=>[...old,{...emptyContact}])}>+ Add an internal contact</button>
-    </section>
+    </section></div>
+    {tabbed&&<p className="vc-profile-save-note">Your edits stay in the form when switching profile sections. Save the company profile to store all sections together.</p>}
   </div>;
 }
