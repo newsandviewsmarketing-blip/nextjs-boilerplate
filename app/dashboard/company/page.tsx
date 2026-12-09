@@ -189,7 +189,7 @@ export default async function CompanyDashboardPage({
       ]);
       const detail = (registration.data?.category_details ?? {}) as Record<string,unknown>;
       const saved = publicPresentation?.business_classification;
-      businessBasics = {business_type:canonicalCompany?.business_type ?? company?.business_type ?? "",industry_sectors:(sectors.data??[]).map(row=>row.sector),...detail,...(saved && typeof saved==="object" && !Array.isArray(saved) ? saved : {})};
+      businessBasics = {business_type:canonicalCompany?.business_type ?? company?.business_type ?? "",industry_sectors:detail.industry_sectors ?? (sectors.data??[]).map(row=>row.sector),company_types:detail.company_types,company_business_basics:detail.company_business_basics,...(saved && typeof saved==="object" && !Array.isArray(saved) ? saved : {})};
     }
   }
 
