@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentIdentity } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { manageVeterinarianAppointment } from "./actions";
+import { isAppointmentDate } from "@/lib/appointment-input";
 import "./appointments.css";
 
 export const dynamic = "force-dynamic";
@@ -27,7 +28,7 @@ export default async function VeterinarianAppointmentsPage({ searchParams }: { s
   const params = await searchParams;
   const customerView = params.view === "customer";
   const calendarHref = (week: string) => `/dashboard/appointments?week=${week}${customerView ? "&view=customer" : ""}`;
-  const selectedWeek=mondayOf(params.week&&/^\d{4}-\d{2}-\d{2}$/.test(params.week)?params.week:pktDate(new Date()));
+  const selectedWeek=mondayOf(isAppointmentDate(params.week)?params.week:pktDate(new Date()));
   const weekAfter=plusDays(selectedWeek,7);
   const fields="id,requester_id,veterinarian_user_id,clinic_request_id,clinic_id,starts_at,ends_at,status,booking_mode,fee_pkr,duration_minutes,contact_name,contact_email,contact_phone,animal_species,reason";
   const appointmentQuery = () => {

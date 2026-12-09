@@ -14,6 +14,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { initials, type PublicVeterinarian } from "@/lib/directories";
 import AppointmentRequestForm from "../AppointmentRequestForm";
+import { isAppointmentDate } from "@/lib/appointment-input";
 import { VET_SERVICE_SECTORS, VET_SERVICE_DELIVERY_MODES, vetServiceCategoryLabels, vetServiceSpeciesLabels, type PublicVetPracticeService } from "@/lib/vet-practice-services";
 type PublicClinicAffiliation = {
   clinic_id: string;
@@ -67,7 +68,7 @@ export default async function VeterinarianProfilePage({params,searchParams}:{par
   const publicClinics = v.is_sample ? [] : (affiliationResult.data ?? []) as PublicClinicAffiliation[];
   const bookableOfferIds = new Set((reviewedResult.data ?? []).map(row=>row.id));
   const serviceCatalogue = (serviceResult.data ?? []) as PublicVetPracticeService[];
-  const selectedDate=q.date&&/^\d{4}-\d{2}-\d{2}$/.test(q.date)?q.date:undefined;
+  const selectedDate=isAppointmentDate(q.date)?q.date:undefined;
   let slots:{time:string;duration:number}[]|undefined;let slotLoadFailed=false;
   if(appointmentOffer&&selectedDate){
     const {data,error}=await db.rpc("get_veterinarian_open_slots",{p_veterinarian_user_id:v.user_id,p_date:selectedDate});

@@ -1,3 +1,4 @@
+import {pakistanDate} from "@/lib/public-indexing";
 import { uniqueCities, matchesCity } from "@/lib/city-normalization";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -39,7 +40,7 @@ async function loadJobs(): Promise<PublicJob[]> {
   const {data:categories}=await supabase.from("master_data_items").select("label")
     .eq("category","job_sector").eq("is_active",true);
   const valid=new Set((categories??[]).map(x=>x.label.toLowerCase()));
-  const today=new Date().toISOString().slice(0,10);
+  const today=pakistanDate();
   const open=data.filter(x=>!x.deadline||x.deadline>=today);
   if(!open.length)return [];
   const ids = open.map(job => job.id).filter(Boolean) as string[];

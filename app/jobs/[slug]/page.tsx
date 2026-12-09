@@ -1,3 +1,4 @@
+import {isOpenJob} from "@/lib/public-indexing";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -36,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     description: seoDescription(job.description, "Veterinary and animal-health opportunity on VetConnect Pakistan."),
     openGraph: {title: job.title, description: seoDescription(job.description, "VetConnect Pakistan job opportunity."), url: `/jobs/${slug}`, type: "website", ...(job.id && job.image_available ? {images:[absoluteUrl(`/api/jobs/${job.id}/advertisement`)]}: {})},
     alternates: { canonical: `/jobs/${slug}` },
-    robots: job.is_sample ? { index: false, follow: true } : undefined,
+    robots: job.is_sample || !isOpenJob(job.deadline) ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -80,7 +81,7 @@ export default async function JobDetailPage({ params, searchParams }: { params: 
     : identity?.roles.includes("professional") ? "professional"
     : identity?.roles.includes("candidate") ? "candidate" : null;
   const canApply=Boolean(careerRole);
-  const closed=Boolean(job.deadline && job.deadline<new Date().toISOString().slice(0,10));
+  const closed=!isOpenJob(job.deadline);
   const imageUrl=job.id && job.image_available ? "/api/jobs/"+job.id+"/advertisement":null;
   // Structured data is restricted to real, public, open jobs with a verified posting date.
   const publicJob = job as PublicJob & {created_at?:string};

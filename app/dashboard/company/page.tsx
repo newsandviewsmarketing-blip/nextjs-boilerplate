@@ -6,7 +6,6 @@ import CompanyProfileSaveForm from "./CompanyProfileSaveForm";
 import { companyBusinessNatures, parseCompanyBusinessBasics } from "@/lib/company-registration-segments";
 import JobCompensationFields from "@/app/components/JobCompensationFields";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import CareerWorkspaceFrame from "@/app/components/CareerWorkspaceFrame";
 import CompanyProfileFields from "@/app/components/CompanyProfileFields";
 import type { ManagementContact } from "@/lib/company-profile-editor";
@@ -152,6 +151,8 @@ export default async function CompanyDashboardPage({
   let inquiryRows: InquiryRow[] = [];
   let jobRows: JobRow[] = [];
   let applicationRows: ApplicationRow[] = [];
+  // A failed query must not redirect to the same page or make an unavailable count look like zero.
+  const unavailableSections = new Set<string>();
   let totalProducts=0, approvedProducts=0, totalInquiries=0, totalJobs=0, totalApplications=0;
 
 
@@ -164,11 +165,8 @@ export default async function CompanyDashboardPage({
       .eq("user_id", workspace.legacy_company_user_id)
       .maybeSingle();
 
-    if (error) {
-      redirect(`/dashboard/company?error=${encodeURIComponent(error.message)}`);
-    }
-
-    company = data as CompanyProfileRow | null;
+    // Legacy review notes are optional. Canonical profile loading is independent.
+    company = error ? null : data as CompanyProfileRow | null;
   }
 
   let canonicalCompany: Record<string, unknown> | null = null;
@@ -182,20 +180,19 @@ export default async function CompanyDashboardPage({
       supabase.from("company_private_contacts").select("id,full_name,designation,department,office_phone,mobile_phone,email,reports_to,notes,is_active,is_public,public_email,public_office_phone,public_mobile_phone")
         .eq("company_id",workspace.company_id).order("sort_order",{ascending:true}),
     ]);
-    if (canonicalResult.error) redirect("/dashboard/company?error="+encodeURIComponent(canonicalResult.error.message));
-    if (presentationResult.error || contactResult.error) {
-      redirect("/dashboard/company?error=Company%20profile%20migration%20is%20not%20ready.");
+    if (canonicalResult.error || !canonicalResult.data || presentationResult.error || contactResult.error) {
+      unavailableSections.add("profile");
     }
-    if (!canonicalResult.data) redirect("/dashboard/company/select?error=Canonical%20company%20record%20unavailable.");
     canonicalCompany = canonicalResult.data;
     publicPresentation = presentationResult.data;
     internalContacts = (contactResult.data ?? []) as ManagementContact[];
-    if (canManageCompany && workspace.legacy_company_user_id && !publicPresentation?.business_classification) {
+    if (canManageCompany && !unavailableSections.has("profile") && workspace.legacy_company_user_id && !publicPresentation?.business_classification) {
       const [registration, sectors, legacyRoles] = await Promise.all([
         supabase.from("registration_profile_details").select("category_details").eq("user_id",workspace.legacy_company_user_id).maybeSingle(),
         supabase.from("company_sectors").select("sector").eq("company_user_id",workspace.legacy_company_user_id),
         supabase.from("company_roles").select("role_type").eq("company_user_id",workspace.legacy_company_user_id).eq("is_active",true),
       ]);
+      if (registration.error || sectors.error || legacyRoles.error) unavailableSections.add("profile");
       const detail = (registration.data?.category_details ?? {}) as Record<string,unknown>;
       const saved = publicPresentation?.business_classification;
       const normalize=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -234,14 +231,8 @@ export default async function CompanyDashboardPage({
         supabase.from("products").select("id",{count:"exact",head:true}).eq("company_id", workspace.company_id).eq("verification_status","approved"),
       ]);
 
-    if (productsError) {
-      redirect(`/dashboard/company?error=${encodeURIComponent(productsError.message)}`);
-    }
-    if (inquiriesError) {
-      redirect(`/dashboard/company?error=${encodeURIComponent(inquiriesError.message)}`);
-    }
-
-    if(approvedError)redirect(`/dashboard/company?error=${encodeURIComponent(approvedError.message)}`);
+    if (productsError || approvedError) unavailableSections.add("products");
+    if (inquiriesError) unavailableSections.add("inquiries");
     totalProducts=productCount??products?.length??0;
     approvedProducts=approvedCount??0;
     totalInquiries=inquiryCount??inquiries?.length??0;
@@ -258,9 +249,7 @@ export default async function CompanyDashboardPage({
       .eq("company_id", workspace.company_id)
       .order("created_at", { ascending: false });
 
-    if (error) {
-      redirect(`/dashboard/company?error=${encodeURIComponent(error.message)}`);
-    }
+    if (error) unavailableSections.add("jobs");
 
     totalJobs=count??data?.length??0;
     jobRows = (data ?? []) as JobRow[];
@@ -274,7 +263,7 @@ export default async function CompanyDashboardPage({
 
   if (canManageApplicants) {
     const { data: scopedJobs, error: scopedJobsError } = await supabase.from("jobs").select("id").eq("company_id", workspace.company_id);
-    if (scopedJobsError) redirect(`/dashboard/company?company=${encodeURIComponent(workspace.company_id)}&error=Unable%20to%20load%20company%20jobs`);
+    if (scopedJobsError) unavailableSections.add("applications");
     const scopedJobIds = (scopedJobs ?? []).map(job => job.id);
     if (scopedJobIds.length > 0) {
     const { data, error,count } = await supabase
@@ -284,9 +273,7 @@ export default async function CompanyDashboardPage({
       .order("applied_at", { ascending: false })
       .limit(25);
 
-    if (error) {
-      redirect(`/dashboard/company?error=${encodeURIComponent(error.message)}`);
-    }
+    if (error) unavailableSections.add("applications");
 
     totalApplications=count??data?.length??0;
     applicationRows = (data ?? []) as ApplicationRow[];
@@ -333,6 +320,7 @@ export default async function CompanyDashboardPage({
       description="An approved organization has its own profile, jobs, products and team permissions. Your personal account stays separate.">
        <div className="vcx-company-body">
           <FormMessage {...params} />
+          {unavailableSections.size>0 && <div role="alert" className="setup-notice"><h2>Some company data is unavailable</h2><p>Unavailable sections: {Array.from(unavailableSections).join(", ")}. Existing records have not been changed. Retry after the database connection or migrations are verified.</p><Link href={tabHref(activeTab??"overview")}>Retry this section</Link></div>}
           {assignmentAccess?.error&&<div role="alert" className="setup-notice"><h2>Services and editorial assignments unavailable</h2><p>The database dependency could not be verified. Other company sections remain available. Contact VetConnect support.</p></div>}
            {workspaces.length>1&&<div className="management-links"><strong>Current company: {workspace.canonical_name}</strong><Link className="button button-secondary" href="/dashboard/company/select">Switch company</Link></div>}
           {submittedJob && <JobSubmissionReceipt closeHref={tabHref("jobs")}
@@ -400,16 +388,16 @@ export default async function CompanyDashboardPage({
 
 <div className="vc-company-metrics" aria-label="Company activity totals">
             {canManageProducts&&<>
-              <Link className="vc-company-kpi" href={tabHref("products")}><span>Total products</span><strong>{totalProducts.toLocaleString("en-PK")}</strong><small>Product catalogue</small></Link>
-              <Link className="vc-company-kpi" href={tabHref("products")}><span>Approved products</span><strong>{approvedProducts.toLocaleString("en-PK")}</strong><small>Approved for listing</small></Link>
-              <Link className="vc-company-kpi" href={tabHref("inquiries")}><span>Customer inquiries</span><strong>{totalInquiries.toLocaleString("en-PK")}</strong><small>All information requests</small></Link>
+              <Link className="vc-company-kpi" href={tabHref("products")}><span>Total products</span><strong>{unavailableSections.has("products")?"Unavailable":totalProducts.toLocaleString("en-PK")}</strong><small>Product catalogue</small></Link>
+              <Link className="vc-company-kpi" href={tabHref("products")}><span>Approved products</span><strong>{unavailableSections.has("products")?"Unavailable":approvedProducts.toLocaleString("en-PK")}</strong><small>Approved for listing</small></Link>
+              <Link className="vc-company-kpi" href={tabHref("inquiries")}><span>Customer inquiries</span><strong>{unavailableSections.has("inquiries")?"Unavailable":totalInquiries.toLocaleString("en-PK")}</strong><small>All information requests</small></Link>
             </>}
-            {canManageJobs&&<Link className="vc-company-kpi" href={tabHref("jobs")}><span>Job postings</span><strong>{totalJobs.toLocaleString("en-PK")}</strong><small>Recruitment activity</small></Link>}
-            {canManageApplicants&&<Link className="vc-company-kpi" href={tabHref("applications")}><span>Applications</span><strong>{totalApplications.toLocaleString("en-PK")}</strong><small>Company job applicants</small></Link>}
+            {canManageJobs&&<Link className="vc-company-kpi" href={tabHref("jobs")}><span>Job postings</span><strong>{unavailableSections.has("jobs")?"Unavailable":totalJobs.toLocaleString("en-PK")}</strong><small>Recruitment activity</small></Link>}
+            {canManageApplicants&&<Link className="vc-company-kpi" href={tabHref("applications")}><span>Applications</span><strong>{unavailableSections.has("applications")?"Unavailable":totalApplications.toLocaleString("en-PK")}</strong><small>Company job applicants</small></Link>}
             {canManageCompany&&<Link className="vc-company-kpi" href={tabHref("profile")}><span>Company review</span><strong className="vc-company-kpi-status">{roleLabel(workspace.company_verification_status)}</strong><small>Organization verification</small></Link>}
           </div>
-          {canManageProducts&&totalProducts>0&&<section className="backend-form-card vc-company-approval-summary" aria-label="Product approval summary">
-            <h2>Product approvals</h2><p>{approvedProducts.toLocaleString("en-PK")} of {totalProducts.toLocaleString("en-PK")} approved</p>
+          {canManageProducts&&!unavailableSections.has("products")&&totalProducts>0&&<section className="backend-form-card vc-company-approval-summary" aria-label="Product approval summary">
+            <h2>Product approvals</h2><p>{unavailableSections.has("products")?"Unavailable":approvedProducts.toLocaleString("en-PK")} of {unavailableSections.has("products")?"Unavailable":totalProducts.toLocaleString("en-PK")} approved</p>
             <progress value={Math.min(approvedProducts,totalProducts)} max={totalProducts} aria-label="Approved products out of total products"/>
             <small>Approval is separate from publication.</small>
           </section>}
@@ -426,7 +414,7 @@ export default async function CompanyDashboardPage({
             {productRows.length===0&&jobRows.length===0&&inquiryRows.length===0&&<p>No recent product, job or inquiry activity.</p>}
           </div></div>
           </div>}
-          {activeTab==="profile" && canManageCompany && (
+          {activeTab==="profile" && canManageCompany && !unavailableSections.has("profile") && (
             <div id="company-details" className="backend-form-card vc-review-target">
               <CompanyProfileSaveForm key={workspace.company_id} action={updateCompanyProfileAction} companyId={workspace.company_id}>
                 <CompanyProfileFields mode="company-edit"
@@ -444,7 +432,7 @@ export default async function CompanyDashboardPage({
             </div>
           )}
 
-          {activeTab==="products" && canManageProducts && (
+          {activeTab==="products" && canManageProducts && !unavailableSections.has("products") && (
             <div className="vc-company-tab-stack">
               <div className="management-links"><Link className="button button-secondary" href={tabHref("products")}>My products</Link>{approved&&<Link className="button button-secondary" href={tabHref("products","add")}>Add product</Link>}</div>
               {addView && approved ? <form className="backend-form-card" action={createProductAction}><input type="hidden" name="company_id" value={workspace.company_id} />
@@ -510,7 +498,7 @@ export default async function CompanyDashboardPage({
             </div>
           )}
 
-          {activeTab==="jobs" && canManageJobs && (
+          {activeTab==="jobs" && canManageJobs && !unavailableSections.has("jobs") && (
             <div className="vc-company-tab-stack">
               <div className="management-links"><Link className="button button-secondary" href={tabHref("jobs")}>My jobs</Link>{approved&&<Link className="button button-secondary" href={tabHref("jobs","add")}>Post job</Link>}</div>
               {addView && approved ? <form className="backend-form-card" action={createJobAction}><input type="hidden" name="company_id" value={workspace.company_id} />
@@ -566,7 +554,7 @@ export default async function CompanyDashboardPage({
             </div>
           )}
 
-          {activeTab==="inquiries" && canManageProducts && (
+          {activeTab==="inquiries" && canManageProducts && !unavailableSections.has("inquiries") && (
             <div className="backend-form-card inquiry-panel">
               <div className="section-heading">
                 <span className="section-kicker">CUSTOMER REQUESTS</span>
@@ -608,7 +596,7 @@ export default async function CompanyDashboardPage({
             </div>
           )}
 
-          {activeTab==="applications" && canManageApplicants && (
+          {activeTab==="applications" && canManageApplicants && !unavailableSections.has("applications") && (
             <div className="backend-form-card product-management">
               <div className="section-heading">
                 <span id="company-applications" className="section-kicker vc-review-target">APPLICANTS</span>
