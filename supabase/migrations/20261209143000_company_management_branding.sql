@@ -136,7 +136,7 @@ begin
 
   -- Serialize edits for this company; existing IDs are never deleted by a profile save.
   perform 1 from public.companies where id=p_company_id for update;
-  update public.company_profile_content set brand_primary=coalesce(p_public->>'brand_primary',brand_primary), brand_secondary=coalesce(p_public->>'brand_secondary',brand_secondary), brand_font=coalesce(p_public->>'brand_font',brand_font) where company_id=p_company_id;
+  update public.company_profile_content set brand_primary=case when p_public?'brand_primary' then nullif(p_public->>'brand_primary','') else brand_primary end, brand_secondary=case when p_public?'brand_secondary' then nullif(p_public->>'brand_secondary','') else brand_secondary end, brand_font=coalesce(p_public->>'brand_font',brand_font) where company_id=p_company_id;
   for v_contact in select value from jsonb_array_elements(p_contacts) loop
     if jsonb_typeof(v_contact) <> 'object' or length(trim(coalesce(v_contact->>'full_name',''))) > 150 then
       raise exception 'Invalid management contact.';
