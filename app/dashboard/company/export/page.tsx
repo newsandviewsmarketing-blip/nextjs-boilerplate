@@ -18,9 +18,9 @@ export default async function CompanyPrintPage({
       .eq("company_id",workspace.company_id).order("sort_order") : Promise.resolve({data:[],error:null}),
     !includePrivate&&params.management!=="no"?supabase.from("public_company_leadership").select("id,full_name,designation,department,email,office_phone,mobile_phone").eq("company_id",workspace.company_id).order("sort_order"):Promise.resolve({data:[],error:null}),
     params.catalogue==="yes"?supabase.from("products").select("product_name,category").eq("company_id",workspace.company_id).eq("verification_status","approved").eq("is_published",true):Promise.resolve({data:[],error:null}),
-    params.catalogue==="yes"&&includePrivate?supabase.from("company_service_offers").select("name,category_label").eq("company_id",workspace.company_id).eq("status","approved"):Promise.resolve({data:[],error:null}),
+    params.catalogue==="yes"&&includePrivate?supabase.from("company_service_offers").select("name,category_label").eq("company_id",workspace.company_id).eq("status","reviewed"):Promise.resolve({data:[],error:null}),
   ]);
-  if(company.error||!company.data||presentation.error||contacts.error)notFound();
+  if(company.error||!company.data||presentation.error||contacts.error||leadership.error||products.error||services.error)notFound();
   return <div className="shell">
     <nav className="vc-company-print-controls vc-company-export-actions">
       <Link className="button button-secondary" href={"/dashboard/company?company="+encodeURIComponent(workspace.company_id)}>Back to company workspace</Link>
@@ -30,7 +30,7 @@ export default async function CompanyPrintPage({
         <input type="hidden" name="scope" value={includePrivate?"internal":"public"}/>
         <label>Management <select name="management" defaultValue={params.management||"yes"}><option value="yes">Include</option><option value="no">Exclude</option></select></label>
         <label>Official contacts <select name="contacts" defaultValue={params.contacts||"yes"}><option value="yes">Include</option><option value="no">Exclude</option></select></label>
-        <label>Catalogue <select name="catalogue" defaultValue={params.catalogue||"no"}><option value="no">Exclude</option><option value="yes">Include approved listings</option></select></label>
+        <label>Catalogue <select name="catalogue" defaultValue={params.catalogue||"no"}><option value="no">Exclude</option><option value="yes">Include published products / reviewed internal services</option></select></label>
         <button type="submit" className="button button-secondary">Apply export options</button>
       </form>
     </nav>
