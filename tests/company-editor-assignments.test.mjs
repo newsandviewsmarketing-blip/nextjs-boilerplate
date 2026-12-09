@@ -1,0 +1,26 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=p=>readFileSync(p,"utf8");
+test("company editor tasks restrict edits to the active assignee and draft states",()=>{
+ const sql=read("supabase/migrations/20261209080500_company_editor_assignments.sql");
+ assert.match(sql,/enable row level security/);
+ assert.match(sql,/where id=p_id and assignee_id=auth.uid\(\) and status in \('assigned','draft','returned'\)/);
+ assert.match(sql,/public.can_assign_company_editor\(item.company_id\)/);
+ assert.match(sql,/revoke all on public.company_editor_assignments from public, anon, authenticated/);
+ assert.doesNotMatch(sql,/grant (?:update|insert|delete) on public.company_editor_assignments/i);
+});
+test("service offers remain private and independently reviewed",()=>{
+ const sql=read("supabase/migrations/20261209080600_company_service_offers.sql");
+ assert.match(sql,/enable row level security/);
+ assert.match(sql,/where id=p_id and company_id=p_company/);
+ assert.match(sql,/public.has_admin_permission\('directories.manage'\)/);
+ assert.doesNotMatch(sql,/grant (?:update|insert|delete) on public.company_service_offers/i);
+});
+test("company and admin use common portfolio and assignment panels",()=>{
+ for(const path of ["app/dashboard/company/page.tsx","app/admin/company-profile/[id]/page.tsx"]){
+ const s=read(path);for(const component of ["CompanyCatalogueTable","CompanyServiceOffers","CompanyEditorAssignments"])assert.match(s,new RegExp("<"+component));
+ }
+ assert.match(read("app/dashboard/company-editor/page.tsx"),/\.eq\("assignee_id",user.id\)/);
+ assert.match(read("app/dashboard/company/products/[id]/page.tsx"),/<ProductEditorFields/);
+});
