@@ -5,12 +5,12 @@
   "institutions": [
     {
       "id": "uvas-lahore",
-      "name": "University of Veterinary and Animal Sciences, Lahore (UVAS- Lahore)",
+      "name": "University of Veterinary and Animal Sciences, Lahore",
       "sourceRow": 1
     },
     {
       "id": "uaf",
-      "name": "University of Agriculture, Faisalabad (UAF)",
+      "name": "University of Agriculture, Faisalabad",
       "sourceRow": 2
     },
     {
@@ -40,12 +40,12 @@
     },
     {
       "id": "luawms",
-      "name": "Lasbela University of Agriculture, Water and Marine Sciences, Uthal (LUAWMS)",
+      "name": "Lasbela University of Agriculture, Water and Marine Sciences, Uthal",
       "sourceRow": 8
     },
     {
-      "id": "Riphah -lahore",
-      "name": "Riphah College of Veterinary Sciences, Lahore",
+      "id": "royal-lahore",
+      "name": "Royal College of Veterinary Sciences, Lahore",
       "sourceRow": 9
     },
     {
@@ -61,7 +61,9 @@
     {
       "id": "poonch",
       "name": "University of Poonch, Rawalakot",
-      "sourceRow": 12},
+      "sourceRow": 12,
+      "reviewNote": "The PVMC source lists a restriction on fresh DVM admissions from fall 2025. The relevant admission batch and qualification require individual review."
+    },
     {
       "id": "sbbuvas-sakrand",
       "name": "Shaheed Benazir Bhutto University of Veterinary and Animal Sciences, Sakrand",
@@ -80,11 +82,15 @@
     {
       "id": "cuvas",
       "name": "Cholistan University of Veterinary and Animal Sciences, Bahawalpur",
-      "sourceRow": 16},
+      "sourceRow": 16,
+      "reviewNote": "The PVMC source lists a restriction on fresh DVM admissions from fall 2025. The relevant admission batch and qualification require individual review."
+    },
     {
       "id": "must-bhimber",
       "name": "Mirpur University of Science and Technology, Bhimber Campus",
-      "sourceRow": 17},
+      "sourceRow": 17,
+      "reviewNote": "The PVMC source lists a restriction on fresh DVM admissions from fall 2025. The relevant admission batch and qualification require individual review."
+    },
     {
       "id": "awkum",
       "name": "Abdul Wali Khan University Mardan",
@@ -92,12 +98,14 @@
     },
     {
       "id": "multanust",
-      "name": "Multan College of Veterinary Sciences, Multan University of Science and Technology (MUST)",
+      "name": "Multan College of Veterinary Sciences, Multan University of Science and Technology",
       "sourceRow": 19
     },
     {
       "id": "uvas-swat",
       "name": "University of Veterinary and Animal Sciences, Swat",
-      "sourceRow": 20}
+      "sourceRow": 20,
+      "reviewNote": "The PVMC source lists the DVM program from 3 September 2025. The relevant admission batch and qualification require individual review."
+    }
   ]
 }
