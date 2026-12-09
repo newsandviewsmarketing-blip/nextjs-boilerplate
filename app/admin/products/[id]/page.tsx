@@ -1,3 +1,4 @@
+import ProductMasterReferences from "@/app/components/ProductMasterReferences";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import SiteHeader from "../../../components/SiteHeader";
@@ -78,6 +79,7 @@ export default async function EditAdminProductPage({
               <ProductEditorFields product={editorProduct} companies={companies ?? []} lockCompany showRegulatory={canReviewRegulatory} />
               <FormSubmitButton pendingLabel="Saving product...">Save product details</FormSubmitButton>
             </form>
+            <ProductMasterReferences productId={id}/>
             {hasAdminPermission(identity, "products.delete") && (
               <form className="danger-zone" action={permanentlyDeleteProductAction}>
                 <div><span className="section-kicker">DANGER ZONE</span><h2>Permanent removal</h2><p>This deletes the product and dependent variants, media, regulatory and inquiry records.</p></div>
