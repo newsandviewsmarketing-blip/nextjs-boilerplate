@@ -61,8 +61,7 @@
     {
       "id": "poonch",
       "name": "University of Poonch, Rawalakot",
-      "sourceRow": 12,
-    },
+      "sourceRow": 12},
     {
       "id": "sbbuvas-sakrand",
       "name": "Shaheed Benazir Bhutto University of Veterinary and Animal Sciences, Sakrand",
@@ -81,13 +80,11 @@
     {
       "id": "cuvas",
       "name": "Cholistan University of Veterinary and Animal Sciences, Bahawalpur",
-      "sourceRow": 16,
-    },
+      "sourceRow": 16},
     {
       "id": "must-bhimber",
       "name": "Mirpur University of Science and Technology, Bhimber Campus",
-      "sourceRow": 17,
-    },
+      "sourceRow": 17},
     {
       "id": "awkum",
       "name": "Abdul Wali Khan University Mardan",
@@ -101,7 +98,6 @@
     {
       "id": "uvas-swat",
       "name": "University of Veterinary and Animal Sciences, Swat",
-      "sourceRow": 20,
-    }
+      "sourceRow": 20}
   ]
 }
