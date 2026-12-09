@@ -60,3 +60,19 @@ test("company save accepts canonical five-group UUID and rejects malformed IDs",
   assert.equal(validator.test("aa9232fc-8197-4ece-daaa8097a2c6"),false);
   assert.equal(validator.test(""),false);
 });
+
+test("public PDF does not load confidential management contacts",()=>{
+  for(const path of ["app/dashboard/company/export/page.tsx","app/admin/company-profile/[id]/export/page.tsx"]){
+    const source=read(path);
+    assert.match(source,/includePrivate \? supabase\.from\("company_private_contacts"\)/);
+    assert.match(source,/privateRecord=\{includePrivate\}/);
+  }
+});
+test("company management empty state and missing payload protection",()=>{
+  assert.match(read("app/components/CompanyProfileFields.tsx"),/Add Management Member/);
+  assert.match(read("lib/company-profile-editor.ts"),/!form\.has\("private_contacts_json"\)/);
+  const print=read("app/components/CompanyPrintBody.tsx");
+  assert.match(print,/No management members have been saved/);
+  assert.match(print,/findIndex\(item=>item\.toLowerCase\(\)===value\.toLowerCase\(\)\)/);
+  assert.doesNotMatch(print,/text\(company,"public_email"\)\|\|text\(company,"contact_email"\)/);
+});
