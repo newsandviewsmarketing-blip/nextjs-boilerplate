@@ -1,9 +1,9 @@
 import { registrationDraftMetadata } from "@/lib/registration-persistence";
 import { signOutAction } from "../../auth/actions";
-import { saveCustomerRegistrationDraftAction, saveRegistrationProfileDraftAction, replaceVeterinarianRegistrationDraftAction } from "./actions";
+import { saveCustomerRegistrationDraftAction, saveRegistrationProfileDraftAction } from "./actions";
 import { canUseVerifiedCustomerWorkspace } from "@/lib/customer-workspace";
 import { redirect } from "next/navigation";
-import RegistrationDetails, { CustomerRegistrationFields, PakistanCityField } from "../RegistrationDetails";
+import { CustomerRegistrationFields } from "../RegistrationDetails";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 import FormMessage from "../../components/FormMessage";
@@ -38,7 +38,7 @@ export default async function CompleteRegistrationPage({
 
   const details = await supabase.from("registration_profile_details").select("category_details").eq("user_id",auth.user.id).maybeSingle();
   const savedMetadata = registrationDraftMetadata(auth.user.user_metadata,details.data?.category_details);
-  const registrationReady = Boolean(profile?.account_status === "active" && gate && !profileError && !gateError && !existing.error && !details.error);
+  const registrationReady = Boolean(profile && gate && !profileError && !gateError && !existing.error && !details.error);
   return (
     <main>
       <SiteHeader />
@@ -57,22 +57,11 @@ export default async function CompleteRegistrationPage({
               {params.message && <p role="status">{params.message}</p>}
               <div className="form-grid">
                 {[ ["experience_years", "Years of experience"], ["current_designation", "Current designation / role"], ["current_workplace", "Current workplace / institution"] ].map(([name,label]) => <div key={name}><label htmlFor={name}>{label}</label><input id={name} name={name} type={name === "experience_years" ? "number" : "text"} min={name === "experience_years" ? 0 : undefined} max={name === "experience_years" ? 80 : undefined} maxLength={180} defaultValue={String(savedMetadata[name] ?? "")} /></div>)}
-                {role==="veterinarian" && <div><label htmlFor="saved-pvmc-number">PVMC practitioner number</label><input id="saved-pvmc-number" name="pvmc_number" maxLength={70} defaultValue={String(savedMetadata.pvmc_number??"")} /><label className="checkbox-line"><input type="checkbox" name="pvmc_number_pending" value="true" defaultChecked={savedMetadata.pvmc_number_pending==="true"} />Number not yet available; keep as draft</label><label className="checkbox-line"><input type="checkbox" name="pvmc_declaration" value="true"/>I confirm the accuracy of my current PVMC registration number and authorize independent verification.</label></div>}
+                {role==="veterinarian" && <div><label htmlFor="saved-pvmc-number">PVMC practitioner number</label><input id="saved-pvmc-number" name="pvmc_number" maxLength={70} defaultValue={String(savedMetadata.pvmc_number??"")} /><label className="checkbox-line"><input type="checkbox" name="pvmc_number_pending" value="true" defaultChecked={savedMetadata.pvmc_number_pending==="true"} />Number not yet available; keep as draft</label></div>}
                 <div><label htmlFor="professional_summary">Professional summary</label><textarea id="professional_summary" name="professional_summary" maxLength={250} defaultValue={String(savedMetadata.professional_summary ?? "")} /></div>
               </div>
               <button type="submit" className="button button-primary">Save professional draft</button>
             </form>}
-            {registrationReady && role === "veterinarian" && <details className="backend-form-card" open={!savedMetadata.qualifications||!savedMetadata.institution||!Array.isArray(savedMetadata.practice_areas)||savedMetadata.practice_areas.length===0}>
-              <summary>Review or correct veterinary registration details</summary>
-              <p>Saved qualification: {String(savedMetadata.qualifications??"Not saved")} · Institution: {String(savedMetadata.institution??"Not saved")}</p>
-              <p>Saved practice areas: {Array.isArray(savedMetadata.practice_areas)?savedMetadata.practice_areas.join(", "):"Not saved"}</p>
-              <p>Use this recovery form only if the original details are missing or incorrect. Re-enter the complete corrected qualification, additional degrees, location and practice areas. Existing professional education history is not deleted.</p>
-              <form action={replaceVeterinarianRegistrationDraftAction} className="backend-form">
-                <div className="form-grid"><PakistanCityField id="repair-city" name="city" label="City / town *" required/><RegistrationDetails role="veterinarian"/></div>
-                <label className="checkbox-line"><input type="checkbox" name="confirm_replacement" value="true" required/>Replace my saved registration draft with these corrected details.</label>
-                <button className="button button-primary" type="submit">Save corrected veterinary draft</button>
-              </form>
-            </details>}
             {registrationReady && role === "user" && <form action={saveCustomerRegistrationDraftAction} className="backend-form-card">
               <h2>1. Check your customer details</h2>
               {params.message && <p role="status">{params.message}</p>}

@@ -395,8 +395,8 @@ test("Pending-number veterinarian drafts cannot invoke final submission",async()
  const {runInNewContext}=await import("node:vm");
  let rpcCalled=false,persistCalled=false;
  const draft={pvmc_number_pending:"true",pvmc_number:""};
- const db={auth:{getUser:async()=>({data:{user:{id:"owner",email_confirmed_at:"2026-12-09T00:00:00Z",user_metadata:draft}}})},from(table){
-  const row=table==="profiles"?{primary_role:"veterinarian",account_status:"active"}:table==="registration_completion_gate"?
+ const db={auth:{getUser:async()=>({data:{user:{id:"owner",user_metadata:draft}}})},from(table){
+  const row=table==="profiles"?{primary_role:"veterinarian"}:table==="registration_completion_gate"?
    {review_status:"pending",completed_at:null,cnic_number:"1234512345671"}:{category_details:draft};
   return {select:()=>({eq:()=>({maybeSingle:async()=>({data:row})})})};
  },rpc:async()=>{rpcCalled=true;return {};}};
@@ -407,7 +407,7 @@ test("Pending-number veterinarian drafts cannot invoke final submission",async()
   if(name==="next/cache")return {revalidatePath:()=>{}};
   if(name==="@/lib/supabase/server")return {createClient:async()=>db};
   if(name==="@/lib/registration-persistence")return {registrationDraftMetadata:(meta,saved)=>({...meta,...saved}),persistRegisteredCategoryDetails:async()=>{persistCalled=true;return null;}};
-  if(name==="@/lib/registration-evidence"||name==="@/lib/registration-notifications"||name==="@/lib/registration-categories")return {};
+  if(name==="@/lib/registration-evidence"||name==="@/lib/registration-notifications")return {};
   throw new Error("Unexpected import "+name);
  }});
  await assert.rejects(()=>exported.exports.completeRegistrationAction(),/Add%20your%20PVMC%20number/);

@@ -12,7 +12,7 @@ function value(formData: FormData, name: string) {
 }
 
 function message(kind: "error" | "message", text: string) {
-  return `/dashboard?section=account&${kind}=${encodeURIComponent(text)}`;
+  return `/dashboard?${kind}=${encodeURIComponent(text)}`;
 }
 
 export async function updateProfileAction(formData: FormData) {

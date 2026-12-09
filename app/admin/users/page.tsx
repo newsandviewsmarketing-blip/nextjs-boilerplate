@@ -78,7 +78,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
     const haystack = `${profile.full_name} ${profile.email} ${profile.city ?? ""} ${profile.tehsil ?? ""} ${profile.district ?? ""} ${profile.province ?? ""} ${profile.primary_role} ${vet?.pvmc_number ?? ""} ${vet?.veterinary_sector ?? ""} ${vet?.specialization ?? ""}`.toLowerCase();
     return (
       (!query || haystack.includes(query)) &&
-      (!params.role || params.role === "all" || (!rolesError && (roleMap.get(profile.id) ?? []).includes(params.role))) &&
+      (!params.role || params.role === "all" || profile.primary_role === params.role) &&
       (!params.province || params.province === "all" || profile.province === params.province) &&
       (!params.district || params.district === "all" || profile.district === params.district) &&
       (!params.sector || params.sector === "all" || vet?.veterinary_sector === params.sector) &&
@@ -89,7 +89,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
   const provinces = [...new Set(allRows.map((row) => row.province).filter(Boolean))].sort() as string[];
   const districts = [...new Set(allRows.filter((row) => !params.province || params.province === "all" || row.province === params.province).map((row) => row.district).filter(Boolean))].sort() as string[];
   const sectors = [...new Set(((vets ?? []) as VetRow[]).map((row) => row.veterinary_sector).filter(Boolean))].sort() as string[];
-  const primaryRoles = [...new Set((roles ?? []).map(row => String(row.role)))].sort();
+  const primaryRoles = [...new Set(allRows.map((row) => row.primary_role).filter(Boolean))].sort();
   const exportParams = new URLSearchParams();
   for (const key of ["q", "role", "province", "district", "sector", "verification"] as const) {
     const value = params[key];
@@ -120,7 +120,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: P
 
             <div className="admin-summary">
               <article><b>{allRows.length}</b><span>Loaded accounts (up to 1,000)</span></article>
-              <article><b>{allRows.filter((row) => (roleMap.get(row.id)??[]).includes("veterinarian")).length}</b><span>Loaded accounts with veterinarian role</span></article>
+              <article><b>{allRows.filter((row) => row.primary_role === "veterinarian").length}</b><span>Veterinarians</span></article>
               <article><b>{((vets ?? []) as VetRow[]).filter((row) => row.verification_status === "approved").length}</b><span>Profile approvals (not PVMC licence)</span></article>
               <article><Link href="/admin/credential-recheck"><b>{((vets ?? []) as VetRow[]).filter(row => credentialDataFlags(row).length>0).length}</b><span>PVMC data rechecks ↗</span></Link></article>
               <article><b>{rows.length}</b><span>Current filtered results</span></article>

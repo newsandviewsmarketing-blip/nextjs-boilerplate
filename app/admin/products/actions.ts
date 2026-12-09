@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdminPermission, hasAdminPermission } from "@/lib/admin";
+import { requireAdminPermission } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
   formField,
@@ -65,7 +65,7 @@ export async function createAdminProductAction(formData: FormData) {
     redirect(result("error", error?.message || "The product could not be created.", "/admin/products/new"));
   }
 
-  if (input.regulatoryNumber && hasAdminPermission(identity,"regulatory.review")) {
+  if (input.regulatoryNumber) {
     const { error: regulatoryError } = await supabase.from("product_regulatory").insert({
       product_id: product.id,
       company_id: company.id,
@@ -110,15 +110,13 @@ export async function updateAdminProductAction(productId: string, formData: Form
     .eq("id", productId);
   if (error) redirect(result("error", error.message, returnPath));
 
-  const canReviewRegulatory=hasAdminPermission(identity,"regulatory.review");
-  const { data: regulatory,error:regulatoryReadError } = canReviewRegulatory && formData.has("regulatory_number") ? await supabase
+  const { data: regulatory } = await supabase
     .from("product_regulatory")
     .select("registration_number")
     .eq("product_id", productId)
-    .maybeSingle() : {data:null,error:null};
-  if(regulatoryReadError)redirect(result("error","Product details were saved, but the regulatory record could not be loaded.",returnPath));
+    .maybeSingle();
   const oldRegulatoryNumber = regulatory?.registration_number ?? "";
-  if (canReviewRegulatory && formData.has("regulatory_number") && input.regulatoryNumber !== oldRegulatoryNumber) {
+  if (input.regulatoryNumber !== oldRegulatoryNumber) {
     const { error: regulatoryError } = await supabase
       .from("product_regulatory")
       .upsert(

@@ -1,8 +1,8 @@
 {
   "product": "VetConnect Pakistan",
-  "release": "VC-MASTER-013-A enterprise optimization candidate 2026-12-09",
-  "generated_at_utc": "2026-12-09T13:00:22.870Z",
-  "file_count": 657,
+  "release": "Consolidated source candidate 2026-11-30",
+  "generated_at_utc": "2026-11-30T08:46:05.625Z",
+  "file_count": 499,
   "files": [
     {
       "path": ".env.example",
@@ -86,33 +86,28 @@
     },
     {
       "path": "app/admin/company-profile/[id]/export/page.tsx",
-      "bytes": 4139,
-      "sha256": "3e85b09b97e3e80d8535e427ca15f7813ccdead229f6cf1a2f70a93d0d7de707"
+      "bytes": 2044,
+      "sha256": "145aeee1ec3330da51feebff2de259e01f77e2092dde0aac277113dabc183c30"
     },
     {
       "path": "app/admin/company-profile/[id]/page.tsx",
-      "bytes": 7725,
-      "sha256": "9778ed0dd5f93869a3273c26c2add3cdad341768c8bd6ef74db4387306005032"
+      "bytes": 4772,
+      "sha256": "007d28675a11c723b1a41faac02736ac83cb583214515d98d98b7c2de1d31edf"
     },
     {
       "path": "app/admin/company-profile/actions.ts",
-      "bytes": 3443,
-      "sha256": "ae5894851b8f5cfb8e2849c9dfdb5beb5050bc5f7d8242d7f325efe32270939f"
+      "bytes": 3372,
+      "sha256": "97d39fe1ff0b578c46f1752a0374acc1f0387e472c6dc7104ab62a42acd646a4"
     },
     {
       "path": "app/admin/components/AdminNav.tsx",
-      "bytes": 5899,
-      "sha256": "adee2bdbe18eef88ee04d19c2a9d5afd02b49c16f740f854d4c124d8a24a722b"
+      "bytes": 5100,
+      "sha256": "edabd5e226db6441e74e1b1a6e89dc0ba764784408aeed88a0f83855d0f3535a"
     },
     {
       "path": "app/admin/components/CompanyLogo.tsx",
       "bytes": 603,
       "sha256": "a506728c5a0f504243d2299c308b363235d19798aa0be47c380961666688a068"
-    },
-    {
-      "path": "app/admin/components/ResponsiveAdminMenu.tsx",
-      "bytes": 658,
-      "sha256": "473b970406d9f3583444fcdf41bac61b76d2a453816e26c70f2a2bb4e5eb44ec"
     },
     {
       "path": "app/admin/consultation/actions.ts",
@@ -141,8 +136,8 @@
     },
     {
       "path": "app/admin/create/actions.ts",
-      "bytes": 27760,
-      "sha256": "db9ff4c5abd8cdecabb65e38241f99d3f511ffc57eeba0f9869f1e8787bcc90b"
+      "bytes": 27516,
+      "sha256": "4c6cc5bea295a25e51be17bb61fcb97b16073916c3ea53727e2768a86c73c163"
     },
     {
       "path": "app/admin/create/bulk-actions.ts",
@@ -171,23 +166,13 @@
     },
     {
       "path": "app/admin/data/actions.ts",
-      "bytes": 5453,
-      "sha256": "129d55b0df5e8391352948f2b5b4abf7fb83b308e728e1cf29ce0493a432c0a0"
-    },
-    {
-      "path": "app/admin/data/export/route.ts",
-      "bytes": 2456,
-      "sha256": "863838d6185ae2dd7d1f06d734014ebe7dca718397eb01fe8f9c91fe993d01af"
+      "bytes": 4776,
+      "sha256": "45f1bc0f14d730a6c789486de5d0840922fb86e4e9d6f86b20529421217ca77a"
     },
     {
       "path": "app/admin/data/page.tsx",
-      "bytes": 6828,
-      "sha256": "1e589dedec8886117d8f61afa5fe9498b94c12238b9e3c19f19723e137cd9b54"
-    },
-    {
-      "path": "app/admin/demo-reviews/page.tsx",
-      "bytes": 2548,
-      "sha256": "415629935009ed3cf5deca21a905b85cd8983f76f0ce24d236d66c9f9ebdc48d"
+      "bytes": 6501,
+      "sha256": "a37ce92f19a61d0b865553a156b5808bf834c8fa79d0969ed1a28868d763d76d"
     },
     {
       "path": "app/admin/directory/[kind]/[id]/actions.ts",
@@ -196,18 +181,13 @@
     },
     {
       "path": "app/admin/directory/[kind]/[id]/page.tsx",
-      "bytes": 20537,
-      "sha256": "d8f93f3bb69a00788a78a313cb0a7aae7284a4328183bd6d7b269a7fd9678ac1"
-    },
-    {
-      "path": "app/admin/directory/directory.module.css",
-      "bytes": 3610,
-      "sha256": "3cb979e0b5fdc2ab9d60c87f198b7d191b19408a3031192d06d2636ed68b1d34"
+      "bytes": 20461,
+      "sha256": "29ae219231ba2d7bc957e64b849c337ca95ba830d2981ceb623d30c5c5e3c5cc"
     },
     {
       "path": "app/admin/directory/page.tsx",
-      "bytes": 16422,
-      "sha256": "c9b4bbd31cb0019797343cee00b77902a2ae00092e03abcd267957f324c0d364"
+      "bytes": 11706,
+      "sha256": "767659b0cbf20701e18a82dba3f341e2ee1b9edfec8c64abc5a7c270b327c1d3"
     },
     {
       "path": "app/admin/jobs-media/actions.ts",
@@ -231,33 +211,33 @@
     },
     {
       "path": "app/admin/layout.tsx",
-      "bytes": 1396,
-      "sha256": "484eb702cd3390b7ec53d036adbe8f25e11cf3bb98aef77914486adc49810078"
+      "bytes": 1376,
+      "sha256": "f2884e50f134fb95cbc50d4de95f2a984064db0d518e669c90710aeee8643b49"
     },
     {
       "path": "app/admin/page.tsx",
-      "bytes": 29099,
-      "sha256": "446e8b74c4982aaf5232dd0e5ae4a99a926f947e965118dd16e0dc6cdd229dca"
+      "bytes": 28933,
+      "sha256": "b1f2396498a265cffaff2e7bd4ec46daa410052bc87cc1eadd842b9fad466c6a"
     },
     {
       "path": "app/admin/products/[id]/page.tsx",
-      "bytes": 5194,
-      "sha256": "6152694e83f094828fa9623d0452bf991500656ad0024674f1d985e0d927c25a"
+      "bytes": 5057,
+      "sha256": "ddba4d3920afa2cbedc6c47420b5fccb4aa4d084b5152a170913620659e69268"
     },
     {
       "path": "app/admin/products/actions.ts",
-      "bytes": 9615,
-      "sha256": "1e6d4e8223c18c420f58b12b07b2bbe4f104de7e6138b91b53e9691d83332a2e"
+      "bytes": 9026,
+      "sha256": "231e00b88933b570c8669ec43aa9b8179735bbea713c668ee0f1c0a56454c3a6"
     },
     {
       "path": "app/admin/products/new/page.tsx",
-      "bytes": 2209,
-      "sha256": "3c6cf2d2e39da821764c59074a3daf8f39b05bbb6fccd267091c5adb46c82805"
+      "bytes": 2206,
+      "sha256": "5954ba855e6829c956193bfecd6026b811d920f1f075a80959fd6d2d0462ad26"
     },
     {
       "path": "app/admin/products/page.tsx",
-      "bytes": 7650,
-      "sha256": "1e88e9305a181c9589bdfe097ae64f9db05ae37e848a2fbd986be863e9f10f91"
+      "bytes": 7672,
+      "sha256": "0bed8aeed4fd99b2691dcfd4f91003f7e2af5e45a202de5c25fe77f11041918f"
     },
     {
       "path": "app/admin/reports/export/route.ts",
@@ -281,8 +261,8 @@
     },
     {
       "path": "app/admin/reviews/page.tsx",
-      "bytes": 46924,
-      "sha256": "e2f689234e2af8b3cfd2d7149afc14a543bac37c4cd2b37bf6a025bda51497f9"
+      "bytes": 44956,
+      "sha256": "8f5b79547d5c13b61251a62087f93628a5427ad25441836c69af3e8a5286f2cb"
     },
     {
       "path": "app/admin/reviews/PrintReviewButton.tsx",
@@ -303,16 +283,6 @@
       "path": "app/admin/reviews/ReviewWorkspaceTabs.tsx",
       "bytes": 2183,
       "sha256": "95dd071c4766cda87ce010cb72ddc1ae0ce4733a845727c53b6339b436d818a6"
-    },
-    {
-      "path": "app/admin/service-scope/actions.ts",
-      "bytes": 1148,
-      "sha256": "9284f96a4d8ffaea01de8604b3e1a1074869ba66b51d6daad7dd50bf515d35fb"
-    },
-    {
-      "path": "app/admin/service-scope/page.tsx",
-      "bytes": 2432,
-      "sha256": "7df0cad87d9829e8704ee00098c12fab269692b1f07a5e3c44a751401eb436e3"
     },
     {
       "path": "app/admin/team/actions.ts",
@@ -356,8 +326,8 @@
     },
     {
       "path": "app/admin/users/[id]/page.tsx",
-      "bytes": 30805,
-      "sha256": "d97d21c2a898867df9a6d19d730ded1670e733b8d0b49aab1885483d20886534"
+      "bytes": 27957,
+      "sha256": "dfd1ebedd33f96d896d02d3c5564cc9ee0e9660ce6b4215024d6b0c33d5a79b4"
     },
     {
       "path": "app/admin/users/actions.ts",
@@ -366,18 +336,13 @@
     },
     {
       "path": "app/admin/users/export/route.ts",
-      "bytes": 4904,
-      "sha256": "57b2954ff454f3129ae7bbc302cbfe1c1e768a0a0f30d44bd8985f32f79926e1"
-    },
-    {
-      "path": "app/admin/users/nonclinical-actions.ts",
-      "bytes": 2024,
-      "sha256": "1c1bfb847a6f5f18d6baf4a573daa503932ede671f3a5771b1d9765e430be12b"
+      "bytes": 4153,
+      "sha256": "605189308a32834d7ec15ce651d0b4e583f46a4e1bfd914efb52e05b30cac61f"
     },
     {
       "path": "app/admin/users/page.tsx",
-      "bytes": 11428,
-      "sha256": "f065ee658f4880b74646e88d1b2e414e82648ab721d24d9b19c5dbce8ca3a6b4"
+      "bytes": 11366,
+      "sha256": "69e359d12fd9a738d10eaf4a9f81bfd90ee28d2b41b66ebecef1c367ff88fec4"
     },
     {
       "path": "app/admin/website/actions.ts",
@@ -426,18 +391,18 @@
     },
     {
       "path": "app/api/master-data/route.ts",
-      "bytes": 1381,
-      "sha256": "4662353d5c1206a15fe4f090380ceb3680e1335572e0aeac0bd9d4719a625f50"
+      "bytes": 1019,
+      "sha256": "cffb1f0d849773098d73e5868b16fea0708f1757caced825d4b24c2e9ba6d34c"
     },
     {
       "path": "app/auth/actions.ts",
-      "bytes": 18450,
-      "sha256": "73f5c3a43d13e7186cef545af1c021e81eb24f39d1d2cbd4ee7ba294bf2c2854"
+      "bytes": 17115,
+      "sha256": "da2060c15df3ca3c1540f307380f4ad54fbb226bf84b713413dc8b27fb61edec"
     },
     {
       "path": "app/auth/confirm/route.ts",
-      "bytes": 4329,
-      "sha256": "6a7ea0dbe165ef1e26bff6908b7f328ce7b8e9e747431934e43a5e5ff31d5a35"
+      "bytes": 3774,
+      "sha256": "11965e256e6dba3cfce5d7e0f8512d0e9916c03f30111afebf02ed6156f423ec"
     },
     {
       "path": "app/career/connections/page.tsx",
@@ -496,8 +461,8 @@
     },
     {
       "path": "app/clinics/[slug]/page.tsx",
-      "bytes": 32362,
-      "sha256": "6bedc1674753c9d89813ca673a5de055fcc4cfb8d9a0be9fc5755b8b4161fe64"
+      "bytes": 26714,
+      "sha256": "203514f56d957670839346e4bcc4458decdb35558ea8bd4a92221b8c401baaa6"
     },
     {
       "path": "app/clinics/actions.ts",
@@ -505,19 +470,9 @@
       "sha256": "3f2e3ff706ff2286cc68bcd4e2f5ae2b2269ec017966d39c530ce6831b2e4237"
     },
     {
-      "path": "app/clinics/demo-clinic.ts",
-      "bytes": 2419,
-      "sha256": "94444845d368af7cab0081f6897e5981a83558133340d6c5a5d1b02c7b4a96ea"
-    },
-    {
-      "path": "app/clinics/DemoBooking.tsx",
-      "bytes": 1305,
-      "sha256": "be1c18ff1ceaf23a9c2b4735c8e1a57c8a352826014d54cd951f96993d186e57"
-    },
-    {
       "path": "app/clinics/page.tsx",
-      "bytes": 6583,
-      "sha256": "d07ab8f5f71d8f341d2766d106a1c36276c0d8ba6234ef530720050b0191e979"
+      "bytes": 5788,
+      "sha256": "18e0ab79f45c2d2c76af872b31a75005b848d9e739f462cdcd9836ae2c08f5be"
     },
     {
       "path": "app/coming-soon/page.tsx",
@@ -526,8 +481,8 @@
     },
     {
       "path": "app/companies/[id]/page.tsx",
-      "bytes": 8743,
-      "sha256": "c0b8a0a3b6300247bfa6bfe7dfdb0c21869ab273e1315ab665e04b4c5bb8986a"
+      "bytes": 7764,
+      "sha256": "0f919b816ea07cb28d989ba7b39dcf85e523d925365b9c041a4c38654a06f9a4"
     },
     {
       "path": "app/companies/directory.css",
@@ -536,8 +491,8 @@
     },
     {
       "path": "app/companies/page.tsx",
-      "bytes": 9173,
-      "sha256": "9444a0fbaa0a82ab61700a292e5e2aad07f5b33f602f8667665a21ec478aef9f"
+      "bytes": 7105,
+      "sha256": "9d60e0576d2c294abb2de867c63da2c84aaed62a83f4acf93a220307501182e0"
     },
     {
       "path": "app/components/AdSenseHomeUnit.tsx",
@@ -551,23 +506,13 @@
     },
     {
       "path": "app/components/CareerWorkspaceFrame.css",
-      "bytes": 43537,
-      "sha256": "6a0c804c8377aa43780b05e6c845a93062cc36739bd299743f312643afd5fc13"
+      "bytes": 43372,
+      "sha256": "c44e1a87606ee5664663e54e4e636aedca55699a7d8f66d5dc3d893c774f434e"
     },
     {
       "path": "app/components/CareerWorkspaceFrame.tsx",
-      "bytes": 13868,
-      "sha256": "42dee90543ea2d426d53a0a13caa33dc6807136d0d928000299df705b391ad53"
-    },
-    {
-      "path": "app/components/CompanyBusinessBasicsFields.tsx",
-      "bytes": 4406,
-      "sha256": "f46d2bb74c24ec13a3cf926942ad607a802a982b5d222bb79f8cf4484a158595"
-    },
-    {
-      "path": "app/components/CompanyCatalogueTable.tsx",
-      "bytes": 1748,
-      "sha256": "7affb5175c15e8d51eccf3a587b1b19dc034f2ae8f80d10958296c04b526c462"
+      "bytes": 13654,
+      "sha256": "0960a5c7a5c50c2d83bed77f72d90904ef6c8f36fed43537a468b501c75722ad"
     },
     {
       "path": "app/components/CompanyClassificationFields.css",
@@ -580,19 +525,9 @@
       "sha256": "2b71117fa3bf3f7fec170e2a105409f034370e95b08aad4d669873be068db63c"
     },
     {
-      "path": "app/components/CompanyEditorAssignments.css",
-      "bytes": 1861,
-      "sha256": "3b8ed5f98fee51e68f2385853099623ae8915730e8479318779e96ce7562c83c"
-    },
-    {
-      "path": "app/components/CompanyEditorAssignments.tsx",
-      "bytes": 6879,
-      "sha256": "66350c4e3e7117ad8f0070a72f0a4d99b05cc1fb29e56f879d87c8c56c7af8b3"
-    },
-    {
       "path": "app/components/CompanyPrintBody.tsx",
-      "bytes": 6988,
-      "sha256": "50207fc5227417993b47842c593228bf53ed8b2934b8aa794b96299941f44942"
+      "bytes": 5212,
+      "sha256": "1689161b488cb3a35ed2ff527483db7ada1704e5368a457cff0b93df7ad3cbe4"
     },
     {
       "path": "app/components/CompanyPrintButton.tsx",
@@ -601,18 +536,13 @@
     },
     {
       "path": "app/components/CompanyProfileFields.css",
-      "bytes": 9691,
-      "sha256": "964f87fb45d8ab411dec33ff823aeab6b358bfa246a8206ad93f163e31445f9c"
+      "bytes": 9172,
+      "sha256": "24cf13c3dfa80ebe40e8037460b78197babf9733617f275975a3d376e330a99a"
     },
     {
       "path": "app/components/CompanyProfileFields.tsx",
-      "bytes": 16497,
-      "sha256": "8cbac552d320d78cb36f8b7508131f0abb476fa1ddcbe1fbef2ba15f683c9342"
-    },
-    {
-      "path": "app/components/CompanyServiceOffers.tsx",
-      "bytes": 3844,
-      "sha256": "f6e2d60b7248c53114e7aff0fc4cc3b78a37444a0bd215d7f91eb381eea42db5"
+      "bytes": 10693,
+      "sha256": "cec2445c02a2e194c514cf451e16362b8f14b4acf67428ec6b2326eb08d64b17"
     },
     {
       "path": "app/components/CompanyStory.tsx",
@@ -656,8 +586,8 @@
     },
     {
       "path": "app/components/HomeExpertise.tsx",
-      "bytes": 4866,
-      "sha256": "9f2006eabe983a24a4ce37ad587e707911e1af5920f64909eb6b271b43fb5b1b"
+      "bytes": 4772,
+      "sha256": "5cd3831e6e81cc3045cbb85457ed8eda513f696253f16bf3c7de8f61543ad638"
     },
     {
       "path": "app/components/HomeMarketLanes.tsx",
@@ -666,8 +596,8 @@
     },
     {
       "path": "app/components/HomeQuickSearch.tsx",
-      "bytes": 4761,
-      "sha256": "55b098f37292c65cae4f739676fd74041a080d39a7e55261c7c42dddf74a0099"
+      "bytes": 4620,
+      "sha256": "82eea54ffee78d53f1cab1bfc3a06718a91500caf26a06dc9412cb7d13efa9a5"
     },
     {
       "path": "app/components/JobCompensationFields.tsx",
@@ -696,33 +626,23 @@
     },
     {
       "path": "app/components/MobileNav.tsx",
-      "bytes": 2247,
-      "sha256": "cb07db0c32d1235f73ad69b8fc998cbd1582c49990a2c234f566e5e74c7a1e0c"
+      "bytes": 2164,
+      "sha256": "39e87cb02f55d281e1b305dba0289ccad2f85f62ee2f37a533c264d133939121"
     },
     {
       "path": "app/components/PakistanLocationFields.tsx",
-      "bytes": 5002,
-      "sha256": "df50e194876ff1d28e94a08b5ea748479531006ce275dd15fee962085dcb951f"
+      "bytes": 3949,
+      "sha256": "42397205cb06923bfbb7f2e923682f2a58cfdd664041d0b160b06399884f680b"
     },
     {
       "path": "app/components/people-directory.css",
-      "bytes": 1062,
-      "sha256": "b3ddcc833464824885d00e58f6dfac8f81d700a6bc36cf0c1eff3f0bece213d6"
+      "bytes": 946,
+      "sha256": "35451fd85448c6a0b9842b172a8a8fef0813bbd1d17feef723de6b1f26ed3208"
     },
     {
       "path": "app/components/ProductEditorFields.tsx",
-      "bytes": 10075,
-      "sha256": "94d363f48de4acf027b26c1bdb09805629fac8b78d6ce22e49d59ed7549ebc72"
-    },
-    {
-      "path": "app/components/ProductMasterReferenceForm.tsx",
-      "bytes": 3063,
-      "sha256": "b9470eaf9897f31065901ffb225f6a2adcbec72647c88729268597af43d6ebe9"
-    },
-    {
-      "path": "app/components/ProductMasterReferences.tsx",
-      "bytes": 692,
-      "sha256": "146df710cbd33d1d5076a857338becd3fdd142ec684ff8b2235a74a7b27d1015"
+      "bytes": 8301,
+      "sha256": "61b2e3fbe9c0d7cbe78a87c5ebb85dcbc0b35a5472d04f09b3289489fac83593"
     },
     {
       "path": "app/components/ProfilePhoto.tsx",
@@ -751,18 +671,8 @@
     },
     {
       "path": "app/components/SiteHeader.tsx",
-      "bytes": 2223,
-      "sha256": "bc04e8dbe5b9ada487820f6632db1b9ebd959bfed030b46bd38ac5c29bef9a9c"
-    },
-    {
-      "path": "app/components/useMasterCities.ts",
-      "bytes": 619,
-      "sha256": "b74dd52bc0c12cc00432f4e113f34db2e26dc74f1768fe825dbd0035c1d26ce0"
-    },
-    {
-      "path": "app/components/verification-checks.module.css",
-      "bytes": 884,
-      "sha256": "1d961fd1fbcbe426485650695513e7229de974a741189d94ab4d414afc300f3a"
+      "bytes": 2029,
+      "sha256": "0509b3565e1939cad27bb37b29e1fe84a369edc3331cb6cbd8fcc89d88827576"
     },
     {
       "path": "app/components/VetConnectCvSheet.tsx",
@@ -775,14 +685,9 @@
       "sha256": "b6101cdacd3643972f3fd47ef023fcb21618a80173971602224a36b4fe1c482a"
     },
     {
-      "path": "app/components/VetVerificationBadges.tsx",
-      "bytes": 917,
-      "sha256": "4a38e7a5f31300dcf5f683de85402235203b4e42baebe56bdbc4727243f078b0"
-    },
-    {
       "path": "app/components/workspace-shared.css",
-      "bytes": 2265,
-      "sha256": "6d4d25c0328b3469b310646773b41dd2b07a8271c86d98784a050a2cfde1db9f"
+      "bytes": 1368,
+      "sha256": "548522ef2c75d60322e6aae61e0016e046a3855665381ded3b84abb8a3c611df"
     },
     {
       "path": "app/components/WorkspaceClock.tsx",
@@ -801,13 +706,13 @@
     },
     {
       "path": "app/dashboard/actions.ts",
-      "bytes": 8294,
-      "sha256": "fde5b011b0835511846c3915ee468daa3760fe4b386560889defc7e37de06853"
+      "bytes": 12026,
+      "sha256": "4df7c299cc0141a48de491614518037be26cb0af8eaad18c8cecd4fb17507344"
     },
     {
       "path": "app/dashboard/appointments/actions.ts",
-      "bytes": 2084,
-      "sha256": "46414e85b1c279c8bc82e65f1d928898dc8b3c01b4d98ad4c65e49755b0a2e04"
+      "bytes": 1863,
+      "sha256": "574922d808e6b279801134a445f955b19f81a3c73d0bcc46b47f3210dfa67ba7"
     },
     {
       "path": "app/dashboard/appointments/appointments.css",
@@ -816,8 +721,8 @@
     },
     {
       "path": "app/dashboard/appointments/page.tsx",
-      "bytes": 10415,
-      "sha256": "d448b8e40feff15ac9aac78bc90d083cc54e8219f0848f9fa4b184c566152960"
+      "bytes": 9212,
+      "sha256": "f957f0379375ff329d893b278d5d5269e4f9e869349ffd0c21e652d868327b1a"
     },
     {
       "path": "app/dashboard/career/actions.ts",
@@ -850,39 +755,19 @@
       "sha256": "27b707861130eaeff2a0f72380f5f38fc9ad75018850a23495f13b019471f46a"
     },
     {
-      "path": "app/dashboard/clinical/[id]/page.tsx",
-      "bytes": 2629,
-      "sha256": "715c797f83162ef02ffb3fe69fdc495c6a264fb17abbfac9a9d715249690ae74"
-    },
-    {
       "path": "app/dashboard/clinical/actions.ts",
-      "bytes": 2911,
-      "sha256": "2bfc4d11599da61a56e627047faf34b6aab8d47169d753b14dff2f1283e87bbb"
+      "bytes": 919,
+      "sha256": "a4cdd47c7d58687d570ab3abd3cf512aa7bae6e70d1971900c1adcda19dcdffa"
     },
     {
       "path": "app/dashboard/clinical/page.tsx",
-      "bytes": 7469,
-      "sha256": "3006f3659fcf0ed629d79b92144076d0b51c711ed8d72340af8da6bc190e1069"
-    },
-    {
-      "path": "app/dashboard/clinical/visits/[id]/page.tsx",
-      "bytes": 1588,
-      "sha256": "4da1124cd17e2f4b5e4375aec8a2ac38eee52ff115d3b22312d098ee9a601b07"
-    },
-    {
-      "path": "app/dashboard/clinical/visits/actions.ts",
-      "bytes": 1247,
-      "sha256": "a85484a0a19f642bb07e4d78bd0545823f4147895384ae659f7fd7620be45a1b"
-    },
-    {
-      "path": "app/dashboard/clinical/visits/page.tsx",
-      "bytes": 2901,
-      "sha256": "69e1142c40d419aad159b925114cc3a7e31f8b3f6ab18a971c6cf844de8bc2ca"
+      "bytes": 1868,
+      "sha256": "a63cc137ee1eb681a42919cf1c858d42d0d81155fa7f02ee5d2575a09a73ffcc"
     },
     {
       "path": "app/dashboard/clinics/[id]/page.tsx",
-      "bytes": 47974,
-      "sha256": "e2497b8c6b9ac4887d22143f36067e459ceb946dcb44455004a9b65264ffb2b6"
+      "bytes": 46378,
+      "sha256": "286ca9a993d4a972757a9d301bf24363969ab70fb15af2d85360c57713e76159"
     },
     {
       "path": "app/dashboard/clinics/actions.ts",
@@ -935,54 +820,24 @@
       "sha256": "7b5a6403767809a10f7c03ddb4fef02c69953547d4a81cb05f7e50a5931ceb3b"
     },
     {
-      "path": "app/dashboard/company-editor/actions.ts",
-      "bytes": 4299,
-      "sha256": "67e15bfca10e6e491277ab19d2b341601e30e08ed331edead8c5cf6e8a5ecd18"
-    },
-    {
-      "path": "app/dashboard/company-editor/master-reference-actions.ts",
-      "bytes": 1197,
-      "sha256": "d163da1a04e4fe7fe477823167d59178905867efdc3a88860c793ebbaf93b66f"
-    },
-    {
-      "path": "app/dashboard/company-editor/page.tsx",
-      "bytes": 1035,
-      "sha256": "15986bede5d4edc54d94568a705484af28b773eec8dad718ac1d700aa105a318"
-    },
-    {
-      "path": "app/dashboard/company/access/page.tsx",
-      "bytes": 1840,
-      "sha256": "8c64c7b70c2e8412b03c3481b525e0c8696f6528ba6d256f3af283b12f8ba030"
-    },
-    {
       "path": "app/dashboard/company/actions.ts",
-      "bytes": 25916,
-      "sha256": "0c7c3cf27148484c9c32196c8c2f187e72cfef9951ef2ca9c42f4eca40465730"
-    },
-    {
-      "path": "app/dashboard/company/company-workspace-tabs.css",
-      "bytes": 5637,
-      "sha256": "60447a9085bac1584294c0cacd4924e4a7790dc8301267f33d070b66d53cd933"
-    },
-    {
-      "path": "app/dashboard/company/CompanyProfileSaveForm.tsx",
-      "bytes": 1848,
-      "sha256": "8c8445146d363ace5840c5c8a16e05d871d0db4332e763bc2b26cfb44fd19b48"
+      "bytes": 22052,
+      "sha256": "e782a82ae31e3a63f47a9a1ea05266df863cf9054e3e963a7541086370506c91"
     },
     {
       "path": "app/dashboard/company/export/page.tsx",
-      "bytes": 4093,
-      "sha256": "93a6b00f817c37379d69ed4022fbbcf4eda9fa007c93cacf44fa616a507ae862"
+      "bytes": 1870,
+      "sha256": "cb48316ac40c452d8f1125c5396a468af3f220d5bc4811f19c8e9fcc28197a95"
     },
     {
       "path": "app/dashboard/company/page.tsx",
-      "bytes": 44963,
-      "sha256": "a29027e2fa6d6ba85c66973243fdeb1160306a61f9a97de385a4a8bbfb6ee636"
+      "bytes": 34417,
+      "sha256": "7b7b4555995b06a1396fca763cc5af2b41b8708f31e40a558d5788a266c9b760"
     },
     {
       "path": "app/dashboard/company/products/[id]/page.tsx",
-      "bytes": 8540,
-      "sha256": "da7913fe18f839a79f3acf7a19e596f9d923eccd976a59710bd7655fb2c749a8"
+      "bytes": 10693,
+      "sha256": "dd90c5082b8e1d607ae194ec26640626393f319882a3adcc09e39cf3dafcc859"
     },
     {
       "path": "app/dashboard/company/select/page.tsx",
@@ -991,13 +846,13 @@
     },
     {
       "path": "app/dashboard/company/workspace.ts",
-      "bytes": 2448,
-      "sha256": "efd349c3b318d5c67f0940a68dc062ebbc9e6d0498a40093b90cada72d86134c"
+      "bytes": 2485,
+      "sha256": "25dc4f98d88dbaacd8ce5471702f36fccc53de4874c698f48d8fb75ffb193cc5"
     },
     {
       "path": "app/dashboard/consultation/actions.ts",
-      "bytes": 6038,
-      "sha256": "473cb95d3dd31dba7fb11218cef83b2def8f9a4925c0680ac1bc7434c0a0fed8"
+      "bytes": 5731,
+      "sha256": "130c18ba2e2be5165b4a62bb74ef56043c6ffada2462412cb19f54e477b647da"
     },
     {
       "path": "app/dashboard/consultation/history/actions.ts",
@@ -1021,53 +876,13 @@
     },
     {
       "path": "app/dashboard/consultation/page.tsx",
-      "bytes": 7152,
-      "sha256": "a596cb724083cb584a482b53b80f25e26c1c5c9b4a440fb9b4170a250ba6dd79"
+      "bytes": 6803,
+      "sha256": "7758d3668ff159f0d8fcfc3b642dddfc3995c8332d0986ceaf9a4021c9b7667e"
     },
     {
       "path": "app/dashboard/consultation/Presence.tsx",
       "bytes": 1065,
       "sha256": "67614033f778ffdd5615d6041d1a690007b984f2c721e3398eefed5ef45b5fd1"
-    },
-    {
-      "path": "app/dashboard/consultation/test-checkout/[id]/animal-actions.ts",
-      "bytes": 1176,
-      "sha256": "ba3a6e1814fe6d6f9f57e364d77b69774507763c962c77b4373bb0c46505b076"
-    },
-    {
-      "path": "app/dashboard/consultation/test-checkout/[id]/page.tsx",
-      "bytes": 3827,
-      "sha256": "d59f010dece1beb191a1af1ef0c98ea6f38ba6ee1e9b84bf3966c8273c32567b"
-    },
-    {
-      "path": "app/dashboard/consultation/test-checkout/[id]/TestCheckoutRefresh.tsx",
-      "bytes": 555,
-      "sha256": "eb88913750a0c4124ab1b1d409d7f1c8ceb750eabe4905000388f948a21e8725"
-    },
-    {
-      "path": "app/dashboard/customer/actions.ts",
-      "bytes": 3077,
-      "sha256": "400a656175129dc874058496c36e2f6482421b02a53d6dc8f33e36cae92af112"
-    },
-    {
-      "path": "app/dashboard/customer/animals/page.tsx",
-      "bytes": 3106,
-      "sha256": "080fed45659549e587f154054ffcdc4a845f26a4f3f1a02b9ba29a26cb389721"
-    },
-    {
-      "path": "app/dashboard/customer/customer-workspace.module.css",
-      "bytes": 3291,
-      "sha256": "12778f925ffc11fbaacc7c51c8c2a93ee3fe44951ba3d3b4b621d5db56b1a472"
-    },
-    {
-      "path": "app/dashboard/customer/CustomerLocationForm.tsx",
-      "bytes": 1659,
-      "sha256": "8a753a3a3734feb98488181b58705652db3f219be161d06d54c40a9b78ef374d"
-    },
-    {
-      "path": "app/dashboard/customer/page.tsx",
-      "bytes": 8588,
-      "sha256": "1a00c4d9c08483d5096b58fdd6221ff1d65b5493bcce5a6051f5165a39a8075e"
     },
     {
       "path": "app/dashboard/laboratory/actions.ts",
@@ -1081,13 +896,13 @@
     },
     {
       "path": "app/dashboard/layout.tsx",
-      "bytes": 1462,
-      "sha256": "2446a239d857ba6f7363e3f7897bb48254d1bd3907750c36d6995e3c1f049f1f"
+      "bytes": 1153,
+      "sha256": "fb1bb3a8089dfc51f2fb9817658f4ca272cceb5553ff771517cb319e2900a0b3"
     },
     {
       "path": "app/dashboard/page.tsx",
-      "bytes": 21003,
-      "sha256": "0248b8fc33bf5b7e25787919033e7fb07c249c83dee5f23d3b6afb4c6fc6666d"
+      "bytes": 26877,
+      "sha256": "c1b4badae6211116ac8a4b2609bbd532dc271f12692748a358715e476dd726bc"
     },
     {
       "path": "app/dashboard/professional/actions.ts",
@@ -1096,8 +911,8 @@
     },
     {
       "path": "app/dashboard/professional/page.tsx",
-      "bytes": 21065,
-      "sha256": "b19c151d646cc67ada512d4f0f44e3affe97cb3d6e2a06a4acc75f71eb8bed1e"
+      "bytes": 20804,
+      "sha256": "22c28a706ae75854c63653917133622b7c8bf578ce3a153742eac4bd149db061"
     },
     {
       "path": "app/dashboard/professional/ProfessionalSkillsEdit.tsx",
@@ -1115,64 +930,19 @@
       "sha256": "9350ba5bf8e430eb87787a481a46b4da7a650089a6563d35fd9a77e41e8b4677"
     },
     {
-      "path": "app/dashboard/veterinary-services/actions.ts",
-      "bytes": 1211,
-      "sha256": "58a64a8e2983f33c16281ebc632b84c057a0771e92b8cce998d8e84f0864dad9"
-    },
-    {
-      "path": "app/dashboard/veterinary-services/page.tsx",
-      "bytes": 6095,
-      "sha256": "e013f0b1a7505f4c90a56260fd25503c6c8609aafa9d94cca65bf028a9bef25f"
-    },
-    {
-      "path": "app/dashboard/veterinary-services/service-actions.ts",
-      "bytes": 3192,
-      "sha256": "1cbf2d16ca803ff5fcb1712e739998d412b5ee564974262bf4679e058c6c62fb"
-    },
-    {
-      "path": "app/dashboard/veterinary-services/service-draft.ts",
-      "bytes": 2516,
-      "sha256": "f60c9c3612109e8c023955bef5e93eb29f472eac70ef0a402ce01daa11751f18"
-    },
-    {
-      "path": "app/dashboard/veterinary-services/ServiceCatalog.tsx",
-      "bytes": 3261,
-      "sha256": "a5d1bc46b267b7591bdbf91a1b24d3b82d35a7f821e9d1b76177bbab0e48b94a"
-    },
-    {
-      "path": "app/dashboard/veterinary-services/ServiceFields.tsx",
-      "bytes": 14297,
-      "sha256": "5242d8f2caf25098403a3e17671bb2a299ba95e160eb569870eb0728c5626f5b"
-    },
-    {
-      "path": "app/demo/demo.module.css",
-      "bytes": 1123,
-      "sha256": "0c6b5290b8de7af27bd565ca2e4eef121fc39675ab0f2011afe199c4433fe3b4"
-    },
-    {
-      "path": "app/demo/page.tsx",
-      "bytes": 2391,
-      "sha256": "b3a67b27c6e79939724cd1070365accd6d9371f31dac904c12c4c955c04d6332"
-    },
-    {
-      "path": "app/demo/review-fixtures.ts",
-      "bytes": 3665,
-      "sha256": "f4251c5d572463a0f704f134716890463529321163aff46cd04ba0e883ce04e9"
-    },
-    {
       "path": "app/forgot-password/page.tsx",
       "bytes": 1449,
       "sha256": "0c4cc058b8e19f7250ae29626e0d9ffc7164666859c0bf6ade78061ebed5beb1"
     },
     {
       "path": "app/globals.css",
-      "bytes": 116140,
-      "sha256": "950f2bb9e0e949122cdcb5e50293fc86ff571780e8f5a931f2690ea153c83588"
+      "bytes": 115990,
+      "sha256": "cca33673208b64fcb50f0c4c167a1994f773e5ee893a2d57f6f8e9fa3429d25c"
     },
     {
       "path": "app/home-focused.css",
-      "bytes": 33945,
-      "sha256": "fd5aa9b37798764fe53baee76fa177c0d50a5584a757ddb546e3e3f7c247fcf2"
+      "bytes": 33258,
+      "sha256": "166a684cf648a367081035cd5df5760dbdf6dc9846107c85b0f1d6caa76724a3"
     },
     {
       "path": "app/jobs/[slug]/job-detail-upgrade.css",
@@ -1181,8 +951,8 @@
     },
     {
       "path": "app/jobs/[slug]/page.tsx",
-      "bytes": 18256,
-      "sha256": "5916a2892145a7dd09812b3b9ec35b0858c6c49f4438ec519b9e9c7753b57755"
+      "bytes": 18229,
+      "sha256": "47b3dbab242c446d1a6350928ed8bd1dcb7f76684cd56bba9d25469363205403"
     },
     {
       "path": "app/jobs/actions.ts",
@@ -1191,8 +961,8 @@
     },
     {
       "path": "app/jobs/page.tsx",
-      "bytes": 13939,
-      "sha256": "bd073ba56905a202d927ff2e7092411988f9a78c4c49e763110f68a258e808cc"
+      "bytes": 13909,
+      "sha256": "e31daa0b7149746a973ec8f163ce6a2a97007cfd0991adf9a844fd7048b79924"
     },
     {
       "path": "app/labs/[slug]/page.tsx",
@@ -1212,7 +982,7 @@
     {
       "path": "app/layout.tsx",
       "bytes": 3487,
-      "sha256": "510d8988396fa63bbdc63cc4458cb3fbca187db8fb0f0fe8ea8d1b32e47dc880"
+      "sha256": "b1d235943d1ba43fcf279fc6f133715c6a0a1a03935defd936e30219e6e9681e"
     },
     {
       "path": "app/learn/page.tsx",
@@ -1221,8 +991,8 @@
     },
     {
       "path": "app/login/page.tsx",
-      "bytes": 3080,
-      "sha256": "3eb4f443e782f583cbcd5f2fa2d7a0979ea8fd65ea3926c51cef8ba1106a5859"
+      "bytes": 3075,
+      "sha256": "885f6cb96281120254a957b3957f31e80dc9b5cdc14e80e3d0a99fe7baf0c38c"
     },
     {
       "path": "app/manifest.ts",
@@ -1231,13 +1001,13 @@
     },
     {
       "path": "app/marketplace/[slug]/page.tsx",
-      "bytes": 13522,
-      "sha256": "cd9b07f07c7cb4bd22e2a6ab9e7ce47128c348de34e6936e08ea2c0f42e6ef54"
+      "bytes": 12606,
+      "sha256": "7db7d57c145c8d178bce4a45d60bc771574733fb6eaec49391ac60294f2eaa18"
     },
     {
       "path": "app/marketplace/actions.ts",
-      "bytes": 4373,
-      "sha256": "635ecc3a657e514bc9e2e9bc1c172b2e00507c48cfc61977778d74d59bdef33e"
+      "bytes": 3604,
+      "sha256": "7d4a6fff62fbaf17358453b6a1be906d0c3105f45c2e85e4acb7a9885a72942f"
     },
     {
       "path": "app/marketplace/marketplace.css",
@@ -1251,8 +1021,8 @@
     },
     {
       "path": "app/page.tsx",
-      "bytes": 13591,
-      "sha256": "a77726b7377702fc3eaf73b75377ce926dfe44475a6baadfa8bb9c1f798fa840"
+      "bytes": 12986,
+      "sha256": "fac3d9718d8c151d0394b16f6afaaf3a9ee6ef84c5c46ace04cb7606e1bc2b17"
     },
     {
       "path": "app/privacy/page.tsx",
@@ -1260,64 +1030,24 @@
       "sha256": "b7615744c1d7ba896961c183ad3f34a1d3f78a2cc5b9a817c666bcfc92d2e854"
     },
     {
-      "path": "app/professionals/[slug]/cv/CvActions.tsx",
-      "bytes": 1117,
-      "sha256": "e1703e740282175b65e3203830c802f0a9f61fc9b6bde50aa6a05ef408e65d70"
-    },
-    {
-      "path": "app/professionals/[slug]/cv/opengraph-image.tsx",
-      "bytes": 1594,
-      "sha256": "a439528b7cab7a22797ad37016e6d0dc847b289879c01df430e20a6be799fa26"
-    },
-    {
-      "path": "app/professionals/[slug]/cv/page.tsx",
-      "bytes": 5704,
-      "sha256": "0b87e397a37bb7e1025a8727d84d2f358bf28793bdef0b7c01efc024fa593520"
-    },
-    {
-      "path": "app/professionals/[slug]/cv/public-cv.module.css",
-      "bytes": 2676,
-      "sha256": "3342b460e81b111ced2dba60a640572a8820a9cbc5382c5f33888b0fc39a97c3"
-    },
-    {
       "path": "app/professionals/[slug]/page.tsx",
-      "bytes": 8338,
-      "sha256": "d1c00656e83b064b1df3610ae30d4a65087b757d67abeac0f42b91772836f320"
-    },
-    {
-      "path": "app/professionals/[slug]/public-profile.ts",
-      "bytes": 4730,
-      "sha256": "047a10ed4e044021fbe80f1b499a51209ab68a1054c01c9b4eb896f3afd3091c"
+      "bytes": 9874,
+      "sha256": "6ed74391fc30666feb0ff4b3d6a3ced7b682b741de1e0ecfc553b95bf0942b64"
     },
     {
       "path": "app/professionals/page.tsx",
-      "bytes": 7391,
-      "sha256": "ce0f4d522f5a9c0d7d72c73c2548548713d032167bfb027b33eecd5660e3758b"
-    },
-    {
-      "path": "app/professionals/professionals.module.css",
-      "bytes": 4226,
-      "sha256": "bc22f5dcdf792e2c5bf9bd04c9dea4a5a74f0d3485f6b653ca711242b9302999"
+      "bytes": 6082,
+      "sha256": "d07ce0b97dc7a57e60cd652c4c9bee7fdb4ab610980b3eb576e174474a1c24e1"
     },
     {
       "path": "app/register/AwardingInstitutionField.tsx",
-      "bytes": 2026,
-      "sha256": "2cf824a79e1bea32a9e14252a7cacfa8bc22e8d5e04d8bce8628096200e73f14"
-    },
-    {
-      "path": "app/register/company-registration-wizard.css",
-      "bytes": 1282,
-      "sha256": "a9894c34acd686736d623e05cb719237af2f41c465c8bad20d8611c3fabd0b95"
-    },
-    {
-      "path": "app/register/CompanyRegistrationWizard.tsx",
-      "bytes": 5824,
-      "sha256": "abd4e91a1530e391280e7ce452edbd78e27589b017bcbc72b18a1a3d8b1217d6"
+      "bytes": 1862,
+      "sha256": "652888ce614fdff4e3b7de93019d9d7b1b59cd5faa3f8fa3f3ee4a79b98e1651"
     },
     {
       "path": "app/register/complete/actions.ts",
-      "bytes": 11261,
-      "sha256": "1c806e13282737580aea10440caee74d24e2e363b3b375fc5271f32039fa7df9"
+      "bytes": 7430,
+      "sha256": "d2966d2f42e4bd39fa1f0fc30d103a7977d9d526d9c6d0c15c1cf56d81d5de88"
     },
     {
       "path": "app/register/complete/error.tsx",
@@ -1326,23 +1056,23 @@
     },
     {
       "path": "app/register/complete/page.tsx",
-      "bytes": 9530,
-      "sha256": "3007d2387ae5f1aceb17dac8fb221dd68c1691c2736fb6a8784adb84ec20ef9e"
+      "bytes": 6065,
+      "sha256": "7f68101fc7f4fbd0ad07662f7f69a21e5e76b9df1541cf2dc2c0df337be4f424"
     },
     {
       "path": "app/register/complete/RegistrationEvidenceForm.tsx",
-      "bytes": 4366,
-      "sha256": "97be6b84c0062182249f9382d555aea53ea01486c852bffac70788c898c5fdb8"
+      "bytes": 3861,
+      "sha256": "40f24c9ce60a456359c3ec54def3db2a70b89e409af9b7f7a3652d121186ec7b"
     },
     {
       "path": "app/register/page.tsx",
-      "bytes": 8324,
-      "sha256": "fbbadb2517ae4b897538865aefb84ea24f177c06b5d99fbdd28f2660ed9a9dea"
+      "bytes": 7199,
+      "sha256": "19f4b2359224e683806d489f9fb764e0885912d5b37b4f9808201d3a68afe528"
     },
     {
       "path": "app/register/RegistrationDetails.tsx",
-      "bytes": 22534,
-      "sha256": "b191d9743224a80d18fe51cf449d36c0f2acda129152987f67f68d488b476244"
+      "bytes": 21763,
+      "sha256": "9831ea01bc3e68dcd835a0b13d186c7697c9dda8a67e13748602b7aee76bebba"
     },
     {
       "path": "app/register/RegistrationPathwaySelect.tsx",
@@ -1361,8 +1091,8 @@
     },
     {
       "path": "app/sitemap.ts",
-      "bytes": 2471,
-      "sha256": "ff071dd7a0e19121cf26838732b6cd8483ca51a8ad5d36bd21ea67eab76537ce"
+      "bytes": 2156,
+      "sha256": "29a1b33da7e357548a1587509f809fd3b86fee52b85c64ab7b9a537b592c2fef"
     },
     {
       "path": "app/team/[slug]/page.tsx",
@@ -1391,33 +1121,18 @@
     },
     {
       "path": "app/verify-email/page.tsx",
-      "bytes": 2905,
-      "sha256": "7249b5bed1990160e77f661f5d361535da873fd0668b9e4b02e82cacfd7cdb4c"
+      "bytes": 2612,
+      "sha256": "69f83eff42f2a3fa93504752a200de1049b3fe17ed5ada1a93cdd333c68e2cd1"
     },
     {
       "path": "app/vets/[id]/page.tsx",
-      "bytes": 15883,
-      "sha256": "a1de852a0195d415b19a8dd54e672f564115310e76084191552f69274325a2eb"
-    },
-    {
-      "path": "app/vets/[id]/service-appointment/actions.ts",
-      "bytes": 2601,
-      "sha256": "6dab45d99751c1a7b81b5fb88c848afe57ff24448055627584d6169c1132791c"
-    },
-    {
-      "path": "app/vets/[id]/service-appointment/page.tsx",
-      "bytes": 6094,
-      "sha256": "94e67981e7f6f6b0486f3aab39f53ab2f62de8a9295c1454c93e673fdbe858c3"
-    },
-    {
-      "path": "app/vets/[id]/vet-profile.module.css",
-      "bytes": 3800,
-      "sha256": "036d26dc76bb5fa52c3e71170abbbda8c444093afcc5786965de557a59443a4f"
+      "bytes": 6302,
+      "sha256": "74624460d6b079d5a55fb41df34fed1f0ce3770910a1d5849ebc03f0e1453143"
     },
     {
       "path": "app/vets/actions.ts",
-      "bytes": 3432,
-      "sha256": "1bc7003e1e2d11146170a0ba5bd1386cdad3cce21ca64dce41c5ece3be0ad11e"
+      "bytes": 2724,
+      "sha256": "e1b632dfc98ae83a2677bf6acb0fd906b880df88a232af0bd905658773a9b481"
     },
     {
       "path": "app/vets/appointment-request.css",
@@ -1426,13 +1141,13 @@
     },
     {
       "path": "app/vets/AppointmentRequestForm.tsx",
-      "bytes": 4512,
-      "sha256": "b8891fce4a09cdd5eddd8c545901d78d7e13fed51389b997a0e10766ed00a088"
+      "bytes": 3374,
+      "sha256": "c125d9dc32d62131b67c5136a309aaf634c7e709cc94b21dad8d747dd2469ac9"
     },
     {
       "path": "app/vets/page.tsx",
-      "bytes": 16227,
-      "sha256": "3d319e8d6c9b3d035b88032d82fc64ea06f1eda778c8a8d6ac836a2d01333848"
+      "bytes": 14604,
+      "sha256": "569f6cb185a800286f4a59dd908bd0656ac03fe69f1c830e2fa263041b961e65"
     },
     {
       "path": "CLAUDE.md",
@@ -1500,29 +1215,9 @@
       "sha256": "a1f2b75523a1df1fc183a6e8c1102e4bd0fa21bac700519f0414e016c100ba1a"
     },
     {
-      "path": "docs/clinical-addon/animal-checkout-history-candidate.sql",
-      "bytes": 6703,
-      "sha256": "d99cddeb435eb8ecb5e0b113b41e790a019c81ca16f402e721b3f0a7d8ae8432"
-    },
-    {
-      "path": "docs/clinical-addon/animal-lifecycle-candidate.sql",
-      "bytes": 8919,
-      "sha256": "b72ec2e15908fb54b4330ffc71c0ffa68c25815b6d25f6bfa6c749270b645784"
-    },
-    {
       "path": "docs/clinical-addon/candidate-schema.sql",
       "bytes": 3124,
       "sha256": "bc81712fbc61ef0ddc1dac389ba4f2367ace18f269781b8af17a28c506e410d3"
-    },
-    {
-      "path": "docs/clinical-addon/clinic-test-accounts-candidate.sql",
-      "bytes": 7520,
-      "sha256": "8307b0325554eb471cc8dc8a80ba46930834ca5361c085bf7b866384151e0d94"
-    },
-    {
-      "path": "docs/clinical-addon/clinical-test-visit-candidate.sql",
-      "bytes": 7957,
-      "sha256": "8d3621401bb88b3f548d785a36bf8db24ec71c70476bf7e883e74698f589352a"
     },
     {
       "path": "docs/clinical-addon/dependency-install.txt",
@@ -1531,8 +1226,8 @@
     },
     {
       "path": "docs/clinical-addon/README.md",
-      "bytes": 3682,
-      "sha256": "d13724c3f66ee54055b0b2af4657af2152274a951ff2b2a4ad0969f05ea08d72"
+      "bytes": 3355,
+      "sha256": "b5a0b893e2c92c894272e04ecd45a5ac3f77324e814f8531203ba2a92a6eb7df"
     },
     {
       "path": "docs/clinical-addon/structure-audit.txt",
@@ -1548,11 +1243,6 @@
       "path": "docs/company-classification-vc136.md",
       "bytes": 2894,
       "sha256": "d1e3fb0e8d99c39b8a09a5c190770e3ecf9124493bfddce18f00f53d7447aa15"
-    },
-    {
-      "path": "docs/customer-forms-pr190.md",
-      "bytes": 2606,
-      "sha256": "10892aa518e26f56ed4490e868d4205ba5dc9e3981c0d797f74d873df94a8f15"
     },
     {
       "path": "docs/DEPLOYMENT-CHECKLIST-2026-08-30.md",
@@ -1605,46 +1295,6 @@
       "sha256": "9689716100ac7fa21a8c214ea6ff2547bf508b3be673cdfbd733bc3d4d192ce0"
     },
     {
-      "path": "docs/master/ENTERPRISE-RELEASE-GATES.md",
-      "bytes": 2786,
-      "sha256": "22903dd40ad84e48df73a5ba0aad19255e16bdb124088daf64c0917eb3e45d30"
-    },
-    {
-      "path": "docs/master/LOCAL-TEST-OUTPUT.txt",
-      "bytes": 73655,
-      "sha256": "f0c74ccecc61331ffcbcebad5f1c021cf5f4d7f8b9024b53e4338c222da73fcc"
-    },
-    {
-      "path": "docs/master/RELEASE-SUMMARY.md",
-      "bytes": 2259,
-      "sha256": "3d26cd46718a572f0ffd3b57f8ee4408ca00f1e4744db4a8c1fe8d546d8edade"
-    },
-    {
-      "path": "docs/master/STAGING-SQL-RESULTS.txt",
-      "bytes": 1021,
-      "sha256": "bee976ba51601e93e8cd7ddf897ff5a27a6b53e3f110943ab780c5a60bd2f5c6"
-    },
-    {
-      "path": "docs/master/VC-MASTER-013-A-COMPLETION-REGISTER.md",
-      "bytes": 4127,
-      "sha256": "245facada56137db3ce781b056e10ad65e1b10e4168ed89b362e13d01f21da4f"
-    },
-    {
-      "path": "docs/master/VC-MASTER-013-A.md",
-      "bytes": 3121,
-      "sha256": "f3ee2ed273d53c6d32a3cc5760c673d687e706623dac2642fc62b00787c7d7f9"
-    },
-    {
-      "path": "docs/master/VetConnect_Master_Architecture_Development_Plan.docx",
-      "bytes": 55391,
-      "sha256": "c03cb0a91da5875301cdd1fc52a24e026b9164e9e26609fe96b5fb880e392235"
-    },
-    {
-      "path": "docs/master/VetConnect_Master_Field_and_Integration_Register.xlsx",
-      "bytes": 135889,
-      "sha256": "0b45ba338bb43d996e9e897f557f8d803f2299eaf18cb2bbbce6dd2eb2e148d0"
-    },
-    {
       "path": "docs/P1-P2-UPDATE-2026-11-30.md",
       "bytes": 1612,
       "sha256": "d2e1f28d52c8fc226b97d7f7fec8e7952a157821f6fa80115f4a8465263cb3ad"
@@ -1688,21 +1338,6 @@
       "path": "docs/PHASE4-SETUP.md",
       "bytes": 4067,
       "sha256": "cff254b517e7bad083833321b2613a29375ff5c9503d7c9839e58292a3d468a3"
-    },
-    {
-      "path": "docs/platform-2-final-functional-modules.md",
-      "bytes": 18314,
-      "sha256": "dd3e50f57a1dcceb83c5464039a5b91e89d269ebdd0cce435b4bd598e3ad693c"
-    },
-    {
-      "path": "docs/pr-consolidation-archive-2026-12-07.md",
-      "bytes": 109395,
-      "sha256": "9f390e621b561cd9d8b090b2bdbbb2450a28d8717a52e782b104be9b991ce431"
-    },
-    {
-      "path": "docs/pr187-release-acceptance.md",
-      "bytes": 3378,
-      "sha256": "3cdcb993cc2910a5fe7c8974271305cc2c51a7af571f44c1b50a3cd6b7d5233b"
     },
     {
       "path": "docs/pr53-release-reaudit.md",
@@ -1750,9 +1385,39 @@
       "sha256": "4c4898743185d9af7acc6391ed9cee22ea96423cb76fe48c75a00de51ddd8018"
     },
     {
+      "path": "docs/qa-addon/structure.log",
+      "bytes": 156,
+      "sha256": "f63338caf74377f4128199d2257fa58a810757bb45d49161db33b6842009a718"
+    },
+    {
       "path": "docs/qa-addon/unit-current.txt",
       "bytes": 2988,
       "sha256": "432047ffce287bb721528b6b506d2bccabed5f9532833edcdf08175096632f02"
+    },
+    {
+      "path": "docs/qa-addon/unit.log",
+      "bytes": 2921,
+      "sha256": "663b1e35dd3c8ea67e3c0427ebae9a565c589b4cf47c6f52bbdeed9d3c253056"
+    },
+    {
+      "path": "docs/qa-addon/vc-build.log",
+      "bytes": 84,
+      "sha256": "c1b387e01b52080c5ec6cd29d678aa78a7bec4e542383c99420b46e7c8b444d2"
+    },
+    {
+      "path": "docs/qa-addon/vc-install.log",
+      "bytes": 316,
+      "sha256": "f747ab4c140e65da2db133bdc8375321a47d89c353e049e64d632cfaa924ced5"
+    },
+    {
+      "path": "docs/qa-addon/vc-lint.log",
+      "bytes": 83,
+      "sha256": "b846096a8c965fb09e282c30356f8831372e6e11b15956d459d98b1dfa4496bf"
+    },
+    {
+      "path": "docs/qa-addon/vc-type.log",
+      "bytes": 2010601,
+      "sha256": "1f234b00bf49bba3ad7c9fe086822978ae8b4f2f2ef886852736bde05dce9d3c"
     },
     {
       "path": "docs/registration-province-degrees-qa.md",
@@ -1805,26 +1470,6 @@
       "sha256": "8073e8fb2e18be3c8e53df1778208247119968715e45bd9d2109f0a13a1c6cbe"
     },
     {
-      "path": "docs/VC-020-canonical-identity-ownership.md",
-      "bytes": 4057,
-      "sha256": "a441465ecb61f9d9d161306cc530ec235f86ecb231e48477bc7d164fcf5a4774"
-    },
-    {
-      "path": "docs/VC-020-central-master-profile.md",
-      "bytes": 2149,
-      "sha256": "bf86247e799bb503ad164279845c59ecfbb9103122d0539753420ae6b22375fd"
-    },
-    {
-      "path": "docs/VC-020-company-editor-vets-guide-integration.md",
-      "bytes": 5733,
-      "sha256": "dafd28f21bce60537f5fa59c4f3021ab0b3f2d43193fe1f3cfa901737466c260"
-    },
-    {
-      "path": "docs/VC-021-unified-company-closure.md",
-      "bytes": 6639,
-      "sha256": "c8256e4b1b5001a5313c57bc6c6cbb36f030a2a9c093296242f68eb0c9a3e750"
-    },
-    {
       "path": "docs/VERCEL-DEPLOYMENT.md",
       "bytes": 2205,
       "sha256": "f63c897a785ba4dfa8b3ff591f1f73ae4d0dc32e58e5bab2cda8bd6ddce63435"
@@ -1840,64 +1485,9 @@
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     },
     {
-      "path": "docs/vet-practice-onboarding-release-sop.md",
-      "bytes": 4328,
-      "sha256": "e6338f99809c30debba1b8b7d1c0889b23129aa04872985049e184ee8d4b1ad1"
-    },
-    {
-      "path": "docs/vetconnect-animal-records-rollout.md",
-      "bytes": 9147,
-      "sha256": "fe3437dbcbe1f9e4649d3aba35b5fc3a6a2c5533ca37c07ae1bfaaf43ef13792"
-    },
-    {
-      "path": "docs/vetconnect-backend-table-map-and-staging-gates.md",
-      "bytes": 10947,
-      "sha256": "70d64a8c3e01fce689182e4cfc21961d7f7621fc341cad49110d5a035adc77a0"
-    },
-    {
-      "path": "docs/vetconnect-booking-price-benchmark.md",
-      "bytes": 6434,
-      "sha256": "ff1426459fb602936c9f8eaee16547519afa634ecb353341296acfc62f492450"
-    },
-    {
-      "path": "docs/vetconnect-clinic-workspace-acceptance.md",
-      "bytes": 3475,
-      "sha256": "d68231287877d768bc6fb1d0dbe1733cb26f53c3408da4b49541a40612687015"
-    },
-    {
-      "path": "docs/vetconnect-consultation-payments-and-call-credits.md",
-      "bytes": 15055,
-      "sha256": "d0d61a2b1d04df9e221419bf340cbb3d9f5452771dbbc4709cf5fd26a5287dd4"
-    },
-    {
-      "path": "docs/vetconnect-customer-provider-workspaces.md",
-      "bytes": 5415,
-      "sha256": "ee004d68998d298712e2b126c631a57b4567aeea7812602629582304de1d397d"
-    },
-    {
-      "path": "docs/vetconnect-email-verification-qa.md",
-      "bytes": 3180,
-      "sha256": "b04475fdb4272ce96e7b1d0c36375041e37d9cc7fc0c2071c7acfde04ae1ead7"
-    },
-    {
-      "path": "docs/vetconnect-essential-release-179.md",
-      "bytes": 3124,
-      "sha256": "d959b2d37def1796f494b75a02a4681347252c9d416e2d469075c6344b8e8137"
-    },
-    {
       "path": "docs/vetconnect-homepage-master-blueprint-20261123.md",
       "bytes": 6287,
       "sha256": "2f71c9552cd7b85f94d6d945914cd0d8202bb9dae462bf84ea3bb5264eb316ed"
-    },
-    {
-      "path": "docs/vetconnect-identity-verification-master-data-addendum.md",
-      "bytes": 12138,
-      "sha256": "38954474872669d35ff2fbcc8d61968398b5b1f22a729a00098c73aa460ee753"
-    },
-    {
-      "path": "docs/vetconnect-inclusive-price-decision.md",
-      "bytes": 4111,
-      "sha256": "83e2a6d7b32cd13692443d58bc176bbea6bc513d13734f0be40d617aa171c5a4"
     },
     {
       "path": "docs/VETCONNECT-MASTER-CLOSURE-2026-08-30.md",
@@ -1915,34 +1505,9 @@
       "sha256": "a02fb202a349b5b5a2825bf07783f9aa40b2600331407c428d0b62dba176bd76"
     },
     {
-      "path": "docs/vetconnect-merchant-collections-strategy.md",
-      "bytes": 11734,
-      "sha256": "5210895838f066b6b583cb1ec3ceb98d5ad630adaa1b624d5fccc74c93485c1b"
-    },
-    {
       "path": "docs/vetconnect-online-consultation-provider-confirmation-spec-20261123.md",
       "bytes": 4527,
       "sha256": "f04a87dfb3992b403261f6d0f4d2e2b9f09767b41c3c2f4b5bee73b570980ec8"
-    },
-    {
-      "path": "docs/vetconnect-platform-operating-model.md",
-      "bytes": 11597,
-      "sha256": "167542dd803573d72f804f0150d445933044f748284501ed229d10426e91d0bd"
-    },
-    {
-      "path": "docs/vetconnect-release-readiness-2026-12-04.md",
-      "bytes": 7185,
-      "sha256": "c01aa307d99f3070a3518bde9ee3fc8d0e8bf26098eee77dd805925f62a7a2c5"
-    },
-    {
-      "path": "docs/vetconnect-rewards-pilot.md",
-      "bytes": 10454,
-      "sha256": "ff0e014fc99b9f5df26e87fb700916f972c0a306719d320d0a652774a7041159"
-    },
-    {
-      "path": "docs/vetconnect-staging-rollout-pr178.md",
-      "bytes": 5350,
-      "sha256": "f53545ab12dfed282c62fd02ea1f734c2ba1b7e6502723a8e111b69429c9297b"
     },
     {
       "path": "docs/VETCONNECT-UPGRADE-COMPLETION-MATRIX-2026-11-30.md",
@@ -1958,36 +1523,6 @@
       "path": "docs/veterinary-practice-management-implementation-2026-11-03.md",
       "bytes": 9783,
       "sha256": "10d2424cb8211f0593a3353f46531277135bf077741a02100e150b60f2910cc4"
-    },
-    {
-      "path": "docs/workspace-closure/company_e2e_checklist.md",
-      "bytes": 2057,
-      "sha256": "935f6a4d02961371c944e144f69c87b445f807c3077d9345a9f7276e6904a27f"
-    },
-    {
-      "path": "docs/workspace-closure/company_seed_staging.sql",
-      "bytes": 2940,
-      "sha256": "c48de1dd4f4130f284a1967b640269c53a15b22746d8ea4a5ea3d464c844c6ae"
-    },
-    {
-      "path": "docs/workspace-closure/LOCAL-TEST-OUTPUT.txt",
-      "bytes": 71698,
-      "sha256": "0755502a12efe1a2888d0878591529dbd77f945d50c63a7e890380f97e4da574"
-    },
-    {
-      "path": "docs/workspace-closure/RELEASE-REPORT.md",
-      "bytes": 8799,
-      "sha256": "40c9b6ba35c1a2320b9bcb39b136c5b20150d369308fa65d7380e692bcbddda6"
-    },
-    {
-      "path": "docs/workspace-closure/STAGING-SQL-RESULTS.txt",
-      "bytes": 604,
-      "sha256": "faf3c6f8d526de7135e7114d6a118ec4122e7555af935e72f7ac12745a3efb02"
-    },
-    {
-      "path": "docs/workspace-closure/WORKSPACE-E2E.md",
-      "bytes": 2789,
-      "sha256": "d3f8d6089ef2ac1e82ede515588c6397c40819ce2ce0e106ffe9df197ef88652"
     },
     {
       "path": "docs/workspace-consolidation-audit-2026-11-02.md",
@@ -2006,33 +1541,8 @@
     },
     {
       "path": "lib/admin.ts",
-      "bytes": 8165,
-      "sha256": "033949249717b7afb31e6e6248efbeaa8972145224ae2c912a2113c992cc149a"
-    },
-    {
-      "path": "lib/animal-history-preview.ts",
-      "bytes": 274,
-      "sha256": "3f3f2bbede66793a6c536c4fa9b4a3c2cef06a659cf3bdeed9283404d910c042"
-    },
-    {
-      "path": "lib/animal-lifecycle-preview.ts",
-      "bytes": 198,
-      "sha256": "8c34be2b17a85b1091fe1e3aa79dd21e28e9c2689fdfd11529f4691ba5d613fc"
-    },
-    {
-      "path": "lib/appointment-input.ts",
-      "bytes": 672,
-      "sha256": "7e7f190d454165bfc0ddf44a31c750eed2ab684f4e5b433908b25b5d869db7f4"
-    },
-    {
-      "path": "lib/approved-city.ts",
-      "bytes": 627,
-      "sha256": "fba1d8bb4be142db7bcc4261ef2bceb321cffca11614bbc321d477cefc1e7095"
-    },
-    {
-      "path": "lib/auth-email-flow.ts",
-      "bytes": 1308,
-      "sha256": "07249151eab844a9e06d2bffa36b9f0c0c809ca017f98afa186eb08a5d68a191"
+      "bytes": 7868,
+      "sha256": "704a5d5fa0f431043db455006e4740d8b3682df72d9a2f037838b2657603e466"
     },
     {
       "path": "lib/auth.ts",
@@ -2076,8 +1586,8 @@
     },
     {
       "path": "lib/city-normalization.ts",
-      "bytes": 1362,
-      "sha256": "e88d8a3a13dff843afbd1d5282e920edc9242af10e50a0e95cf54a8f81bc2c14"
+      "bytes": 1103,
+      "sha256": "80634d279cbf00577cdc05e7d4947990615a77b13d282b1bed7a4ced834aa442"
     },
     {
       "path": "lib/clinic-facility-options.ts",
@@ -2095,34 +1605,14 @@
       "sha256": "8373caf7f2451bb0dc9a8e1fce1792045c0b50f35613316ac5d1abcd485c329d"
     },
     {
-      "path": "lib/clinical-visit-preview.ts",
-      "bytes": 330,
-      "sha256": "2aae53101bdc48e2e27f7526f0a2ebbe0329e03d118b455578bcdb4ae65c1076"
-    },
-    {
       "path": "lib/company-classification.ts",
       "bytes": 5414,
       "sha256": "7c1c2e137dff0c4d4aad09df25909a5696b6823f3a40b938da613a922d359ce6"
     },
     {
-      "path": "lib/company-directory-search.ts",
-      "bytes": 1774,
-      "sha256": "104233e0c4d2d8415888dbd5e53a6f3000baa442796fcc063601a93af7d3124e"
-    },
-    {
       "path": "lib/company-profile-editor.ts",
-      "bytes": 8395,
-      "sha256": "b9e8d28713810b125936a6894e94207766aa3c2675c2a8518cbc8f5984c68fd5"
-    },
-    {
-      "path": "lib/company-registration-segments.ts",
-      "bytes": 7076,
-      "sha256": "2837de6065e0f68d15b95cb983bf23f10a745918bf8e3dd8af4c56209c64d936"
-    },
-    {
-      "path": "lib/consultation-finance-policy.mjs",
-      "bytes": 5749,
-      "sha256": "2902616ee670f6f12d39ec7dfedb921236b582e84ab43c57ec4a385f5f0ac411"
+      "bytes": 6262,
+      "sha256": "9bd7655d131c492e71aca0c52991567923a206daf0cffd4691cc63b22f4f381e"
     },
     {
       "path": "lib/consultation/daily-rooms.ts",
@@ -2163,11 +1653,6 @@
       "path": "lib/consultation/testing.ts",
       "bytes": 249,
       "sha256": "794bd47506ce05d046e3eb4b170b3e30375ef43c028a6d49f19a5a6167bd3067"
-    },
-    {
-      "path": "lib/customer-workspace.ts",
-      "bytes": 1230,
-      "sha256": "e702c133c31a39f8ff75c6c21a48f7bef679b7653adbf00daa0077c894c88504"
     },
     {
       "path": "lib/directories.ts",
@@ -2215,24 +1700,14 @@
       "sha256": "898680ec4d2b55e1abc71762eca9bdcf87131a1c9eef6e324c810c669ed1b805"
     },
     {
-      "path": "lib/master-data-normalization.ts",
-      "bytes": 978,
-      "sha256": "a2798f7d2ffc82487c581eea14ad7e9224c995878e8b3cc1fad9d32299b1a04c"
-    },
-    {
       "path": "lib/master-data.ts",
       "bytes": 1933,
       "sha256": "9bf3a4ca7b16aa466abafa6e5fd60556258186c153f7d66965f9f9c7a0de7735"
     },
     {
-      "path": "lib/nearby-veterinarians.ts",
-      "bytes": 2541,
-      "sha256": "75b7ee1af4737d22fdb0ebdb2fc8edbb242d3a4cf87e44ebb0b5e756b6685108"
-    },
-    {
       "path": "lib/pakistan-locations.ts",
-      "bytes": 2697,
-      "sha256": "4c9dfa6a2cacdc0076ae1523630455bafbdf5b2656c062456e62b74ee1a2b7c9"
+      "bytes": 2241,
+      "sha256": "5d5ef67a2265bb8c94519b59771d9ae666cdc3b13d857cea69d39591fafbada9"
     },
     {
       "path": "lib/practice-access.ts",
@@ -2241,8 +1716,8 @@
     },
     {
       "path": "lib/product-input.ts",
-      "bytes": 4145,
-      "sha256": "edb070cc74ae7d71d4c0147a820c4a6cb203fd8c5ed5c0da90db3ee34b441655"
+      "bytes": 3194,
+      "sha256": "f9f66c402ab5736673920a17530d542ff0892101a64866d652b194379640f913"
     },
     {
       "path": "lib/professional-progress.ts",
@@ -2260,29 +1735,14 @@
       "sha256": "b93e37dd777bc038e151261c421245a4f485087a584810b853bd6b7673f7b943"
     },
     {
-      "path": "lib/public-clinic-compat.ts",
-      "bytes": 1014,
-      "sha256": "4cb94f8fcac9a52e5cb56cf000f29a9a8537d290148d65229dfea5a32e280eee"
-    },
-    {
-      "path": "lib/public-indexing.ts",
-      "bytes": 786,
-      "sha256": "ae53f0507acd9aa9d88ecfdc741a22b3b532b7efe7e0e0effe9c9f805683c3a7"
-    },
-    {
       "path": "lib/public-information.ts",
       "bytes": 30989,
       "sha256": "814dc34b54355037e85aceb1752756b6d072639122010a5b4de068a0138da42b"
     },
     {
       "path": "lib/registration-categories.ts",
-      "bytes": 15641,
-      "sha256": "5294554c74e08a916da4a66459f528364bfe2131a3752cd47df44904110300f4"
-    },
-    {
-      "path": "lib/registration-education.ts",
-      "bytes": 3650,
-      "sha256": "78d602961118f2ad2272ddcc14bc5e7b03f80d7867c7e5f6d4fb887f8d64190e"
+      "bytes": 13140,
+      "sha256": "2ff59acca8910cf7ec14938ea3bdd785dceff5009aca3b78b74a1a71ca78f337"
     },
     {
       "path": "lib/registration-evidence.ts",
@@ -2291,8 +1751,8 @@
     },
     {
       "path": "lib/registration-institutions.ts",
-      "bytes": 3005,
-      "sha256": "a5dec4bedaff95255e245af4cd9cbc31e97c3d6f197fc4e83cacbcdcce1381b1"
+      "bytes": 1515,
+      "sha256": "c4632fe21317a5a46dd0bac5defe87fe9d8fd9b69367c8a1cb42ff22fef0a16f"
     },
     {
       "path": "lib/registration-notifications.ts",
@@ -2301,8 +1761,8 @@
     },
     {
       "path": "lib/registration-persistence.ts",
-      "bytes": 18519,
-      "sha256": "c42e7f4f95b084f7778b2515ac44a6cff451317ed337ebc6fa4bb1650a486132"
+      "bytes": 15683,
+      "sha256": "effbaa11443532b02abe3a90199fab752731b07e5654b07c0408a066fbb56a9f"
     },
     {
       "path": "lib/seo.ts",
@@ -2321,8 +1781,8 @@
     },
     {
       "path": "lib/supabase/client.ts",
-      "bytes": 622,
-      "sha256": "324718ebc7e46286225acc74ec4bb433d99fd1100962186364e8c8022751cf06"
+      "bytes": 249,
+      "sha256": "da70fb6b577cc314a4840cf81b267d460f304add7b128e5596f52e628836db32"
     },
     {
       "path": "lib/supabase/config.ts",
@@ -2338,11 +1798,6 @@
       "path": "lib/supabase/server.ts",
       "bytes": 715,
       "sha256": "8479586be4157a9c54178e02844bb38d21b049fbe9ce9e01615a5cb0610288eb"
-    },
-    {
-      "path": "lib/synthetic-checkout-preview.ts",
-      "bytes": 197,
-      "sha256": "3daf456d2f5e350dcc6cd30a9f485076e0f7cdfb464481651350c3d9b3619e30"
     },
     {
       "path": "lib/tabular-import.ts",
@@ -2363,16 +1818,6 @@
       "path": "lib/team-references.ts",
       "bytes": 798,
       "sha256": "5c31d8341d757f8895e84156f5cf2f3af1469340065650f30d5884239bc192db"
-    },
-    {
-      "path": "lib/vet-practice-services.ts",
-      "bytes": 6843,
-      "sha256": "4ed4cd7e16bcb81a9e985b945c5c5314349df6f17af7874937753d270736d67a"
-    },
-    {
-      "path": "lib/vetconnect-booking-price.mjs",
-      "bytes": 4855,
-      "sha256": "54239f1fb0a59f61bf3ea833d851994fb5d15910c302ec677717c0d90b45d4ef"
     },
     {
       "path": "lib/veterinary-verification.ts",
@@ -2396,13 +1841,13 @@
     },
     {
       "path": "package-lock.json",
-      "bytes": 248117,
-      "sha256": "76359a0b8ba27a142404a575a4f5b420d66309faea947dbc4acf8c76c7e795fa"
+      "bytes": 247486,
+      "sha256": "98bd745e4040642119541885fe5bdedccee9a5ef8e8986570364bf3bee25627b"
     },
     {
       "path": "package.json",
-      "bytes": 3199,
-      "sha256": "feb4c51f7e4c28e0bed253a94673c014d9747eb79a69a3ac9016d6390a0c3179"
+      "bytes": 2294,
+      "sha256": "afc5ae0cccc93f5fa9fa810d84d621f99a2d528de0d8850dac706230bdb0b2ac"
     },
     {
       "path": "postcss.config.mjs",
@@ -2426,13 +1871,13 @@
     },
     {
       "path": "public/data/pvmc-dvm-institutions.json",
-      "bytes": 3505,
-      "sha256": "1695dbf4095f1e9e897f2b998904d10c67f75ab3e04897c97097ae335bb31e00"
+      "bytes": 3502,
+      "sha256": "38e56c587ebbb09f553ee64e868c66d8ca6d29e6d5cd9790fe7cb2aecbb63d9f"
     },
     {
       "path": "public/favicon.svg",
-      "bytes": 2453,
-      "sha256": "ba2f47024810b09c94e02dc19faf9a07ba501ebc6a85ad6f487a248430c49057"
+      "bytes": 123241,
+      "sha256": "3c1784e8284f3e5efd478205b869ade1f9beb1359e1ddc80780dab43abd327b7"
     },
     {
       "path": "public/file.svg",
@@ -2530,11 +1975,6 @@
       "sha256": "489795e96f72ee4c7fd3caf5260b86751265e1c5318b1cb9201154762f3176f4"
     },
     {
-      "path": "scripts/animal-checkout-history.test.mjs",
-      "bytes": 4837,
-      "sha256": "06a8639067bdc341fe3c7e01b3349c315552b1a4337b928c5a0252827d77d5cc"
-    },
-    {
       "path": "scripts/audit-structure.mjs",
       "bytes": 4765,
       "sha256": "4c4f10392913d506487a7bb58cf91ab4670a5eb67952578e9ed80605610ac467"
@@ -2581,38 +2021,23 @@
     },
     {
       "path": "scripts/clinical-rls.test.mjs",
-      "bytes": 9190,
-      "sha256": "fc63fb6bc70326aae2b94787afaf86145521c90fd9140c604b364bebaeaf9824"
-    },
-    {
-      "path": "scripts/clinical-test-visit.test.mjs",
-      "bytes": 6069,
-      "sha256": "aebe5b6631d044ac1679933bdf607cc4ff25348dcae0bc77a7051869d6218b9f"
-    },
-    {
-      "path": "scripts/company-directory-search.test.mjs",
-      "bytes": 2251,
-      "sha256": "92502be5c4d6383fbb90e079e5273746e07482e49cb2ac1d9678959ed7a315b5"
+      "bytes": 1951,
+      "sha256": "3c2343516b9f90d77702fd9770ecd717d708420c4da7cfc5a347a73cf430ee4a"
     },
     {
       "path": "scripts/company-profile.test.mjs",
-      "bytes": 8339,
-      "sha256": "ddf7b3054788c4a21c992be42756cce0735d8a7e986afe1e3ada2893ca75e3b2"
+      "bytes": 3571,
+      "sha256": "4b50a6b92002e65837764c594291b2db8c24c1ce48f31b7eb56bca2ee193937c"
     },
     {
       "path": "scripts/consultation-candidate.test.mjs",
-      "bytes": 2049,
-      "sha256": "8cedfdf437c7cc8e0116c6d31ceb681fb84a98c31b7f7730e2e5ae7bb149690d"
+      "bytes": 1834,
+      "sha256": "cd2ee0a16d543ed6f6ff0a7fe915ab106deaeae0b30bac8d529c6e80faa9c129"
     },
     {
       "path": "scripts/consultation-db.test.mjs",
       "bytes": 4545,
       "sha256": "d2c6d3ab6c4d7d40990912a481320e3f8ac2f2a53178b0fd1e8cab70ec620972"
-    },
-    {
-      "path": "scripts/consultation-finance-policy.test.mjs",
-      "bytes": 5935,
-      "sha256": "2f19dbe95d8cac4926546b23eacbd3e9ba4864773bcc93dc15cb3f810fda8a84"
     },
     {
       "path": "scripts/consultation-room-policy.test.mjs",
@@ -2626,13 +2051,8 @@
     },
     {
       "path": "scripts/create-release-manifest.mjs",
-      "bytes": 1206,
-      "sha256": "77911b2bdef0438ce7a017720046b60dddc27d05f0ede92f4a0e447091777aec"
-    },
-    {
-      "path": "scripts/customer-workspace-routing.test.mjs",
-      "bytes": 3369,
-      "sha256": "20c3929a17bec43ea74c112d9641407fd20b2acc1a212af0e3f0289685b43a2a"
+      "bytes": 1186,
+      "sha256": "55ec4f19d69d966ec971ad0337e6e1b289289f853ad64d3b97077717120c2706"
     },
     {
       "path": "scripts/editor-dossier.test.mjs",
@@ -2640,24 +2060,9 @@
       "sha256": "5447eef9b21fdc14245c54f5253833318eed8aac4702b795d870137767963526"
     },
     {
-      "path": "scripts/enterprise-optimization.test.mjs",
-      "bytes": 3289,
-      "sha256": "505dd25620f795d51155d386628663d3781070a804215e4fb84d5be51f208e54"
-    },
-    {
       "path": "scripts/managed-clinic-records.test.mjs",
       "bytes": 4230,
       "sha256": "bc4c244be4f5a41db4bd5a4262fd5fc63a1117336f539e16d35edeb83e6cc30d"
-    },
-    {
-      "path": "scripts/master-data-normalization.test.mjs",
-      "bytes": 1112,
-      "sha256": "7978227c2ef91827dddaf1ade76e07d869ffc13cfec4eb358f1ef82071bdaf68"
-    },
-    {
-      "path": "scripts/nonclinical-exception.test.mjs",
-      "bytes": 9742,
-      "sha256": "8080d3df81ddacd65add7b2c16f3779da5b56076d61a5b7e7bbdb6535b43bdd5"
     },
     {
       "path": "scripts/phase1-security.test.mjs",
@@ -2670,34 +2075,9 @@
       "sha256": "49ca0c2021bb56f44b05a9ea3913ce7ab0806537be8615c94611dfb9714374e4"
     },
     {
-      "path": "scripts/public-clinic-compat.test.mjs",
-      "bytes": 2573,
-      "sha256": "6e3ab0bcddd39711324a3b3e77336d8f750e2a65eb096d2b502dd34a8c75c006"
-    },
-    {
-      "path": "scripts/public-clinic-vet-affiliations.test.mjs",
-      "bytes": 4158,
-      "sha256": "493ff65c73fd38b5641fbd1a2d41d2689c8c293389c271792214ebe489c6b45d"
-    },
-    {
-      "path": "scripts/public-clinic-view-privacy.test.mjs",
-      "bytes": 3703,
-      "sha256": "331f2277696f9f4dca897cd2a2451e69531260cfef4e537bc591741a5500649f"
-    },
-    {
       "path": "scripts/registration-category.test.mjs",
-      "bytes": 34497,
-      "sha256": "2469e876a2021fc520149e645d7574aeeefc6651d3be85dde4fcadafa8b515bb"
-    },
-    {
-      "path": "scripts/registration-education.test.mjs",
-      "bytes": 5012,
-      "sha256": "e45a4a8970748883c79a423218fd76280dd706874303411346ee959a30ddf72e"
-    },
-    {
-      "path": "scripts/registration-institution-aliases.test.mjs",
-      "bytes": 3579,
-      "sha256": "a1206044430b4e842d15d10df454107a2aa8644ab7009891522077d1eac29870"
+      "bytes": 26678,
+      "sha256": "e26f6fce9dc49690fa345d80e1b49c2c5f705ca41142f0442acffaa9e5019cdf"
     },
     {
       "path": "scripts/release-gate.mjs",
@@ -2721,43 +2101,23 @@
     },
     {
       "path": "scripts/vet-appointment-engine.test.mjs",
-      "bytes": 46877,
-      "sha256": "00893b96f22296db2137e617630e411f78ddcd82b470b3a74a99901474783aca"
-    },
-    {
-      "path": "scripts/vet-practice-services.test.mjs",
-      "bytes": 3578,
-      "sha256": "1a24002d08a191be773647b95a7beb16121ed3ed46083dc328460598a39b345f"
-    },
-    {
-      "path": "scripts/vet-service-draft-sync.test.mjs",
-      "bytes": 2847,
-      "sha256": "d6427b09de25876bfa314cbdff0cf2286b132fbb5dac9ee6a31e24a37017281e"
-    },
-    {
-      "path": "scripts/vetconnect-booking-price.test.mjs",
-      "bytes": 4434,
-      "sha256": "fbb9e31b174bc1f9184c66e0a2a01e87c90559ff669747da058404144eae5398"
+      "bytes": 13754,
+      "sha256": "f33dfafc66cd88fcdb504a5fbe395cb8464184fabcb9d4a7accd5e4fe04864ac"
     },
     {
       "path": "scripts/veterinary-credential.test.mjs",
-      "bytes": 3840,
-      "sha256": "181c93f2bc925761b7931e38f023dd944cca078a37ac4e2f724489beab7de503"
-    },
-    {
-      "path": "scripts/workspace-closure.test.mjs",
-      "bytes": 3728,
-      "sha256": "b981a1a2f378985fd6839e15160a9924a2a61b52c2d2c9910d120470d22c0bd3"
+      "bytes": 3629,
+      "sha256": "b50da7325dd7815403d44e22b8c56fcc4f2381adebc942e3d725b4685cfc6fd3"
     },
     {
       "path": "scripts/workspace-navigation.test.mjs",
-      "bytes": 4124,
-      "sha256": "8279f8cdafbab8013c4c7f850bd428a9758c4bcf7e519d5219f042eeef76573c"
+      "bytes": 3933,
+      "sha256": "027ce34b1979ac8ef3f75f6d5004a01017461b116a261e91c3106e520ca14ab2"
     },
     {
       "path": "START-HERE.md",
-      "bytes": 2977,
-      "sha256": "99cf138992b3ce2ffca46bdf737bf227fc6a11627a0cdcebf1f4dff24a627734"
+      "bytes": 2197,
+      "sha256": "9684ab7d080d02c78ad619026f00d32d91df365abdcaf39902f3b0350a325f9f"
     },
     {
       "path": "supabase/migrations/202608090001_backend_phase1.sql",
@@ -3041,8 +2401,8 @@
     },
     {
       "path": "supabase/migrations/202611200003_site_content_schema_v2_compatibility.sql",
-      "bytes": 3741,
-      "sha256": "ee814e76bd49d2ee1dda486967c0e0b566a0ebba9c60a92fb4fd8b75f595c5b7"
+      "bytes": 3742,
+      "sha256": "2b085c5f34163e253cfddf1658cd32e6222a41bbc73e4ec6e6a151b5c0e33068"
     },
     {
       "path": "supabase/migrations/202611200004_team_access_privileges.sql",
@@ -3095,111 +2455,6 @@
       "sha256": "9a1071805c5a9830d10add1f38ab05e0e00e05301d0f959de2237ce4983ea536"
     },
     {
-      "path": "supabase/migrations/20261203183000_vet_practice_opt_in.sql",
-      "bytes": 44284,
-      "sha256": "442336acfa14d1b398391f8d83badc12e40b1e1b2cdb33f2818e4790bd37a200"
-    },
-    {
-      "path": "supabase/migrations/20261203183100_vet_practice_service_catalog.sql",
-      "bytes": 6178,
-      "sha256": "a9044d4055822380a77a06e085265058223940f57e3da54d12fa504846f82b7e"
-    },
-    {
-      "path": "supabase/migrations/20261203183200_vet_practice_service_drafts.sql",
-      "bytes": 3287,
-      "sha256": "48702ecce0025c322213d9dda6b07c111afefc55aa1b69b80551d5abde82997e"
-    },
-    {
-      "path": "supabase/migrations/20261203183300_public_clinic_vet_affiliations.sql",
-      "bytes": 1413,
-      "sha256": "114b5f054127e8a7bb9aec067cef4cf269a12b5586cc7076ab91e530da055c15"
-    },
-    {
-      "path": "supabase/migrations/20261203184600_nonclinical_profile_exception.sql",
-      "bytes": 7578,
-      "sha256": "5f62e606c5515b1afe25a76b7f9f1e824a99de03cee6f41c9628d307c1a42eaf"
-    },
-    {
-      "path": "supabase/migrations/20261203184800_reviewed_vet_service_appointments.sql",
-      "bytes": 19218,
-      "sha256": "827073cb4a756ceb3986aa00b9949d5fe25f169ac236eb66b7641f380ca74b5b"
-    },
-    {
-      "path": "supabase/migrations/20261204005400_synthetic_consultation_checkout.sql",
-      "bytes": 14004,
-      "sha256": "1238aaa55228d4d2e6ba5147950c53c2b77db4bf570d46759da115c9f4137eed"
-    },
-    {
-      "path": "supabase/migrations/20261204043000_public_clinics_safe_projection.sql",
-      "bytes": 1230,
-      "sha256": "8d3fb8454d19c4c6762dd6a412572354eda15dd32fe61bbefbac76bb6bb291f9"
-    },
-    {
-      "path": "supabase/migrations/20261204171000_public_job_and_legacy_company_access.sql",
-      "bytes": 1041,
-      "sha256": "dc4b457c7941cd1c7883ddf9ec8cf13d91b83085b69d0fba09eca897f1eb93b4"
-    },
-    {
-      "path": "supabase/migrations/20261207122500_customer_location_and_animals.sql",
-      "bytes": 4424,
-      "sha256": "5b63e3c4e4ae66544249561b0e54c3b2898de256b400ac17796db403b13059a2"
-    },
-    {
-      "path": "supabase/migrations/20261207144500_vet_appointment_email_summary.sql",
-      "bytes": 3438,
-      "sha256": "3bc458511d2cf62b8a94b4e553ca140a3e3dc176f8da1c6a76d322ec03cb8d39"
-    },
-    {
-      "path": "supabase/migrations/20261209064225_company_profile_business_basics.sql",
-      "bytes": 3270,
-      "sha256": "3d71c678a4fa6bd5d77277db9c458a4414369be5bbc4d909d9848ef21109ac0d"
-    },
-    {
-      "path": "supabase/migrations/20261209080500_company_editor_assignments.sql",
-      "bytes": 5590,
-      "sha256": "63cc7fdf25457431abb7e6e0d9e53fd393d5e0db6b93184629fcafdc5a231a0a"
-    },
-    {
-      "path": "supabase/migrations/20261209080600_company_service_offers.sql",
-      "bytes": 4172,
-      "sha256": "9881e70113f1d993fb93bec803e2d64cce644a5d3e2448e6ae748feafdde5888"
-    },
-    {
-      "path": "supabase/migrations/20261209084200_company_editor_record_selection.sql",
-      "bytes": 4404,
-      "sha256": "b1cbb92253ba47e831839055ada359001d7db1cec7a429256aa48b7cd5eb4ff1"
-    },
-    {
-      "path": "supabase/migrations/20261209085000_product_editor_master_references.sql",
-      "bytes": 4985,
-      "sha256": "490098cc6790721e811b1163bff5f2498c040f5b50845817751eaa980f5cc712"
-    },
-    {
-      "path": "supabase/migrations/20261209143000_company_management_branding.sql",
-      "bytes": 12548,
-      "sha256": "3ea696792a780ab02256ff13403d738c9665581a57a42652a822de2dfd46b77e"
-    },
-    {
-      "path": "supabase/migrations/20261209151000_company_canonical_catalogue_scope.sql",
-      "bytes": 5725,
-      "sha256": "79d31b96885888d19837f18d29b2c180c8008a8d6ed9862fc35576ec56a67c91"
-    },
-    {
-      "path": "supabase/migrations/20261209155500_vc021_current_company_membership.sql",
-      "bytes": 844,
-      "sha256": "6a7b5951561dd934b0c20ba557be78fecd6155f1351ba349871623f318e8f9db"
-    },
-    {
-      "path": "supabase/migrations/20261209170000_company_inventory_and_customer_preferences.sql",
-      "bytes": 4883,
-      "sha256": "5f1db250057ab595255b28d413589c9b35b7ac4caa1d57cb9a4587117221caa0"
-    },
-    {
-      "path": "supabase/migrations/20261209180000_enterprise_customer_preferences_inventory_history.sql",
-      "bytes": 6327,
-      "sha256": "221cdbb56fe78bf59a0db97a658e0bd1f27c29b6b3fce7ff6b5d032d1598ae3e"
-    },
-    {
       "path": "supabase/preflight/20260824_post_migration_validation.sql",
       "bytes": 1650,
       "sha256": "bc0a2cd840435e31feccde75277de251de13bef6de161a7940a38ca8f00532b2"
@@ -3210,54 +2465,9 @@
       "sha256": "920e9484f4e9442c4be620c30ac91b64a02d2967bc8d0f2df11dcdcb2f7d72b0"
     },
     {
-      "path": "supabase/preflight/20261203_pr178_staging_readiness.sql",
-      "bytes": 1905,
-      "sha256": "dacf435d6050802fe55efb41638b3595bed477ded0a81511be25583012a240b2"
-    },
-    {
-      "path": "supabase/preflight/20261204_pr178_backend_graph.sql",
-      "bytes": 5147,
-      "sha256": "b37f23749358126ad0d2a0b3f287ec6e3d2e71def8332b9c07a16e08ea7013e3"
-    },
-    {
-      "path": "supabase/preflight/20261209_enterprise_preflight.sql",
-      "bytes": 1616,
-      "sha256": "23cbce0868984a03e4a62d646e10340f852e9e62995d903bc045357cd89ab231"
-    },
-    {
-      "path": "supabase/preflight/20261209_full_workspace_preflight.sql",
-      "bytes": 2563,
-      "sha256": "5ca3763cd4a556360c2625f51910ee201ae30a871fff1bfa3b947d19da067913"
-    },
-    {
       "path": "supabase/RELEASE-CLOSURE-PREFLIGHT.sql",
       "bytes": 1731,
       "sha256": "a64c91273c1b8445417bb989fb71d683e5275ad64055a7aaf7d47ef440b50c69"
-    },
-    {
-      "path": "supabase/tests/enterprise_optimization_qa.sql",
-      "bytes": 4990,
-      "sha256": "586459a16b817ab74de60c457a30ef8c0cb39e9d313e69ce110bb6e6a364421d"
-    },
-    {
-      "path": "supabase/tests/vc021_role_qa.sql",
-      "bytes": 5436,
-      "sha256": "f2642a0a9f8c8b81259b63dacd3da7b3e7706f0f4df8f0dae705e6158f138cb4"
-    },
-    {
-      "path": "supabase/tests/workspace_closure_qa.sql",
-      "bytes": 5834,
-      "sha256": "7447892591783fc1c62649189e80148b5c1c5c475d699b3424f1e881de68fb3a"
-    },
-    {
-      "path": "tests/company-editor-assignments.test.mjs",
-      "bytes": 3326,
-      "sha256": "12218c76539acaf82ff33541affe2f6890e375fd4607e2ead5c88b1281473269"
-    },
-    {
-      "path": "tests/company-workspace-tabs.test.mjs",
-      "bytes": 2961,
-      "sha256": "3fc40300f145e520996913bf5cf37a077a0ab61406efdc4fa78260952bf8603a"
     },
     {
       "path": "tsconfig.json",
@@ -3271,8 +2481,8 @@
     },
     {
       "path": "UPDATE-INSTRUCTIONS.txt",
-      "bytes": 2498,
-      "sha256": "8245df4ccdaed8da5d516fad32d6b3f1405bc347eea6a8a006f302ad2f4637a4"
+      "bytes": 2253,
+      "sha256": "581e18a55783d4be9effffb861f553f43406726113e4a206c845ff7a0895a762"
     },
     {
       "path": "vercel.json",

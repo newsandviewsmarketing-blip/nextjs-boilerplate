@@ -13,7 +13,7 @@ export type CompanyPermission =
 
 export type CompanyWorkspace = {
   company_id: string;
-  legacy_company_user_id: string | null;
+  legacy_company_user_id: string;
   canonical_name: string;
   company_verification_status: string;
   member_role: string;

@@ -9,7 +9,6 @@ import {
   isAcceptedEvidenceFile,
   registrationEvidenceRequirements,
 } from "@/lib/registration-evidence";
-import { registrationExtraFields } from "@/lib/registration-categories";
 import { notifyRegistrationSubmitted } from "@/lib/registration-notifications";
 
 const safeName = (name: string) => name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100) || "evidence";
@@ -23,13 +22,12 @@ function signatureMatches(type: string, b: Uint8Array): boolean {
 async function currentRegistration() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user?.email_confirmed_at) redirect("/login?next=/register/complete");
+  if (error || !data.user) redirect("/login?next=/register/complete");
   const [{ data: profile }, { data: gate }, details] = await Promise.all([
-    supabase.from("profiles").select("primary_role,account_status").eq("id", data.user.id).maybeSingle(),
+    supabase.from("profiles").select("primary_role").eq("id", data.user.id).maybeSingle(),
     supabase.from("registration_completion_gate").select("registration_intent,student_track,review_status,completed_at").eq("user_id", data.user.id).maybeSingle(),
     supabase.from("registration_profile_details").select("category_details").eq("user_id", data.user.id).maybeSingle(),
   ]);
-  if (profile && profile.account_status !== "active") redirect("/register/complete?error="+encodeURIComponent("This account is not active. Contact support."));
   if (!profile?.primary_role || !gate || details.error) redirect("/register/complete?error=Registration%20record%20not%20found.");
   if (gate.review_status === "approved") redirect("/dashboard");
   if (gate.completed_at && gate.review_status === "pending") redirect("/register/status");
@@ -63,7 +61,6 @@ export async function saveRegistrationEvidenceDraftAction(formData: FormData) {
 export async function completeRegistrationAction() {
   const { supabase, user, role, metadata } = await currentRegistration();
   if(role==="veterinarian" && !String(metadata.pvmc_number??"").trim()) redirect("/register/complete?error="+encodeURIComponent("Your education draft is saved. Add your PVMC number and evidence before submitting for practitioner verification."));
-  if(role==="veterinarian" && metadata.pvmc_declaration!=="true") redirect("/register/complete?error="+encodeURIComponent("Confirm your PVMC declaration and save the professional draft before submission."));
   const { data: profile } = await supabase.from("profiles").select("primary_role").eq("id", user.id).maybeSingle();
   const issue = await persistRegisteredCategoryDetails(supabase, user.id, user.user_metadata);
   if (issue) redirect("/register/complete?error=" + encodeURIComponent(issue));
@@ -90,13 +87,7 @@ export async function saveRegistrationProfileDraftAction(formData: FormData) {
     const pending=formData.get("pvmc_number_pending")==="true";
     if(number && (number.length>70 || !/^[a-z0-9\s/\\_.-]+$/i.test(number)))redirect("/register/complete?error=Check%20your%20PVMC%20number.");
     if(!number&&!pending)redirect("/register/complete?error=Enter%20your%20PVMC%20number%20or%20mark%20it%20as%20pending.");
-    const unchangedDeclaration=number===String(savedMetadata.pvmc_number??"").trim() && savedMetadata.pvmc_declaration==="true";
-    const declared=formData.get("pvmc_declaration")==="true";
-    if(number&&!unchangedDeclaration&&!declared)redirect("/register/complete?error="+encodeURIComponent("Confirm the PVMC declaration for your current number."));
     draft.pvmc_number=number;draft.pvmc_number_pending=number?"false":"true";
-    if(number&&declared){draft.pvmc_declaration="true";draft.pvmc_declaration_version="2026-11-25-v1";draft.pvmc_declared_at=new Date().toISOString();}
-    if(!number){draft.pvmc_declaration="false";draft.pvmc_declaration_version="";draft.pvmc_declared_at="";}
-
   }
   const metadata = { ...savedMetadata, ...draft };
   const issue = await persistRegisteredCategoryDetails(supabase, user.id, metadata, {replaceSavedDetails:true});
@@ -126,20 +117,4 @@ export async function saveCustomerRegistrationDraftAction(formData: FormData) {
 
   revalidatePath("/register/complete");
   redirect("/register/complete?message=" + encodeURIComponent("Customer profile draft saved."));
-}
-
-// An authenticated veterinarian can repair missing original registration details after OTP.
-// Reuse the original qualification/institution/sector validator; never change the account role.
-export async function replaceVeterinarianRegistrationDraftAction(formData: FormData) {
-  const { supabase, user, role, metadata } = await currentRegistration();
-  if (role !== "veterinarian") redirect("/register/complete");
-  if (formData.get("confirm_replacement") !== "true") redirect("/register/complete?error="+encodeURIComponent("Confirm that the full corrected veterinary draft replaces the previous draft."));
-  const parsed=registrationExtraFields(formData,"veterinarian","");
-  if(parsed.error) redirect("/register/complete?error="+encodeURIComponent(parsed.error));
-  const replacement={...metadata,current_designation:"",current_workplace:"",professional_summary:"",experience_years:"",specialization_other:"",pvmc_declaration:"false",pvmc_declaration_version:"",pvmc_declared_at:"",...parsed.data};
-  const issue=await persistRegisteredCategoryDetails(supabase,user.id,replacement,{replaceSavedDetails:true});
-  if(issue) redirect("/register/complete?error="+encodeURIComponent(issue));
-  const {error}=await supabase.auth.updateUser({data:{current_designation:"",current_workplace:"",professional_summary:"",experience_years:"",specialization_other:"",pvmc_declaration:"false",pvmc_declaration_version:"",pvmc_declared_at:"",...parsed.data}});
-  revalidatePath("/register/complete");
-  redirect("/register/complete?message="+encodeURIComponent(error?"Corrected draft saved. Account synchronization is delayed; the database draft will be used.":"Corrected veterinary registration draft saved."));
 }

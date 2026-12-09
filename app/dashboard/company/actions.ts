@@ -166,10 +166,10 @@ export async function createProductAction(formData: FormData) {
       strength: value(formData, "strength") || null,
       presentation: value(formData, "presentation") || null,
       packaging_type: value(formData, "packaging_type") || null,
-      pack_size_value: value(formData, "pack_size_value") || null,
+      pack_size_value: value(formData, "pack_size_value") ? Number(value(formData, "pack_size_value")) : null,
       pack_size_unit: value(formData, "pack_size_unit") || null,
       vaccine_type: value(formData, "vaccine_type") || null,
-      concentration_value: value(formData, "concentration_value") || null,
+      concentration_value: value(formData, "concentration_value") ? Number(value(formData, "concentration_value")) : null,
       concentration_unit: value(formData, "concentration_unit") || null,
       administration_route: value(formData, "administration_route") || null,
       pack_sizes: packSizes,
@@ -235,7 +235,7 @@ export async function updateProductAction(formData: FormData) {
 
   const { data: existing, error: existingError } = await supabase
     .from("products")
-    .select("id,company_user_id")
+    .select("id")
     .eq("id", productId)
     .eq("company_id", workspace.company_id)
     .maybeSingle();
@@ -247,10 +247,6 @@ export async function updateProductAction(formData: FormData) {
   if (!existing) {
     redirect(productMessage(productId, "error", "Product not found or access denied.", workspace.company_id));
   }
-
-  const regulatoryNumber = value(formData, "regulatory_number");
-  const {data:currentRegulatory,error:regulatoryReadError}=await supabase.from("product_regulatory").select("registration_number").eq("product_id",productId).eq("company_id",workspace.company_id).maybeSingle();
-  if(regulatoryReadError)redirect(productMessage(productId,"error","Regulatory record could not be loaded; no product changes were saved.",workspace.company_id));
 
   const { data:updatedProduct,error: updateError } = await supabase
     .from("products")
@@ -279,14 +275,6 @@ export async function updateProductAction(formData: FormData) {
       description,
       dosage_form: value(formData, "dosage_form") || null,
       strength: value(formData, "strength") || null,
-      ...(formData.has("presentation") ? { presentation: value(formData, "presentation") || null } : {}),
-      ...(formData.has("packaging_type") ? { packaging_type: value(formData, "packaging_type") || null } : {}),
-      ...(formData.has("pack_size_value") ? { pack_size_value: value(formData, "pack_size_value") || null } : {}),
-      ...(formData.has("pack_size_unit") ? { pack_size_unit: value(formData, "pack_size_unit") || null } : {}),
-      ...(formData.has("vaccine_type") ? { vaccine_type: value(formData, "vaccine_type") || null } : {}),
-      ...(formData.has("concentration_value") ? { concentration_value: value(formData, "concentration_value") || null } : {}),
-      ...(formData.has("concentration_unit") ? { concentration_unit: value(formData, "concentration_unit") || null } : {}),
-      ...(formData.has("administration_route") ? { administration_route: value(formData, "administration_route") || null } : {}),
       pack_sizes: listValue(formData, "pack_sizes"),
       storage_instructions: value(formData, "storage_instructions") || null,
       temperature_range: value(formData, "temperature_range") || null,
@@ -304,12 +292,27 @@ export async function updateProductAction(formData: FormData) {
     redirect(productMessage(productId, "error", updateError?.message ?? "Product update was not confirmed.", workspace.company_id));
   }
 
-  if (regulatoryNumber && regulatoryNumber !== (currentRegulatory?.registration_number ?? "")) {
-    // Existing review fields are protected by the database trigger. Only changed evidence is resubmitted.
-    const response=currentRegulatory
-      ? await supabase.from("product_regulatory").update({applicability:"provided",registration_status:"submitted",registration_number:regulatoryNumber}).eq("product_id",productId).eq("company_id",workspace.company_id).select("product_id").maybeSingle()
-      : await supabase.from("product_regulatory").insert({product_id:productId,company_id:workspace.company_id,company_user_id:existing.company_user_id,applicability:"provided",registration_status:"submitted",registration_number:regulatoryNumber,verification_status:"pending"}).select("product_id").maybeSingle();
-    if(response.error||!response.data)redirect(productMessage(productId,"error","Product details were saved, but the regulatory reference was not confirmed. Review the saved product and retry the reference.",workspace.company_id));
+  const regulatoryNumber = value(formData, "regulatory_number");
+
+  if (regulatoryNumber) {
+    const { error: regulatoryError } = await supabase
+      .from("product_regulatory")
+      .upsert(
+        {
+          product_id: productId,
+          company_id: workspace.company_id,
+          company_user_id: workspace.legacy_company_user_id,
+          applicability: "provided",
+          registration_status: "submitted",
+          registration_number: regulatoryNumber,
+          verification_status: "pending",
+        },
+        { onConflict: "product_id" },
+      );
+
+    if (regulatoryError) {
+      redirect(productMessage(productId, "error", regulatoryError.message, workspace.company_id));
+    }
   }
 
   revalidatePath(COMPANY_PATH);
@@ -524,16 +527,4 @@ export async function deletePendingJobAction(formData: FormData) {
 
   revalidatePath(COMPANY_PATH);
   redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&tab=jobs&message="+encodeURIComponent("Job removed."));
-}
-
-export async function saveCompanyInventoryAction(formData:FormData) {
-  const {supabase,workspace}=await requireWorkspace("products.manage",formData);
-  const productId=value(formData,"product_id"), quantity=value(formData,"quantity"), unit=value(formData,"stock_unit"), revision=value(formData,"revision");
-  const fail=(msg:string)=>productMessage(productId,"error",msg,workspace.company_id);
-  if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(productId)) redirect(workspaceMessage(workspace.company_id,"products")("error","Invalid product."));
-  if(!/^\d{1,10}$/.test(quantity)||Number(quantity)>1000000000||!/^\d{1,10}$/.test(revision)||Number(revision)>2147483646||!["unit","pack","box","bottle","bag","carton"].includes(unit))redirect(fail("Enter a valid whole stock quantity and unit."));
-  const {data,error}=await supabase.rpc("save_company_product_inventory",{p_company:workspace.company_id,p_product:productId,p_quantity:Number(quantity),p_unit:unit,p_expected_revision:Number(revision)});
-  if(error||typeof data!=="number")redirect(fail(error?.code==="40001"?"Inventory changed. Reload and try again.":"Inventory could not be saved. Check access and database readiness."));
-  revalidatePath(COMPANY_PATH);revalidatePath(`${COMPANY_PATH}/products/${productId}`);
-  redirect(productMessage(productId,"message","Private inventory count saved.",workspace.company_id));
 }

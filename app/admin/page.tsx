@@ -95,8 +95,8 @@ export default async function AdminOverviewPage({searchParams}:{searchParams:Pro
   const recheckCount=vetCredentialAudit?.error?null:vetCredentialAudit?.data?.filter(row=>credentialDataFlags(row).length>0).length??null;
   if(usersAllowed){
     requireCount("accounts","profiles","id");
-    requireCount("customers","user_roles","user_id",[["role","user"]]);
-    requireCount("candidateAccounts","user_roles","user_id",[["role","candidate"]]);
+    requireCount("customers","profiles","id",[["primary_role","user"]]);
+    requireCount("candidateAccounts","profiles","id",[["primary_role","candidate"]]);
     requireCount("newcomers","profiles","id",[["account_status","active"]]);
 
     requireCount("clinicAffiliations","clinic_members","clinic_id",[["membership_status","pending"]]);
@@ -166,7 +166,7 @@ export default async function AdminOverviewPage({searchParams}:{searchParams:Pro
   add(directoryAllowed,"Companies & firms",value("companies"),"/admin/directory?kind=company","Organization records");
   add(directoryAllowed,"Clinics",value("clinics"),"/admin/directory?kind=clinic","Clinics and hospitals");
   add(directoryAllowed,"Laboratories",value("labs"),"/admin/directory?kind=laboratory","Diagnostic facilities");
-  add(usersAllowed,"Customers",value("customers"),"/admin/users?role=user","Assigned customer roles (not unique across segments)");
+  add(usersAllowed,"Customers",value("customers"),"/admin/users?role=user","Registered customer accounts");
   add(usersAllowed,"Registered accounts",value("accounts"),"/admin/users","All registered accounts");
   add(productsAllowed,"Marketplace products",value("products"),"/admin/products","Medicines, feed and other products");
   add(jobsAllowed,"Jobs & HR",value("jobs"),"/admin/jobs","Vacancy records");
@@ -245,7 +245,7 @@ export default async function AdminOverviewPage({searchParams}:{searchParams:Pro
             {usersAllowed&&<Link href="/admin/users"><span>Registered accounts</span><strong>{numberLabel(value("accounts"))}</strong><small>All accounts</small></Link>}
             {usersAllowed&&<Link href="/admin/users"><span>New accounts</span><strong>{numberLabel(value("newRegistrations24h"))}</strong><small>Last 24 hours</small></Link>}
             {profilesAllowed&&<Link href="/admin/reviews#pending-profiles"><span>Registration checks</span><strong>{numberLabel(value("registrationPending"))}</strong><small>Pending completion review</small></Link>}
-            {usersAllowed&&<Link href="/admin/users?role=candidate"><span>Candidate accounts</span><strong>{numberLabel(value("candidateAccounts"))}</strong><small>Assigned candidate roles</small></Link>}
+            {usersAllowed&&<Link href="/admin/users?role=candidate"><span>Candidate accounts</span><strong>{numberLabel(value("candidateAccounts"))}</strong><small>Primary account role only</small></Link>}
             {jobsAllowed&&<Link href="/admin/applications"><span>Job applications</span><strong>{numberLabel(value("applications"))}</strong><small>All-time submissions</small></Link>}
           </div>
           <div className="vc-admin-sector-grid" aria-label="Current sector record statistics">

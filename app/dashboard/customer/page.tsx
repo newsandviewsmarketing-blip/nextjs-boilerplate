@@ -1,9 +1,7 @@
 import Link from "next/link";
 import styles from "./customer-workspace.module.css";
 import CustomerLocationForm from "./CustomerLocationForm";
-import { clearCustomerLocation, saveCustomerPreferences } from "./actions";
-import { CustomerRegistrationFields } from "../../register/RegistrationDetails";
-import FormSubmitButton from "../../components/FormSubmitButton";
+import { clearCustomerLocation } from "./actions";
 import { signOutAction } from "../../auth/actions";
 import { redirect } from "next/navigation";
 import SiteHeader from "../../components/SiteHeader";
@@ -16,7 +14,7 @@ import { canUseVerifiedCustomerWorkspace, customerSetupDestination, shouldOpenCu
 export const dynamic = "force-dynamic";
 
 export default async function CustomerWorkspacePage({ searchParams }: {
-  searchParams: Promise<{ setup?: string; location?: string; preferences?:string }>;
+  searchParams: Promise<{ setup?: string; location?: string }>;
 }) {
   const identity = await getCurrentIdentity();
   if (!identity) redirect("/login?next=/dashboard/customer");
@@ -32,15 +30,13 @@ export default async function CustomerWorkspacePage({ searchParams }: {
     const destination = customerSetupDestination(data, Boolean(error));
     if (destination) redirect(destination);
   }
-  const [{ count, error: appointmentsError }, { data: details, error: detailsError }, { data: location, error: locationError }, { data: customerPreferences, error: preferencesError }] = await Promise.all([
+  const [{ count, error: appointmentsError }, { data: details }, { data: location, error: locationError }] = await Promise.all([
     db.from("vet_appointments").select("id", { count: "exact", head: true })
       .eq("requester_id", identity.userId).in("status", ["requested", "scheduled"]),
     db.from("registration_profile_details").select("category_details").eq("user_id", identity.userId).maybeSingle(),
     db.from("customer_locations").select("latitude,longitude").eq("user_id", identity.userId).maybeSingle(),
-    db.from("customer_workspace_preferences").select("customer_type,animal_interest").eq("user_id",identity.userId).maybeSingle(),
   ]);
-  const legacyPreferences = identity.profile.primary_role === "user" ? registrationDraftMetadata(user?.user_metadata ?? {}, details?.category_details) : {};
-  const preferences: Record<string,unknown> = {...legacyPreferences,...(customerPreferences??{})};
+  const preferences = registrationDraftMetadata(user?.user_metadata ?? {}, details?.category_details);
   const animalInterest = typeof preferences.animal_interest === "string" ? preferences.animal_interest : "";
 
   const area = [identity.profile.city, identity.profile.province].filter(Boolean).join(", ");
@@ -94,7 +90,7 @@ export default async function CustomerWorkspacePage({ searchParams }: {
           </Link>)}
         </nav>
         {params.setup === "details-unavailable" && <p role="alert">Some signup details could not be saved. Check your contact details in Account settings.</p>}
-        <details className={styles.account} open={Boolean(params.location||params.preferences)}>
+        <details className={styles.account} open={Boolean(params.location)}>
           <summary>Contact details and location</summary>
           <div className={styles.accountBody}>
           <dl>
@@ -108,10 +104,6 @@ export default async function CustomerWorkspacePage({ searchParams }: {
             <Link href="/dashboard?section=account">Edit account details</Link>
             {!isCustomerOnly && <Link href="/dashboard">Switch to provider workspace</Link>}
           </div>
-          {user?.email_confirmed_at && <section><h3>Customer preferences</h3>
-            {params.preferences==="saved"&&<p role="status">Preferences saved.</p>}{params.preferences==="error"&&<p role="alert">Preferences were not saved. Check your entries and retry.</p>}
-            {(preferencesError || (identity.profile.primary_role === "user" && !customerPreferences && detailsError))?<p role="alert">Saved preferences could not be loaded. Try again before editing.</p>:<form action={saveCustomerPreferences} className="backend-form"><div className="form-grid"><CustomerRegistrationFields savedType={typeof preferences.customer_type==="string"?preferences.customer_type:""} savedInterest={animalInterest}/></div><FormSubmitButton pendingLabel="Saving preferences…">Save customer preferences</FormSubmitButton></form>}
-          </section>}
           <h3>Optional map location</h3>
           <p>Save your current location privately. Your city remains available as a manual option.</p>
           {params.location === "saved" && <p role="status">Location saved.</p>}
