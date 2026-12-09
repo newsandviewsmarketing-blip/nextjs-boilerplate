@@ -1,7 +1,7 @@
 import { productCategories } from "@/lib/marketplace";
 
 export type ProductEditorValue = {
-  company_user_id?: string | null;
+  company_id?: string | null;
   product_name?: string | null;
   product_code?: string | null;
   brand_name?: string | null;
@@ -36,7 +36,7 @@ export type ProductEditorValue = {
   regulatory_number?: string | null;
 };
 
-type CompanyOption = { user_id: string; company_name: string };
+type CompanyOption = { id: string; company_name: string };
 
 function text(value: unknown) {
   return typeof value === "string" ? value : "";
@@ -61,23 +61,23 @@ export default function ProductEditorFields({
     <div className="form-grid product-editor-grid">
       {companies && (
         <div className="form-span-2">
-          <label htmlFor="company_user_id">Listing company</label>
+          <label htmlFor="company_id">Listing company</label>
           <select
-            id="company_user_id"
-            name="company_user_id"
-            defaultValue={text(product.company_user_id)}
+            id="company_id"
+            name="company_id"
+            defaultValue={text(product.company_id)}
             required
             disabled={lockCompany}
           >
             <option value="" disabled>Select an approved company</option>
             {companies.map((company) => (
-              <option key={company.user_id} value={company.user_id}>
+              <option key={company.id} value={company.id}>
                 {company.company_name}
               </option>
             ))}
           </select>
           {lockCompany && (
-            <input type="hidden" name="company_user_id" value={text(product.company_user_id)} />
+            <input type="hidden" name="company_id" value={text(product.company_id)} />
           )}
         </div>
       )}
