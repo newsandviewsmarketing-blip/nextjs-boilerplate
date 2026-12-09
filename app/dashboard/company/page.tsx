@@ -148,6 +148,7 @@ export default async function CompanyDashboardPage({
   let inquiryRows: InquiryRow[] = [];
   let jobRows: JobRow[] = [];
   let applicationRows: ApplicationRow[] = [];
+  let totalProducts=0, approvedProducts=0, totalInquiries=0, totalJobs=0, totalApplications=0;
 
 
   if (canManageCompany || canViewPrivateCompany) {
@@ -201,22 +202,23 @@ export default async function CompanyDashboardPage({
   const profileCategories=Array.from(new Set(companySectorBasics?.flatMap(row=>row.categories)??[]));
 
   if (canManageProducts) {
-    const [{ data: products, error: productsError }, { data: inquiries, error: inquiriesError }] =
+    const [{ data: products, error: productsError, count: productCount }, { data: inquiries, error: inquiriesError, count: inquiryCount }, {count:approvedCount,error:approvedError}] =
       await Promise.all([
         supabase
           .from("products")
           .select(
-            "id, slug, product_name, category, verification_status, rejection_reason, is_published, created_at",
+            "id, slug, product_name, category, verification_status, rejection_reason, is_published, created_at", {count:"exact"},
           )
           .eq("company_user_id", workspace.legacy_company_user_id)
           .order("created_at", { ascending: false }),
         supabase
           .from("product_inquiries")
           .select(
-            "id, product_id, inquiry_type, contact_name, contact_email, contact_phone, organization, message, status, created_at, requested_quantity, delivery_city, delivery_address",
+            "id, product_id, inquiry_type, contact_name, contact_email, contact_phone, organization, message, status, created_at, requested_quantity, delivery_city, delivery_address", {count:"exact"},
           )
           .eq("company_user_id", workspace.legacy_company_user_id)
           .order("created_at", { ascending: false }),
+        supabase.from("products").select("id",{count:"exact",head:true}).eq("company_user_id",workspace.legacy_company_user_id).eq("verification_status","approved"),
       ]);
 
     if (productsError) {
@@ -226,15 +228,19 @@ export default async function CompanyDashboardPage({
       redirect(`/dashboard/company?error=${encodeURIComponent(inquiriesError.message)}`);
     }
 
+    if(approvedError)redirect(`/dashboard/company?error=${encodeURIComponent(approvedError.message)}`);
+    totalProducts=productCount??products?.length??0;
+    approvedProducts=approvedCount??0;
+    totalInquiries=inquiryCount??inquiries?.length??0;
     productRows = (products ?? []) as ProductRow[];
     inquiryRows = (inquiries ?? []) as InquiryRow[];
   }
 
   if (canManageJobs) {
-    const { data, error } = await supabase
+    const { data, error,count } = await supabase
       .from("jobs")
       .select(
-        "id, slug, title, sector, city, province, employment_type, verification_status, is_published, created_at",
+        "id, slug, title, sector, city, province, employment_type, verification_status, is_published, created_at", {count:"exact"},
       )
       .eq("company_id", workspace.company_id)
       .order("created_at", { ascending: false });
@@ -243,6 +249,7 @@ export default async function CompanyDashboardPage({
       redirect(`/dashboard/company?error=${encodeURIComponent(error.message)}`);
     }
 
+    totalJobs=count??data?.length??0;
     jobRows = (data ?? []) as JobRow[];
     if (jobRows.length) {
       const {data: locationRows} = await supabase.from("job_coverage")
@@ -257,9 +264,9 @@ export default async function CompanyDashboardPage({
     if (scopedJobsError) redirect(`/dashboard/company?company=${encodeURIComponent(workspace.company_id)}&error=Unable%20to%20load%20company%20jobs`);
     const scopedJobIds = (scopedJobs ?? []).map(job => job.id);
     if (scopedJobIds.length > 0) {
-    const { data, error } = await supabase
+    const { data, error,count } = await supabase
       .from("job_applications")
-      .select("id, job_id, candidate_user_id, status, applied_at, cv_document_id, cv_source, cv_snapshot")
+      .select("id, job_id, candidate_user_id, status, applied_at, cv_document_id, cv_source, cv_snapshot",{count:"exact"})
       .in("job_id", scopedJobIds)
       .order("applied_at", { ascending: false })
       .limit(25);
@@ -268,6 +275,7 @@ export default async function CompanyDashboardPage({
       redirect(`/dashboard/company?error=${encodeURIComponent(error.message)}`);
     }
 
+    totalApplications=count??data?.length??0;
     applicationRows = (data ?? []) as ApplicationRow[];
     }
   }
@@ -372,39 +380,21 @@ export default async function CompanyDashboardPage({
           {activeTab==="overview" && <div className="vc-company-overview">
             <div className="backend-form-card"><div className="section-heading"><span className="section-kicker">COMPANY OVERVIEW</span><h2>Workspace summary</h2><p>Review your company activity and open the relevant section to manage it.</p></div></div>
 
-<div className="admin-summary company-summary vc-company-metrics">
-            {canManageProducts && (
-              <>
-                <article>
-                  <a className="vc-metric-link" href={tabHref("products")}><b>{productRows.length}</b><span>Total products</span></a>
-                </article>
-                <article>
-                  <b>
-                    {
-                      productRows.filter(
-                        (item) => item.verification_status === "approved",
-                      ).length
-                    }
-                  </b>
-                  <span>Approved products</span>
-                </article>
-                <article>
-                  <a className="vc-metric-link" href={tabHref("inquiries")}><b>{inquiryRows.length}</b><span>Information requests</span></a>
-                </article>
-              </>
-            )}
-            {canManageJobs && (
-              <article>
-                <a className="vc-metric-link" href={tabHref("jobs")}><b>{jobRows.length}</b><span>Job posts</span></a>
-              </article>
-            )}
-            {canManageApplicants && (
-              <article>
-                <a className="vc-metric-link" href={tabHref("applications")}><b>{applicationRows.length}</b><span>Recent applications (up to 25)</span></a>
-              </article>
-            )}
+<div className="vc-company-metrics" aria-label="Company activity totals">
+            {canManageProducts&&<>
+              <Link className="vc-company-kpi" href={tabHref("products")}><span>Total products</span><strong>{totalProducts.toLocaleString("en-PK")}</strong><small>Product catalogue</small></Link>
+              <Link className="vc-company-kpi" href={tabHref("products")}><span>Approved products</span><strong>{approvedProducts.toLocaleString("en-PK")}</strong><small>Approved for listing</small></Link>
+              <Link className="vc-company-kpi" href={tabHref("inquiries")}><span>Customer inquiries</span><strong>{totalInquiries.toLocaleString("en-PK")}</strong><small>All information requests</small></Link>
+            </>}
+            {canManageJobs&&<Link className="vc-company-kpi" href={tabHref("jobs")}><span>Job postings</span><strong>{totalJobs.toLocaleString("en-PK")}</strong><small>Recruitment activity</small></Link>}
+            {canManageApplicants&&<Link className="vc-company-kpi" href={tabHref("applications")}><span>Applications</span><strong>{totalApplications.toLocaleString("en-PK")}</strong><small>Company job applicants</small></Link>}
+            {canManageCompany&&<Link className="vc-company-kpi" href={tabHref("profile")}><span>Company review</span><strong className="vc-company-kpi-status">{roleLabel(workspace.company_verification_status)}</strong><small>Organization verification</small></Link>}
           </div>
-
+          {canManageProducts&&totalProducts>0&&<section className="backend-form-card vc-company-approval-summary" aria-label="Product approval summary">
+            <h2>Product approvals</h2><p>{approvedProducts.toLocaleString("en-PK")} of {totalProducts.toLocaleString("en-PK")} approved</p>
+            <progress value={Math.min(approvedProducts,totalProducts)} max={totalProducts} aria-label="Approved products out of total products"/>
+            <small>Approval is separate from publication.</small>
+          </section>}
           <div className="backend-form-card"><div className="section-heading"><h2>Quick actions</h2></div><div className="management-links">
             {canManageCompany&&<Link className="button button-secondary" href={tabHref("profile")}>Edit company profile</Link>}
             {canManageProducts&&approved&&<Link className="button button-secondary" href={tabHref("products","add")}>Add product</Link>}
