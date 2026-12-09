@@ -16,11 +16,12 @@ export default async function AdminCompanyPrintPage({
   if(!identity.roles.includes("super_admin"))redirect("/admin/directory");
   const query=await searchParams;
   const supabase=await createClient();
+  const includePrivate=query.scope!=="public";
   const [company,presentation,contacts]=await Promise.all([
     supabase.from("companies").select("*").eq("id",id).maybeSingle(),
     supabase.from("company_profile_content").select("*").eq("company_id",id).maybeSingle(),
-    supabase.from("company_private_contacts").select("full_name,designation,department,office_phone,mobile_phone,email,reports_to,notes")
-      .eq("company_id",id).order("sort_order"),
+    includePrivate ? supabase.from("company_private_contacts").select("full_name,designation,department,office_phone,mobile_phone,email,reports_to,notes")
+      .eq("company_id",id).order("sort_order") : Promise.resolve({data:[],error:null}),
   ]);
   if(company.error||!company.data||presentation.error||contacts.error)notFound();
   return <div className="shell">
@@ -30,6 +31,6 @@ export default async function AdminCompanyPrintPage({
     </nav>
     <CompanyPrintBody company={company.data} presentation={presentation.data}
       contacts={(contacts.data??[]) as ManagementContact[]}
-      privateRecord={query.scope!=="public"}/>
+      privateRecord={includePrivate}/>
   </div>;
 }
