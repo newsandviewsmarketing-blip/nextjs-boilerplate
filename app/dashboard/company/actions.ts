@@ -198,6 +198,7 @@ export async function createProductAction(formData: FormData) {
       .from("product_regulatory")
       .insert({
         product_id: product.id,
+        company_id: workspace.company_id,
         company_user_id: workspace.legacy_company_user_id,
         applicability: "provided",
         registration_status: "submitted",
@@ -210,7 +211,7 @@ export async function createProductAction(formData: FormData) {
         .from("products")
         .delete()
         .eq("id", product.id)
-        .eq("company_user_id", workspace.legacy_company_user_id)
+        .eq("company_id", workspace.company_id)
         .neq("verification_status", "approved");
 
       redirect(message("error", regulatoryError.message));
@@ -236,7 +237,7 @@ export async function updateProductAction(formData: FormData) {
     .from("products")
     .select("id")
     .eq("id", productId)
-    .eq("company_user_id", workspace.legacy_company_user_id)
+    .eq("company_id", workspace.company_id)
     .maybeSingle();
 
   if (existingError) {
@@ -247,7 +248,7 @@ export async function updateProductAction(formData: FormData) {
     redirect(productMessage(productId, "error", "Product not found or access denied.", workspace.company_id));
   }
 
-  const { error: updateError } = await supabase
+  const { data:updatedProduct,error: updateError } = await supabase
     .from("products")
     .update({
       product_name: productName,
@@ -285,10 +286,10 @@ export async function updateProductAction(formData: FormData) {
       last_edited_by: identity.userId,
     })
     .eq("id", productId)
-    .eq("company_user_id", workspace.legacy_company_user_id);
+    .eq("company_id", workspace.company_id).select("id").maybeSingle();
 
-  if (updateError) {
-    redirect(productMessage(productId, "error", updateError.message, workspace.company_id));
+  if (updateError || !updatedProduct) {
+    redirect(productMessage(productId, "error", updateError?.message ?? "Product update was not confirmed.", workspace.company_id));
   }
 
   const regulatoryNumber = value(formData, "regulatory_number");
@@ -299,6 +300,7 @@ export async function updateProductAction(formData: FormData) {
       .upsert(
         {
           product_id: productId,
+          company_id: workspace.company_id,
           company_user_id: workspace.legacy_company_user_id,
           applicability: "provided",
           registration_status: "submitted",
@@ -328,7 +330,7 @@ export async function deletePendingProductAction(formData: FormData) {
     .from("products")
     .delete()
     .eq("id", productId)
-    .eq("company_user_id", workspace.legacy_company_user_id)
+    .eq("company_id", workspace.company_id)
     .neq("verification_status", "approved")
     .select("id")
     .maybeSingle();
@@ -365,7 +367,7 @@ export async function updateInquiryStatusAction(formData: FormData) {
     .from("product_inquiries")
     .update({ status })
     .eq("id", inquiryId)
-    .eq("company_user_id", workspace.legacy_company_user_id)
+    .eq("company_id", workspace.company_id)
     .select("id")
     .maybeSingle();
 
