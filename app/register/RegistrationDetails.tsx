@@ -2,7 +2,8 @@
 import AwardingInstitutionField from "./AwardingInstitutionField";
 import { useRef, useState } from "react";
 import { PRACTICE_AREAS, SPECIALIZATIONS, PROFESSIONAL_CATEGORIES, VETERINARY_QUALIFICATIONS, ACADEMIC_QUALIFICATIONS, STUDENT_PROGRAMS_BY_TRACK } from "@/lib/registration-categories";
-import { PAKISTAN_LOCATION_OPTIONS, PAKISTAN_PROVINCES } from "@/lib/pakistan-locations";
+import { useMasterCities } from "../components/useMasterCities";
+import { PAKISTAN_LOCATION_OPTIONS, PAKISTAN_PROVINCES, provinceReferenceKey } from "@/lib/pakistan-locations";
 
 function visibleLocations(query: string) {
   const term = query.trim().toLowerCase();
@@ -23,7 +24,9 @@ export function PakistanCityField({ id, name, label, required = false, singleInp
   const [query, setQuery] = useState("");
   const [value, setValue] = useState("");
   const term = query.trim().toLowerCase();
-  const choices = PAKISTAN_LOCATION_OPTIONS.filter(option => option.province === province &&
+  const masterCities=useMasterCities(singleInput);
+  const options=[...PAKISTAN_LOCATION_OPTIONS,...masterCities.filter(row=>typeof row.metadata?.province==="string"&&provinceReferenceKey(row.metadata.province)===provinceReferenceKey(province)&&!PAKISTAN_LOCATION_OPTIONS.some(option=>option.province===province&&option.value.toLowerCase()===row.label.toLowerCase())).map(row=>({value:row.label,label:row.label+" — "+province,province}))];
+  const choices = options.filter(option => option.province === province &&
     (option.value === value || !term || option.label.toLowerCase().includes(term)));
 
   return <>
@@ -43,7 +46,7 @@ export function PakistanCityField({ id, name, label, required = false, singleInp
           placeholder={province ? "Type and select city / town" : "Choose province first"}
           onChange={event => setValue(event.target.value)}/>
         <datalist id={id + "-locations"}>
-          {PAKISTAN_LOCATION_OPTIONS.filter(option => option.province === province)
+          {options.filter(option => option.province === province)
             .map(option => <option value={option.value} label={option.label} key={option.label}/>)}
         </datalist>
         <small>Choose a listed locality. Changing province clears your city.</small>

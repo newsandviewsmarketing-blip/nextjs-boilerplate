@@ -1,3 +1,4 @@
+import { parseCompanyBusinessBasics } from "@/lib/company-registration-segments";
 import JobCompensationFields from "@/app/components/JobCompensationFields";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -37,6 +38,9 @@ type CompanyProfileRow = {
   year_established: number | null;
   country: string | null;
   city: string | null;
+  province: string | null;
+  district: string | null;
+  tehsil: string | null;
   address: string | null;
   description: string | null;
   short_description: string | null;
@@ -149,7 +153,7 @@ export default async function CompanyDashboardPage({
     const { data, error } = await supabase
       .from("company_profiles")
       .select(
-        "company_name, legal_name, trade_name, business_type, registration_number, owner_name, chief_executive_name, year_established, country, city, address, description, short_description, website, contact_email, logo_url, cover_image_url, verification_status, rejection_reason",
+        "company_name, legal_name, trade_name, business_type, registration_number, owner_name, chief_executive_name, year_established, country, province, district, tehsil, city, address, description, short_description, website, contact_email, logo_url, cover_image_url, verification_status, rejection_reason",
       )
       .eq("user_id", workspace.legacy_company_user_id)
       .maybeSingle();
@@ -164,6 +168,7 @@ export default async function CompanyDashboardPage({
   let canonicalCompany: Record<string, unknown> | null = null;
   let publicPresentation: Record<string, unknown> | null = null;
   let internalContacts: ManagementContact[] = [];
+  let businessBasics: Record<string,unknown> = {};
   if (canManageCompany || canViewPrivateCompany) {
     const [canonicalResult, presentationResult, contactResult] = await Promise.all([
       supabase.from("companies").select("canonical_name,legal_name,trade_name,business_type,registration_number,public_email,public_phone,province,district,tehsil,city,address,website,google_maps_url,logo_url,cover_image_url,description").eq("id",workspace.company_id).maybeSingle(),
@@ -178,7 +183,21 @@ export default async function CompanyDashboardPage({
     canonicalCompany = canonicalResult.data;
     publicPresentation = presentationResult.data;
     internalContacts = (contactResult.data ?? []) as ManagementContact[];
+    if (canManageCompany) {
+      const [registration, sectors] = await Promise.all([
+        supabase.from("registration_profile_details").select("category_details").eq("user_id",workspace.legacy_company_user_id).maybeSingle(),
+        supabase.from("company_sectors").select("sector").eq("company_user_id",workspace.legacy_company_user_id),
+      ]);
+      const detail = (registration.data?.category_details ?? {}) as Record<string,unknown>;
+      const saved = publicPresentation?.business_classification;
+      businessBasics = {business_type:canonicalCompany?.business_type ?? company?.business_type ?? "",industry_sectors:detail.industry_sectors ?? (sectors.data??[]).map(row=>row.sector),company_types:detail.company_types,company_business_basics:detail.company_business_basics,...(saved && typeof saved==="object" && !Array.isArray(saved) ? saved : {})};
+    }
   }
+
+  const rawBusinessBasics=businessBasics.company_business_basics;
+  const companySectorBasics=typeof rawBusinessBasics==="string"?parseCompanyBusinessBasics(rawBusinessBasics):Array.isArray(rawBusinessBasics)?parseCompanyBusinessBasics(JSON.stringify(rawBusinessBasics)):null;
+  const profileSectors=companySectorBasics?.map(row=>row.sector)??[];
+  const profileCategories=Array.from(new Set(companySectorBasics?.flatMap(row=>row.categories)??[]));
 
   if (canManageProducts) {
     const [{ data: products, error: productsError }, { data: inquiries, error: inquiriesError }] =
@@ -389,10 +408,15 @@ export default async function CompanyDashboardPage({
                 <CompanyProfileFields mode="company-edit"
                   initial={{...(company ?? {}),...(canonicalCompany ?? {}),
                     company_name:company?.company_name ?? workspace.canonical_name,
+                    province:canonicalCompany?.province || company?.province || "",
+                    district:canonicalCompany?.district || company?.district || "",
+                    tehsil:canonicalCompany?.tehsil || company?.tehsil || "",
+                    city:canonicalCompany?.city || company?.city || "",
                     contact_email:company?.contact_email ?? canonicalCompany?.public_email ?? "",
                     description:canonicalCompany?.description ?? company?.description ?? "",
                     year_established:company?.year_established ?? ""}}
                   presentation={publicPresentation}
+                  businessBasics={businessBasics}
                   contacts={internalContacts}/>
                 <div className="vc-company-export-actions">
                   <FormSubmitButton pendingLabel="Saving company...">Save company profile</FormSubmitButton>
@@ -409,6 +433,8 @@ export default async function CompanyDashboardPage({
                   <span className="section-kicker">PRODUCT SUBMISSION</span>
                   <h2>Add a structured product.</h2>
                   <p>Every submission stays pending until administrator approval.</p>
+                  {profileSectors.length>0&&<p className="form-help">Company profile sectors: {profileSectors.join(", ")}. Choose the applicable product sector below.</p>}
+                  {profileCategories.length>0&&<p className="form-help">Company profile categories: {profileCategories.join(", ")}. Product categories retain their independent master reference.</p>}
                 </div>
                 <fieldset disabled={!approved}>
                   <div className="form-grid">
@@ -500,6 +526,7 @@ export default async function CompanyDashboardPage({
                   <span className="section-kicker">JOB POSTING</span>
                   <h2>Publish a structured opportunity.</h2>
                   <p>Every vacancy remains pending until administrator approval.</p>
+                  {profileSectors.length>0&&<p className="form-help">Company profile sectors: {profileSectors.join(", ")}. Choose the applicable recruitment sector; the job master remains independently reviewed.</p>}
                 </div>
                 <fieldset disabled={!approved}>
                   <div className="form-grid">

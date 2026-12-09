@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import PakistanLocationFields from "./PakistanLocationFields";
+import CompanyBusinessBasicsFields from "./CompanyBusinessBasicsFields";
 import FormattedTextEditor from "./FormattedTextEditor";
 import type { ManagementContact } from "@/lib/company-profile-editor";
 import "./CompanyProfileFields.css";
@@ -13,6 +14,7 @@ type Props = {
   initial?: Record<string, unknown> | null;
   presentation?: Record<string, unknown> | null;
   contacts?: ManagementContact[];
+  businessBasics?: Record<string,unknown>;
 };
 const emptyContact: ManagementContact = {
   full_name:"", designation:"", department:"", office_phone:"",
@@ -29,7 +31,7 @@ const contactFields: Array<{ key:keyof ManagementContact; label:string; placehol
   {key:"notes",label:"Responsibilities / internal notes"},
 ];
 
-export default function CompanyProfileFields({mode,initial,presentation,contacts:initialContacts=[]}:Props) {
+export default function CompanyProfileFields({mode,initial,presentation,contacts:initialContacts=[],businessBasics}:Props) {
   const isCreate = mode === "admin-create";
   const isAdmin = mode !== "company-edit";
   const data = initial ?? {};
@@ -67,7 +69,7 @@ export default function CompanyProfileFields({mode,initial,presentation,contacts
         <div><label htmlFor="vc-founded">Year established</label><input id="vc-founded" data-draft="allow" name="year_established" type="number" min="1800" max={new Date().getFullYear()} defaultValue={getExtra("year_established") || get("year_established")}/></div>
         <div><label htmlFor="vc-public-email">Public email</label><input id="vc-public-email" name={mode==="company-edit"?"contact_email":"public_email"} type="email" maxLength={240} defaultValue={get("public_email") || get("contact_email")}/></div>
         <div><label htmlFor="vc-public-phone">Public telephone</label><input id="vc-public-phone" name="public_phone" type="tel" maxLength={60} defaultValue={get("public_phone")}/></div>
-        <PakistanLocationFields defaultProvince={get("province")} defaultDistrict={get("district")} defaultTehsil={get("tehsil")} defaultCity={get("city")}/>
+        <PakistanLocationFields defaultProvince={get("province")} defaultDistrict={get("district")} defaultTehsil={get("tehsil")} defaultCity={get("city")} strictCity/>
         <div className="vc-company-wide"><label htmlFor="vc-address">Registered / office address</label><input id="vc-address" name="address" maxLength={600} defaultValue={get("address")}/></div>
         <div><label htmlFor="vc-maps">Google Maps URL</label><input id="vc-maps" name="google_maps_url" type="url" maxLength={512} defaultValue={get("google_maps_url")}/></div>
         <div><label htmlFor="vc-logo-url">Company logo URL</label><input id="vc-logo-url" name="logo_url" type="url" maxLength={512} defaultValue={get("logo_url")}/></div>
@@ -77,6 +79,7 @@ export default function CompanyProfileFields({mode,initial,presentation,contacts
       </div>
     </section>
 
+    <CompanyBusinessBasicsFields initial={businessBasics ?? {business_type:get("business_type"),...(extra.business_classification && typeof extra.business_classification==="object" && !Array.isArray(extra.business_classification) ? extra.business_classification : {})}}/>
     <section className="vc-company-section">
       <div className="vc-company-section-heading"><span className="vc-company-heading-icon" aria-hidden="true">↗</span><div><h3>Social & online presence</h3><p>Use only the company’s official website and verified social accounts.</p></div></div>
       <div className="vc-company-editor-grid vc-company-social-grid">

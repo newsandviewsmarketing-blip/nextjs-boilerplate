@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { companyBusinessNatures, parseCompanyBusinessBasics } from "./company-registration-segments";
 
 export type ManagementContact = {
   full_name: string;
@@ -138,6 +139,18 @@ export function companyCoreFromForm(form: FormData, nameField: "company_name" | 
   };
 }
 
+export function companyBusinessBasicsFromForm(form: FormData) {
+  const raw = form.get("company_business_basics");
+  if (raw === null) return null;
+  const types = form.getAll("company_types").map(String);
+  if (raw === "[]" && types.length === 0) return null;
+  const basics = typeof raw === "string" ? parseCompanyBusinessBasics(raw) : null;
+  if (!basics || !types.length || new Set(types).size!==types.length || !types.every(type=>(companyBusinessNatures as readonly string[]).includes(type))) {
+    throw new Error("Select at least one valid business type and industry sector.");
+  }
+  return {company_types:types,company_business_basics:basics};
+}
+
 export async function saveCompleteCompanyProfile(
   supabase: SupabaseClient,
   companyId: string,
@@ -148,11 +161,10 @@ export async function saveCompleteCompanyProfile(
   const presentation = companyPresentationFromForm(form);
   const contacts = companyContactsFromForm(form);
   const core = companyCoreFromForm(form,nameField,uploadedLogo);
-  const { error } = await supabase.rpc("save_company_profile_supplement", {
-    p_company_id: companyId,
-    p_public: presentation,
-    p_contacts: contacts,
-    p_core: core,
-  });
+  const classification = companyBusinessBasicsFromForm(form);
+  const args = {p_company_id:companyId,p_public:presentation,p_contacts:contacts,p_core:core};
+  const {error} = classification
+    ? await supabase.rpc("save_company_profile_with_business_basics",{...args,p_classification:classification})
+    : await supabase.rpc("save_company_profile_supplement",args);
   if (error) throw new Error("Company profile could not be updated: "+error.message);
 }

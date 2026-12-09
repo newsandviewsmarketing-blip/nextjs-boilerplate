@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdminPermission } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
-import { companyContactsFromForm,companyPresentationFromForm,companyCoreFromForm,saveCompleteCompanyProfile } from "@/lib/company-profile-editor";
+import { companyBusinessBasicsFromForm,companyContactsFromForm,companyPresentationFromForm,companyCoreFromForm,saveCompleteCompanyProfile } from "@/lib/company-profile-editor";
 import { uploadPublicImage, uploadedFile, uploadPrivateDocument, recordUploadedDocument } from "@/lib/admin-uploads";
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -30,6 +30,7 @@ export async function saveBoundAdminCompanyProfileAction(recordId:string, inline
   }
   try {
     companyCoreFromForm(form,"canonical_name");
+    companyBusinessBasicsFromForm(form);
     companyPresentationFromForm(form);
     companyContactsFromForm(form);
   } catch(error) {

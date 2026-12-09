@@ -10,6 +10,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isAllowedSelfRegistrationRole } from "@/lib/auth";
 import { profileNameProblem } from "@/lib/profile-name";
 import { authEmailCallback, otpEmailError } from "@/lib/auth-email-flow";
+import {isApprovedPakistanCity} from "@/lib/approved-city";
 import {registrationExtraFields} from "@/lib/registration-categories";
 import { persistRegisteredCategoryDetails } from "@/lib/registration-persistence";
 
@@ -311,7 +312,8 @@ export async function requestRegistrationOtpAction(
     );
   }
 
-  const extras=registrationExtraFields(formData,role,isClinicRegistration?"clinic":"");
+  const approvedCity = role==="company" && !isClinicRegistration && await isApprovedPakistanCity(await createClient(),city,value(formData,"province"));
+  const extras=registrationExtraFields(formData,role,isClinicRegistration?"clinic":"",approvedCity);
   if(extras.error)redirect(withMessage(registrationPath,"error",extras.error));
 
   const supabase = await createClient();
@@ -654,7 +656,8 @@ export async function registerAction(
     );
   }
 
-  const extras=registrationExtraFields(formData,role,isClinicRegistration?"clinic":"");
+  const approvedCity = role==="company" && !isClinicRegistration && await isApprovedPakistanCity(await createClient(),city,value(formData,"province"));
+  const extras=registrationExtraFields(formData,role,isClinicRegistration?"clinic":"",approvedCity);
   if(extras.error)redirect(withMessage(registrationPath,"error",extras.error));
 
   const headerStore =
