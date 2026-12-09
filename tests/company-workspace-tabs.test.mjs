@@ -42,5 +42,5 @@ test("failed company profile save retains live form controls and opens business 
  assert.match(form,/data-profile-tab="business"/);
  assert.doesNotMatch(form,/\.reset\(|localStorage|sessionStorage/);
  assert.match(page,/legacyRoles/);
- assert.match(page,/contact_email:canonicalCompany\?\.public_email \?\? company\?\.contact_email/);
+ assert.match(page,/contact_email:canonicalCompany\?\.public_email \?\? ""/);
 });
