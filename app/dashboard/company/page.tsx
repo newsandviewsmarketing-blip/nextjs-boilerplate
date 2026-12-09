@@ -1,3 +1,4 @@
+import { parseCompanyBusinessBasics } from "@/lib/company-registration-segments";
 import JobCompensationFields from "@/app/components/JobCompensationFields";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -192,6 +193,11 @@ export default async function CompanyDashboardPage({
       businessBasics = {business_type:canonicalCompany?.business_type ?? company?.business_type ?? "",industry_sectors:detail.industry_sectors ?? (sectors.data??[]).map(row=>row.sector),company_types:detail.company_types,company_business_basics:detail.company_business_basics,...(saved && typeof saved==="object" && !Array.isArray(saved) ? saved : {})};
     }
   }
+
+  const rawBusinessBasics=businessBasics.company_business_basics;
+  const companySectorBasics=typeof rawBusinessBasics==="string"?parseCompanyBusinessBasics(rawBusinessBasics):Array.isArray(rawBusinessBasics)?parseCompanyBusinessBasics(JSON.stringify(rawBusinessBasics)):null;
+  const profileSectors=companySectorBasics?.map(row=>row.sector)??[];
+  const profileCategories=Array.from(new Set(companySectorBasics?.flatMap(row=>row.categories)??[]));
 
   if (canManageProducts) {
     const [{ data: products, error: productsError }, { data: inquiries, error: inquiriesError }] =
@@ -427,6 +433,8 @@ export default async function CompanyDashboardPage({
                   <span className="section-kicker">PRODUCT SUBMISSION</span>
                   <h2>Add a structured product.</h2>
                   <p>Every submission stays pending until administrator approval.</p>
+                  {profileSectors.length>0&&<p className="form-help">Company profile sectors: {profileSectors.join(", ")}. Choose the applicable product sector below.</p>}
+                  {profileCategories.length>0&&<p className="form-help">Company profile categories: {profileCategories.join(", ")}. Product categories retain their independent master reference.</p>}
                 </div>
                 <fieldset disabled={!approved}>
                   <div className="form-grid">
@@ -518,6 +526,7 @@ export default async function CompanyDashboardPage({
                   <span className="section-kicker">JOB POSTING</span>
                   <h2>Publish a structured opportunity.</h2>
                   <p>Every vacancy remains pending until administrator approval.</p>
+                  {profileSectors.length>0&&<p className="form-help">Company profile sectors: {profileSectors.join(", ")}. Choose the applicable recruitment sector; the job master remains independently reviewed.</p>}
                 </div>
                 <fieldset disabled={!approved}>
                   <div className="form-grid">
