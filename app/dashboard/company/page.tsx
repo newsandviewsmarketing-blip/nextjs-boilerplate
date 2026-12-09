@@ -1,3 +1,4 @@
+import "./company-workspace-tabs.css";
 import { parseCompanyBusinessBasics } from "@/lib/company-registration-segments";
 import JobCompensationFields from "@/app/components/JobCompensationFields";
 import Link from "next/link";
@@ -124,7 +125,7 @@ function permissionLabel(permission: string) {
 export default async function CompanyDashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; message?: string; submitted?: string; company?: string }>;
+  searchParams: Promise<{ error?: string; message?: string; submitted?: string; company?: string; tab?: string; view?: string }>;
 }) {
   const params = await searchParams;
   const { supabase, workspace, workspaces } = await getCurrentCompanyWorkspace(params.company);
@@ -292,6 +293,10 @@ export default async function CompanyDashboardPage({
     canManageApplicants ||
     canManageMembers;
 
+  const tabs = [{id:"overview",label:"Overview",allowed:true},{id:"profile",label:"Company profile",allowed:canManageCompany},{id:"products",label:"Products",allowed:canManageProducts},{id:"jobs",label:"Jobs",allowed:canManageJobs},{id:"inquiries",label:"Inquiries",allowed:canManageProducts},{id:"applications",label:"Applicants",allowed:canManageApplicants},{id:"team",label:"Team & access",allowed:canManageMembers}].filter(t=>t.allowed);
+  const activeTab = tabs.some(t=>t.id===params.tab) ? params.tab : "overview";
+  const tabHref=(tab:string,view?:string)=>`/dashboard/company?${new URLSearchParams({company:workspace.company_id,tab,...(view?{view}:{})}).toString()}`;
+  const addView=params.view==="add";
   return (
     <CareerWorkspaceFrame
       active="company" module="company"
@@ -304,7 +309,7 @@ export default async function CompanyDashboardPage({
        <div className="vcx-company-body">
           <FormMessage {...params} />
            {workspaces.length>1&&<div className="management-links"><strong>Current company: {workspace.canonical_name}</strong><Link className="button button-secondary" href="/dashboard/company/select">Switch company</Link></div>}
-          {submittedJob && <JobSubmissionReceipt closeHref={`/dashboard/company?company=${encodeURIComponent(workspace.company_id)}`}
+          {submittedJob && <JobSubmissionReceipt closeHref={tabHref("jobs")}
             job={{id:submittedJob.id,title:submittedJob.title,sector:submittedJob.sector,
               company:workspace.canonical_name,description:submittedJob.description,
               employment_type:submittedJob.employment_type,minimum_qualification:submittedJob.minimum_qualification,
@@ -361,18 +366,17 @@ export default async function CompanyDashboardPage({
             </div>
           )}
 
-          <nav className="vc-customer-shortcuts" aria-label="Company workspace sections">
-  {canManageCompany && <a href="#company-details">Company profile</a>}
-  {canManageProducts && <a href="#company-products">Products & inquiries</a>}
-  {canManageJobs && <a href="#company-jobs">Job postings</a>}
-  {canManageApplicants && <a href="#company-applications">Applications</a>}
-  {canManageMembers && <a href="#company-team">Team access</a>}
-</nav>
+          <nav className="vc-company-tabs" aria-label="Company workspace sections">
+            {tabs.map(tab=><Link key={tab.id} href={tabHref(tab.id)} aria-current={activeTab===tab.id?"page":undefined}>{tab.label}</Link>)}
+          </nav>
+          {activeTab==="overview" && <div className="vc-company-overview">
+            <div className="backend-form-card"><div className="section-heading"><span className="section-kicker">COMPANY OVERVIEW</span><h2>Workspace summary</h2><p>Review your company activity and open the relevant section to manage it.</p></div></div>
+
 <div className="admin-summary company-summary vc-company-metrics">
             {canManageProducts && (
               <>
                 <article>
-                  <a className="vc-metric-link" href="#company-products"><b>{productRows.length}</b><span>Total products</span></a>
+                  <a className="vc-metric-link" href={tabHref("products")}><b>{productRows.length}</b><span>Total products</span></a>
                 </article>
                 <article>
                   <b>
@@ -385,23 +389,36 @@ export default async function CompanyDashboardPage({
                   <span>Approved products</span>
                 </article>
                 <article>
-                  <a className="vc-metric-link" href="#company-products"><b>{inquiryRows.length}</b><span>Information requests</span></a>
+                  <a className="vc-metric-link" href={tabHref("inquiries")}><b>{inquiryRows.length}</b><span>Information requests</span></a>
                 </article>
               </>
             )}
             {canManageJobs && (
               <article>
-                <a className="vc-metric-link" href="#company-jobs"><b>{jobRows.length}</b><span>Job posts</span></a>
+                <a className="vc-metric-link" href={tabHref("jobs")}><b>{jobRows.length}</b><span>Job posts</span></a>
               </article>
             )}
             {canManageApplicants && (
               <article>
-                <a className="vc-metric-link" href="#company-applications"><b>{applicationRows.length}</b><span>Recent applications</span></a>
+                <a className="vc-metric-link" href={tabHref("applications")}><b>{applicationRows.length}</b><span>Recent applications</span></a>
               </article>
             )}
           </div>
 
-          {canManageCompany && (
+          <div className="backend-form-card"><div className="section-heading"><h2>Quick actions</h2></div><div className="management-links">
+            {canManageCompany&&<Link className="button button-secondary" href={tabHref("profile")}>Edit company profile</Link>}
+            {canManageProducts&&approved&&<Link className="button button-secondary" href={tabHref("products","add")}>Add product</Link>}
+            {canManageJobs&&approved&&<Link className="button button-secondary" href={tabHref("jobs","add")}>Post job</Link>}
+            {canManageProducts&&<Link className="button button-secondary" href={tabHref("inquiries")}>Review inquiries</Link>}
+          </div></div>
+          <div className="backend-form-card"><div className="section-heading"><h2>Recent activity</h2></div><div className="management-list">
+            {canManageProducts&&productRows.slice(0,3).map(p=><article key={p.id}><div><h3>{p.product_name}</h3><p>Product · {p.verification_status}</p></div><Link href={tabHref("products")}>View products</Link></article>)}
+            {canManageJobs&&jobRows.slice(0,3).map(j=><article key={j.id}><div><h3>{j.title}</h3><p>Job · {j.verification_status}</p></div><Link href={tabHref("jobs")}>View jobs</Link></article>)}
+            {canManageProducts&&inquiryRows.slice(0,3).map(i=><article key={i.id}><div><h3>{productMap.get(i.product_id)?.product_name||"Product inquiry"}</h3><p>Inquiry · {i.status}</p></div><Link href={tabHref("inquiries")}>Review</Link></article>)}
+            {productRows.length===0&&jobRows.length===0&&inquiryRows.length===0&&<p>No recent product, job or inquiry activity.</p>}
+          </div></div>
+          </div>}
+          {activeTab==="profile" && canManageCompany && (
             <div id="company-details" className="backend-form-card vc-review-target">
               <form action={updateCompanyProfileAction}>
                 <input type="hidden" name="company_id" value={workspace.company_id}/>
@@ -426,9 +443,10 @@ export default async function CompanyDashboardPage({
             </div>
           )}
 
-          {canManageProducts && (
-            <div className="company-workspace-grid">
-              <form className="backend-form-card" action={createProductAction}><input type="hidden" name="company_id" value={workspace.company_id} />
+          {activeTab==="products" && canManageProducts && (
+            <div className="vc-company-tab-stack">
+              <div className="management-links"><Link className="button button-secondary" href={tabHref("products")}>My products</Link>{approved&&<Link className="button button-secondary" href={tabHref("products","add")}>Add product</Link>}</div>
+              {addView && approved ? <form className="backend-form-card" action={createProductAction}><input type="hidden" name="company_id" value={workspace.company_id} />
                 <div className="section-heading">
                   <span className="section-kicker">PRODUCT SUBMISSION</span>
                   <h2>Add a structured product.</h2>
@@ -481,9 +499,7 @@ export default async function CompanyDashboardPage({
                   </div>
                   <FormSubmitButton pendingLabel="Submitting product...">Submit for approval</FormSubmitButton>
                 </fieldset>
-              </form>
-
-              <div className="backend-form-card product-management">
+              </form> : <div className="backend-form-card product-management">
                 <div className="section-heading">
                   <span id="company-products" className="section-kicker vc-review-target">MY PRODUCTS</span>
                   <h2>Approval status.</h2>
@@ -515,13 +531,14 @@ export default async function CompanyDashboardPage({
                     ))}
                   </div>
                 )}
-              </div>
+              </div>}
             </div>
           )}
 
-          {canManageJobs && (
-            <div className="company-workspace-grid">
-              <form className="backend-form-card" action={createJobAction}><input type="hidden" name="company_id" value={workspace.company_id} />
+          {activeTab==="jobs" && canManageJobs && (
+            <div className="vc-company-tab-stack">
+              <div className="management-links"><Link className="button button-secondary" href={tabHref("jobs")}>My jobs</Link>{approved&&<Link className="button button-secondary" href={tabHref("jobs","add")}>Post job</Link>}</div>
+              {addView && approved ? <form className="backend-form-card" action={createJobAction}><input type="hidden" name="company_id" value={workspace.company_id} />
                 <div className="section-heading">
                   <span className="section-kicker">JOB POSTING</span>
                   <h2>Publish a structured opportunity.</h2>
@@ -545,9 +562,7 @@ export default async function CompanyDashboardPage({
    </div>
    <FormSubmitButton pendingLabel="Submitting job...">Submit for approval</FormSubmitButton>
                 </fieldset>
-              </form>
-
-              <div className="backend-form-card product-management">
+              </form> : <div className="backend-form-card product-management">
                 <div className="section-heading"><span id="company-jobs" className="section-kicker vc-review-target">MY JOBS</span><h2>Recruitment status.</h2></div>
                 {jobRows.length === 0 ? (
                   <div className="empty-state"><p>No jobs submitted yet.</p></div>
@@ -572,11 +587,11 @@ export default async function CompanyDashboardPage({
                     ))}
                   </div>
                 )}
-              </div>
+              </div>}
             </div>
           )}
 
-          {canManageProducts && (
+          {activeTab==="inquiries" && canManageProducts && (
             <div className="backend-form-card inquiry-panel">
               <div className="section-heading">
                 <span className="section-kicker">CUSTOMER REQUESTS</span>
@@ -618,7 +633,7 @@ export default async function CompanyDashboardPage({
             </div>
           )}
 
-          {canManageApplicants && (
+          {activeTab==="applications" && canManageApplicants && (
             <div className="backend-form-card product-management">
               <div className="section-heading">
                 <span id="company-applications" className="section-kicker vc-review-target">APPLICANTS</span>
@@ -660,7 +675,7 @@ export default async function CompanyDashboardPage({
           )}
 
 
-          {canManageMembers && (
+          {activeTab==="team" && canManageMembers && (
             <div className="backend-form-card">
               <div className="section-heading">
                 <span id="company-team" className="section-kicker vc-review-target">TEAM ACCESS</span>
