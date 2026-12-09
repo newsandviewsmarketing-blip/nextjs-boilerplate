@@ -60,3 +60,21 @@ test("company save accepts canonical five-group UUID and rejects malformed IDs",
   assert.equal(validator.test("aa9232fc-8197-4ece-daaa8097a2c6"),false);
   assert.equal(validator.test(""),false);
 });
+
+test("account settings never edit organization identity or legacy company classifications",()=>{
+ const page=read("app/dashboard/page.tsx");
+ const action=read("app/dashboard/actions.ts");
+ for(const table of ["company_profiles","company_roles","company_sectors"]){
+  assert.ok(!page.includes('.from("'+table+'")'));
+  assert.ok(!action.includes('.from("'+table+'")'));
+ }
+ assert.doesNotMatch(page,/name="company_name"|name="company_roles"|name="company_sectors"/);
+ assert.match(page,/company\.canonical_name/);
+ assert.match(page,/company\.company_id/);
+ assert.match(page,/photoUrl=\{portrait\?\.data\?\.image_url\?\?null\}/);
+ const editor=read("app/dashboard/company/page.tsx");
+ assert.match(editor,/const displayName = workspace\.canonical_name/);
+ assert.match(editor,/company_name:canonicalCompany\?\.canonical_name/);
+ assert.match(editor,/contact_email:canonicalCompany\?\.public_email \?\? ""/);
+ assert.doesNotMatch(editor,/initial=\{\{\.\.\.\(company \?\? \{\}\)/);
+});
