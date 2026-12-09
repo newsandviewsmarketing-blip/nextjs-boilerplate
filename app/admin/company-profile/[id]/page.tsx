@@ -5,6 +5,7 @@ import SiteFooter from "../../../components/SiteFooter";
 import AdminNav from "../../components/AdminNav";
 import FormMessage from "../../../components/FormMessage";
 import FormSubmitButton from "../../../components/FormSubmitButton";
+import CompanyEditorAssignments,{type EditorTask} from "@/app/components/CompanyEditorAssignments";
 import CompanyProfileFields from "../../../components/CompanyProfileFields";
 import { requireAdminPermission } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -46,6 +47,9 @@ export default async function AdminCompanyProfilePage({
   const details=(registration?.data?.category_details ?? {}) as Record<string,unknown>;
   const saved=presentation.data?.business_classification;
   const businessBasics={business_type:company.data.business_type,company_types:details.company_types,company_business_basics:details.company_business_basics,industry_sectors:details.industry_sectors,...(saved&&typeof saved==="object"&&!Array.isArray(saved)?saved:{})};
+  const assignmentAccess=await supabase.rpc("can_assign_company_editor",{p_company:id});
+  const canAssign=assignmentAccess.data===true;
+  const assignments=canAssign?await supabase.from("company_editor_assignments").select("id,company_id,assignee_id,section,title,draft,status,review_note,updated_at").eq("company_id",id).order("updated_at",{ascending:false}).limit(100):null;
   const published=company.data.is_published&&company.data.verification_status==="approved";
   return <main><SiteHeader/>
     <section className="dashboard-hero"><div className="shell">
@@ -76,6 +80,7 @@ export default async function AdminCompanyProfilePage({
           </div>}
           <FormSubmitButton className="button button-primary form-span-2" pendingLabel="Saving company...">Save Complete Company Profile</FormSubmitButton>
         </form>}
+        {canAssign&&(assignments?.error?<p role="alert">Assignments unavailable. Please retry.</p>:<CompanyEditorAssignments tasks={(assignments?.data??[]) as EditorTask[]} companyId={id} userId={identity.userId} canAssign/>)}
       </div>
     </div></section><SiteFooter/>
   </main>;
