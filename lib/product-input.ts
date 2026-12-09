@@ -25,7 +25,7 @@ export function isUuid(value: string) {
 export function readProductInput(formData: FormData) {
   const productName = formField(formData, "product_name");
   const category = formField(formData, "category");
-  const companyUserId = formField(formData, "company_user_id");
+  const companyId = formField(formData, "company_id");
   const imageUrl = formField(formData, "image_url");
 
   if (!productName || !category) {
@@ -38,7 +38,7 @@ export function readProductInput(formData: FormData) {
   const sectors = commaList(formData, "sectors");
   return {
     error: null,
-    companyUserId,
+    companyId,
     regulatoryNumber: formField(formData, "regulatory_number"),
     data: {
       product_name: productName,
