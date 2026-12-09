@@ -75,8 +75,8 @@ export default function CompanyPrintBody({
           <dl>
             {([
               ["Designation",contact.designation],["Department",contact.department],
-              ["Office telephone",contact.office_phone],["Mobile",contact.mobile_phone],
-              ["Private email",contact.email],["Reports to",contact.reports_to],
+              ["Office telephone",showContacts?contact.office_phone:""],["Mobile",showContacts?contact.mobile_phone:""],
+              ["Private email",showContacts?contact.email:""],["Reports to",contact.reports_to],
               ["Internal notes",contact.notes],
             ] as [string,string][]).filter(([,value])=>Boolean(value)).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
           </dl>
