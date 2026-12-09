@@ -25,3 +25,21 @@ export async function companyEditorTaskAction(form:FormData):Promise<{ok:boolean
  revalidatePath("/dashboard/company-editor");revalidatePath("/dashboard/company");revalidatePath("/admin/company-profile/[id]","page");
  return {ok:true,message:"Assignment updated. This does not publish or change approved company records."};
 }
+
+export async function companyServiceOfferAction(form:FormData):Promise<{ok:boolean;message:string}>{
+ const db=await createClient();const {data:{user}}=await db.auth.getUser();
+ if(!user)return {ok:false,message:"Sign in to continue."};
+ const operation=v(form,"operation"),company=v(form,"company_id"),id=v(form,"service_id");
+ if(!uuid.test(company)||(id&&!uuid.test(id)))return {ok:false,message:"Invalid company or service reference."};
+ let error;
+ if(operation==="save"||operation==="submit"){
+  const name=v(form,"name"),category=v(form,"category");
+  if(!name||name.length>180||!category||category.length>120)return {ok:false,message:"Enter a service name and category."};
+  ({error}=await db.rpc("save_company_service_offer",{p_company:company,p_id:id||null,p_name:name,p_category:category,p_description:v(form,"description"),p_coverage:v(form,"coverage"),p_submit:operation==="submit"}));
+ }else if(id&&["reviewed","returned","archived"].includes(operation)){
+  ({error}=await db.rpc("review_company_service_offer",{p_company:company,p_id:id,p_decision:operation,p_note:v(form,"review_note")}));
+ }else return {ok:false,message:"Invalid operation."};
+ if(error)return {ok:false,message:"The service was not saved. Check permissions, fields and review status."};
+ revalidatePath("/dashboard/company");revalidatePath("/admin/company-profile/[id]","page");
+ return {ok:true,message:"Service record saved. Public publication is separate."};
+}
