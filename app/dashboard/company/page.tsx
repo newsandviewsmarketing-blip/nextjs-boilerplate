@@ -186,6 +186,7 @@ export default async function CompanyDashboardPage({
     if (presentationResult.error || contactResult.error) {
       redirect("/dashboard/company?error=Company%20profile%20migration%20is%20not%20ready.");
     }
+    if (!canonicalResult.data) redirect("/dashboard/company/select?error=Canonical%20company%20record%20unavailable.");
     canonicalCompany = canonicalResult.data;
     publicPresentation = presentationResult.data;
     internalContacts = (contactResult.data ?? []) as ManagementContact[];
@@ -201,7 +202,7 @@ export default async function CompanyDashboardPage({
       const oldTypes=[...(legacyRoles.data??[]).map(row=>String(row.role_type)),...(typeof detail.company_type==="string"?[detail.company_type]:[])];
       const matchedTypes=companyBusinessNatures.filter(type=>oldTypes.some(old=>normalize(old)===normalize(type)));
       const registrationTypes=Array.isArray(detail.company_types)?detail.company_types.filter(type=>typeof type==="string"&&companyBusinessNatures.some(nature=>nature===type)):[];
-      businessBasics = {business_type:canonicalCompany?.business_type ?? company?.business_type ?? "",industry_sectors:detail.industry_sectors ?? (sectors.data??[]).map(row=>row.sector),company_types:registrationTypes.length?registrationTypes:matchedTypes,company_business_basics:detail.company_business_basics,...(saved && typeof saved==="object" && !Array.isArray(saved) ? saved : {})};
+      businessBasics = {business_type:canonicalCompany?.business_type ?? "",industry_sectors:detail.industry_sectors ?? (sectors.data??[]).map(row=>row.sector),company_types:registrationTypes.length?registrationTypes:matchedTypes,company_business_basics:detail.company_business_basics,...(saved && typeof saved==="object" && !Array.isArray(saved) ? saved : {})};
     }
   }
 
@@ -301,7 +302,7 @@ export default async function CompanyDashboardPage({
     : {data:null};
   const jobMap = new Map(jobRows.map((job) => [job.id, job]));
   const approved = workspace.company_verification_status === "approved";
-  const displayName = company?.company_name || workspace.canonical_name;
+  const displayName = workspace.canonical_name;
   const grantedPermissions = workspace.permissions ?? [];
   const hasOperationalAccess =
     canManageCompany ||
@@ -323,7 +324,7 @@ export default async function CompanyDashboardPage({
       active="company" module="company"
       name={displayName}
       headline={[roleLabel(workspace.member_role),workspace.designation].filter(Boolean).join(" · ")}
-      photoUrl={company?.logo_url}
+      photoUrl={typeof canonicalCompany?.logo_url==="string"?canonicalCompany.logo_url:null}
       verificationStatus={workspace.company_verification_status}
       title="Manage your company workspace."
       description="An approved organization has its own profile, jobs, products and team permissions. Your personal account stays separate.">
@@ -425,15 +426,10 @@ export default async function CompanyDashboardPage({
             <div id="company-details" className="backend-form-card vc-review-target">
               <CompanyProfileSaveForm key={workspace.company_id} action={updateCompanyProfileAction} companyId={workspace.company_id}>
                 <CompanyProfileFields mode="company-edit"
-                  initial={{...(company ?? {}),...(canonicalCompany ?? {}),
-                    company_name:company?.company_name ?? workspace.canonical_name,
-                    province:canonicalCompany?.province || company?.province || "",
-                    district:canonicalCompany?.district || company?.district || "",
-                    tehsil:canonicalCompany?.tehsil || company?.tehsil || "",
-                    city:canonicalCompany?.city || company?.city || "",
-                    contact_email:canonicalCompany?.public_email ?? company?.contact_email ?? "",
-                    description:canonicalCompany?.description ?? company?.description ?? "",
-                    year_established:company?.year_established ?? ""}}
+                  initial={{...(canonicalCompany ?? {}),
+                    company_name:canonicalCompany?.canonical_name ?? workspace.canonical_name,
+                    contact_email:canonicalCompany?.public_email ?? "",
+                    year_established:publicPresentation?.year_established ?? ""}}
                   presentation={publicPresentation}
                   businessBasics={businessBasics}
                   contacts={internalContacts}/>
