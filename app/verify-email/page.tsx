@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { safeAuthNext } from "@/lib/auth-email-flow";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import FormMessage from "../components/FormMessage";
@@ -22,7 +23,7 @@ export default async function VerifyEmailPage({
   const params = await searchParams;
   const email = params.email ?? "";
   const mode = params.mode === "register" ? "register" : "login";
-  const next = params.next?.startsWith("/") ? params.next : "/dashboard";
+  const next = safeAuthNext(params.next);
 
   return (
     <main>

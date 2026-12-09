@@ -9,23 +9,22 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isAllowedSelfRegistrationRole } from "@/lib/auth";
 import { profileNameProblem } from "@/lib/profile-name";
-import { authEmailCallback, otpEmailError } from "@/lib/auth-email-flow";
+import { authEmailCallback, otpEmailError, safeAuthNext } from "@/lib/auth-email-flow";
 import {isApprovedPakistanCity} from "@/lib/approved-city";
 import {registrationExtraFields} from "@/lib/registration-categories";
 import { persistRegisteredCategoryDetails } from "@/lib/registration-persistence";
 
-async function getEmailCallback(next?: string) {
+async function getEmailCallback(next?: string, errorPath = "/login") {
   const requestHeaders = await headers();
   const callback = authEmailCallback(requestHeaders.get("origin"), {
     isPreview: process.env.VERCEL_ENV === "preview",
+    isDevelopment: !process.env.VERCEL_ENV && process.env.NODE_ENV === "development",
     deploymentUrl: process.env.VERCEL_URL,
     branchUrl: process.env.VERCEL_BRANCH_URL,
     productionUrl: process.env.NEXT_PUBLIC_SITE_URL,
-  });
-  if (!callback || next !== "/dashboard/company") return callback;
-  const url = new URL(callback);
-  url.searchParams.set("next", next);
-  return url.toString();
+  }, next);
+  if (!callback) redirect(withMessage(errorPath, "error", "Email verification is not configured for this deployment. Contact support."));
+  return callback;
 }
 
 function value(formData: FormData, name: string) {
@@ -80,16 +79,21 @@ async function blockSuspendedAccount(
       : null;
 
   if (claimsError || !userId) {
-    return;
+    await supabase.auth.signOut({scope:"local"});
+    redirect(withMessage(path,"error","Unable to verify your account session. Please sign in again."));
   }
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("account_status")
     .eq("id", userId)
     .maybeSingle();
 
-  if (profile?.account_status === "suspended") {
+  if (profileError || !profile) {
+    await supabase.auth.signOut({scope:"local"});
+    redirect(withMessage(path,"error","Unable to verify your account status. Contact support if this continues."));
+  }
+  if (profile.account_status === "suspended") {
     await supabase.auth.signOut();
 
     redirect(
@@ -109,11 +113,7 @@ export async function loginAction(formData: FormData) {
   const password = value(formData, "password");
   const nextValue = value(formData, "next");
 
-  const next =
-    nextValue.startsWith("/") &&
-    !nextValue.startsWith("//")
-      ? nextValue
-      : "/dashboard";
+  const next = safeAuthNext(nextValue);
 
   if (!email || !password) {
     redirect(
@@ -167,11 +167,7 @@ export async function requestLoginOtpAction(
     "next",
   );
 
-  const next =
-    nextValue.startsWith("/") &&
-    !nextValue.startsWith("//")
-      ? nextValue
-      : "/dashboard";
+  const next = safeAuthNext(nextValue);
 
   if (!email) {
     redirect(
@@ -189,7 +185,7 @@ export async function requestLoginOtpAction(
     await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: await getEmailCallback(),
+        emailRedirectTo: await getEmailCallback(next),
         shouldCreateUser: false,
       },
     });
@@ -322,7 +318,7 @@ export async function requestRegistrationOtpAction(
     await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: await getEmailCallback(registrationNext),
+        emailRedirectTo: await getEmailCallback(registrationNext, registrationPath),
         shouldCreateUser: true,
         data: {
           full_name: fullName,
@@ -386,11 +382,7 @@ export async function resendEmailOtpAction(
     "next",
   );
 
-  const next =
-    nextValue.startsWith("/") &&
-    !nextValue.startsWith("//")
-      ? nextValue
-      : "/dashboard";
+  const next = safeAuthNext(nextValue);
 
   if (!email) {
     redirect(
@@ -408,9 +400,9 @@ export async function resendEmailOtpAction(
     await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: await getEmailCallback(mode === "register" ? next : undefined),
-        shouldCreateUser:
-          mode === "register",
+        emailRedirectTo: await getEmailCallback(next),
+        // Resend only for an existing account; never create an account without its original draft.
+        shouldCreateUser: false,
       },
     });
 
@@ -462,11 +454,7 @@ export async function verifyEmailOtpAction(
     "next",
   );
 
-  const next =
-    nextValue.startsWith("/") &&
-    !nextValue.startsWith("//")
-      ? nextValue
-      : "/dashboard";
+  const next = safeAuthNext(nextValue);
 
   if (
     !email ||
@@ -509,7 +497,7 @@ export async function verifyEmailOtpAction(
     "/login",
   );
 
-  if(mode==="register"){
+  if(next!=="/update-password"){
     const {data:current}=await supabase.auth.getUser();
     if(current.user?.user_metadata?.registration_details_pending===true &&
        (next !== "/dashboard/company" || current.user.user_metadata.role === "company")){
@@ -660,14 +648,6 @@ export async function registerAction(
   const extras=registrationExtraFields(formData,role,isClinicRegistration?"clinic":"",approvedCity);
   if(extras.error)redirect(withMessage(registrationPath,"error",extras.error));
 
-  const headerStore =
-    await headers();
-
-  const origin =
-    headerStore.get("origin") ??
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    "https://www.vetconnect.com.pk";
-
   const supabase =
     await createClient();
 
@@ -676,8 +656,7 @@ export async function registerAction(
       email,
       password,
       options: {
-        emailRedirectTo:
-          `${origin}/auth/confirm?next=${registrationNext}`,
+        emailRedirectTo: await getEmailCallback(registrationNext, registrationPath),
         data: {
           full_name: fullName,
           role,
@@ -707,15 +686,7 @@ export async function registerAction(
   }
 
   if (!data.session) {
-    redirect(
-      withMessage(
-        `/login?next=${encodeURIComponent(
-          "/register/complete",
-        )}`,
-        "message",
-        "Account created. Check your email to confirm your address, then sign in.",
-      ),
-    );
+    redirect(`/verify-email?mode=register&email=${encodeURIComponent(email)}&next=${encodeURIComponent(registrationNext)}&message=${encodeURIComponent("Check your email for a confirmation link or verification code.")}`);
   }
 
   await blockSuspendedAccount(
@@ -757,14 +728,6 @@ export async function requestPasswordResetAction(
     );
   }
 
-  const headerStore =
-    await headers();
-
-  const origin =
-    headerStore.get("origin") ??
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    "https://www.vetconnect.com.pk";
-
   const supabase =
     await createClient();
 
@@ -772,8 +735,7 @@ export async function requestPasswordResetAction(
     await supabase.auth.resetPasswordForEmail(
       email,
       {
-        redirectTo:
-          `${origin}/auth/confirm?next=/update-password`,
+        redirectTo: await getEmailCallback("/update-password", "/forgot-password"),
       },
     );
 

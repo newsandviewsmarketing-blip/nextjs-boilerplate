@@ -478,10 +478,10 @@ export async function reviewRegistrationSubmissionAction(formData: FormData) {
     redirect("/admin/reviews?error="+encodeURIComponent(error.message));
   }
   await supabase.from("audit_logs").insert({actor_id:identity.userId,action:"registration."+decision,entity_type:"registration",entity_id:userId,metadata:{note:reason||null,category:profile.primary_role}});
-  const email=String(profile.email??"");
+  const {data:reviewedGate}=await supabase.from("registration_completion_gate").select("reviewed_at").eq("user_id",userId).maybeSingle();
   const {notifyRegistrationDecision}=await import("@/lib/registration-notifications");
-  await notifyRegistrationDecision({email,name:String(profile.full_name??email),category:profile.primary_role,userId,decision:decision as "approved"|"rejected",reason});
+  const notice=await notifyRegistrationDecision({userId,eventRef:reviewedGate?.reviewed_at??"",decision:decision as "approved"|"rejected"});
   revalidatePath("/admin/reviews"); revalidatePath("/dashboard"); revalidatePath("/register/status");
   revalidatePath("/vets"); revalidatePath("/professionals"); revalidatePath("/companies"); revalidatePath("/labs");
-  redirect("/admin/reviews?message="+encodeURIComponent("Registration "+decision+"."));
+  redirect("/admin/reviews?message="+encodeURIComponent("Registration "+decision+". "+(notice==="accepted"?"Email accepted by provider; delivery not confirmed.":"Email not confirmed. The decision is saved; review notification configuration.")));
 }

@@ -72,7 +72,7 @@ export default async function RegisterPage({
       <PakistanCityField id="city" name="city" label="City / town *" required singleInput={selectedRole === "company" && !clinicIntent}/>
       <RegistrationDetails role={selectedRole} clinic={clinicIntent} key={clinicIntent ? "clinic" : selectedRole}/>
     </div>
-    <p className="form-help">{selectedRole === "user" ? "After email verification, add your customer profile photo privately and submit for review." : "After email verification, upload only the private documents requested for your category. They are not shown on public profiles."}</p>
+    <p className="form-help">{selectedRole === "user" ? "After email verification, open your customer dashboard. You can add animal records when needed." : "After email verification, upload only the private documents requested for your category. They are not shown on public profiles."}</p>
   </> : null;
   const registrationSubmit = <FormSubmitButton pendingLabel="Requesting email...">Send verification email</FormSubmitButton>;
 
