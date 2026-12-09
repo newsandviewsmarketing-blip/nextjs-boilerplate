@@ -37,7 +37,7 @@ const field=(form:FormData,key:string)=>String(form.get(key)??"").trim();
 const clean=(v:string,size=180)=>v.length<=size && !/[<>\u0000-\u001f]/.test(v);
 const values=(form:FormData,key:string)=>[...new Set(form.getAll(key).map(String).map(x=>x.trim()).filter(Boolean))];
 export type RegistrationExtraResult={error?:string;data:Record<string,string|string[]|boolean>};
-export function registrationExtraFields(form:FormData,role:string,intent:string):RegistrationExtraResult {
+export function registrationExtraFields(form:FormData,role:string,intent:string, approvedCity=false):RegistrationExtraResult {
   const data:RegistrationExtraResult["data"]={};
   const capture=(key:string,size=180)=>{const v=field(form,key);if(!clean(v,size))return false;if(v)data[key]=v;return true;};
   const required=(key:string,size=180)=>capture(key,size)&&Boolean(field(form,key));
@@ -77,9 +77,9 @@ export function registrationExtraFields(form:FormData,role:string,intent:string)
     if (years) data.experience_years = years;
   }
   const city=field(form,"city");
-  if(!isPakistanLocation(city))return {error:"Choose your city or town from the Pakistan locations list.",data:{}};
+  if(!approvedCity&&!isPakistanLocation(city))return {error:"Choose your city or town from the Pakistan locations list.",data:{}};
   const province=field(form,"province");
-  if (!PAKISTAN_PROVINCES.includes(province) || !isPakistanLocationInProvince(city, province))
+  if (!PAKISTAN_PROVINCES.includes(province) || (!approvedCity&&!isPakistanLocationInProvince(city, province)))
     return {error:"Select a province / territory and a city belonging to that province.",data:{}};
   data.city=city;
   data.province=province;
