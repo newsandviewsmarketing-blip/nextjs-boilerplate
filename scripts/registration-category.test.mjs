@@ -545,3 +545,12 @@ test("company registration accepts basic business types and ordered sectors with
   form.set("company_business_basics", JSON.stringify(basics));
   assert.ok(validate(form,"company","").error);
 });
+
+test("approved dynamic city is accepted only through trusted server validation",async()=>{
+ const {validate,locations}=await registrationModules();
+ const form=registrationForm({city:"Example approved locality",province:"Punjab"});
+ assert.ok(validate(form,"professional","").error);
+ assert.equal(validate(form,"professional","",true).error,undefined);
+ assert.equal(locations.masterCityMatches("Example approved locality","Punjab",{label:"Example approved locality",metadata:{province:"Punjab"}}),true);
+ assert.equal(locations.masterCityMatches("Example approved locality","Sindh",{label:"Example approved locality",metadata:{province:"Punjab"}}),false);
+});
