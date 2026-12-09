@@ -18,6 +18,7 @@ export default function CompanyPrintBody({
   const profile=presentation??{};
   const name=text(company,"canonical_name")||text(company,"company_name");
   const story=text(company,"description");
+  const location=[text(company,"city"),text(company,"district"),text(company,"province"),text(company,"country")].filter(Boolean).filter((value,index,all)=>all.findIndex(item=>item.toLowerCase()===value.toLowerCase())===index).join(", ");
   const socials:[string,string][]=[
     ["Website",text(company,"website")],
     ["Facebook",text(profile,"facebook_url")],
@@ -38,7 +39,7 @@ export default function CompanyPrintBody({
         <div style={{textAlign:"right",fontSize:11,color:"#66768a"}}>{privateRecord?"CONFIDENTIAL • INTERNAL COPY":"PUBLIC COMPANY PROFILE"}<p style={{margin:"4px 0"}}>{new Date().toLocaleDateString("en-PK",{timeZone:"Asia/Karachi"})}</p></div>
       </header>
       <div style={{display:"flex",alignItems:"center",gap:18}}>
-        {website(text(company,"logo_url"))&&<img src={website(text(company,"logo_url"))??""} alt={name+" logo"} style={{width:86,height:86,objectFit:"contain",borderRadius:8}}/>}
+        {website(text(company,"logo_url"))&&<img src={website(text(company,"logo_url"))??""} alt={name+" logo"} style={{width:120,height:100,objectFit:"contain",borderRadius:8}}/>}
         <div><h1 style={{margin:"0 0 7px",fontSize:28}}>{name}</h1>
           <p style={{margin:0,color:"#58667a",lineHeight:1.5}}>{text(profile,"tagline")||plainCompanyDescription(story).slice(0,240)}</p></div>
       </div>
@@ -50,9 +51,9 @@ export default function CompanyPrintBody({
             ["Legal name",text(company,"legal_name")],
             ["Trade name",text(company,"trade_name")],
             ["Year established",text(profile,"year_established")],
-            ["Location",[text(company,"city"),text(company,"district"),text(company,"province")].filter(Boolean).join(", ")],
+            ["Location",location],
             ["Office address",text(company,"address")],
-            ["Public email",text(company,"public_email")||text(company,"contact_email")],
+            ["Public email",text(company,"public_email")],
             ["Public phone",text(company,"public_phone")],
           ] as [string,string][]).filter((entry)=>Boolean(entry[1])).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
         </dl>
@@ -62,7 +63,7 @@ export default function CompanyPrintBody({
       {privateRecord&&<section style={{marginTop:26,borderTop:"2px solid #e9811c",paddingTop:16}}>
         <h2>Confidential management hierarchy</h2>
         <p style={{color:"#6a7585",fontSize:13}}>For authorized internal use only. These contact details must not be published or forwarded without permission.</p>
-        {contacts.length===0&&<p>No private management contacts recorded.</p>}
+        {contacts.length===0&&<p>No management members have been saved for this company. Add members under Private management in the company editor, save the profile, then reopen this export.</p>}
         {contacts.map((contact,index)=><div className="vc-management-card" key={index}>
           <h3 style={{margin:"0 0 10px",color:"#113661"}}>{index+1}. {contact.full_name}</h3>
           <dl>
