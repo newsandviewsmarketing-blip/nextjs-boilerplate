@@ -164,4 +164,15 @@ $body$;
 revoke all on function public.save_company_profile_supplement(uuid,jsonb,jsonb,jsonb) from public,anon;
 grant execute on function public.save_company_profile_supplement(uuid,jsonb,jsonb,jsonb) to authenticated;
 
+-- Immutable identity and soft deactivation for normal API users.
+create or replace function vetconnect_private.protect_management_identity() returns trigger language plpgsql set search_path='' as $guard$
+begin
+ if new.id is distinct from old.id or new.company_id is distinct from old.company_id then
+ raise exception 'Management identity cannot be changed' using errcode='42501';
+ end if;
+ return new;
+end;$guard$;
+drop trigger if exists company_management_identity_guard on public.company_private_contacts;
+create trigger company_management_identity_guard before update on public.company_private_contacts for each row execute function vetconnect_private.protect_management_identity();
+revoke delete on public.company_private_contacts from authenticated;
 commit;
