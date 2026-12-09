@@ -121,3 +121,28 @@ test("management editor supports permanent IDs and opt-in publishing",()=>{
  assert.match(print,/showContacts/);
  assert.match(print,/Products &amp; services/);
 });
+
+test("VC-021 catalogue operations use permanent company identity",()=>{
+ const dashboard=read("app/dashboard/company/page.tsx");
+ const actions=read("app/dashboard/company/actions.ts");
+ const editor=read("app/dashboard/company/products/[id]/page.tsx");
+ const admin=read("app/admin/products/actions.ts");
+ const fields=read("app/components/ProductEditorFields.tsx");
+ assert.match(dashboard,/\.from\("products"\)[\s\S]*?\.eq\("company_id", workspace\.company_id\)/);
+ assert.doesNotMatch(actions,/\.eq\("company_user_id", workspace\.legacy_company_user_id\)/);
+ assert.match(actions,/!updatedProduct/);
+ assert.match(editor,/\.eq\("company_id", workspace\.company_id\)/);
+ assert.match(admin,/\.eq\("id", input\.companyId\)/);
+ assert.match(admin,/company_id: company\.id/);
+ assert.match(fields,/name="company_id"/);
+ assert.doesNotMatch(fields,/name="company_user_id"/);
+ assert.match(dashboard,/assignmentAccess\?\.error/);
+});
+test("VC-021 migration checks canonical ownership before enabling catalogue policies",()=>{
+ const sql=read("supabase/migrations/20261209151000_company_canonical_catalogue_scope.sql");
+ assert.match(sql,/having count\(\*\)=1/);
+ assert.match(sql,/unresolved canonical catalogue ownership/);
+ assert.match(sql,/new\.company_id is distinct from old\.company_id/);
+ assert.match(sql,/public\.company_has_permission\(company_id,'products.manage'\)/);
+ assert.doesNotMatch(sql,/drop table|truncate table/i);
+});
