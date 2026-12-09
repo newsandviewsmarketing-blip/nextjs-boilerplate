@@ -5,6 +5,7 @@ import SiteFooter from "../../../components/SiteFooter";
 import AdminNav from "../../components/AdminNav";
 import FormMessage from "../../../components/FormMessage";
 import FormSubmitButton from "../../../components/FormSubmitButton";
+import CompanyServiceOffers,{type ServiceOffer} from "@/app/components/CompanyServiceOffers";
 import CompanyEditorAssignments,{type EditorTask} from "@/app/components/CompanyEditorAssignments";
 import CompanyProfileFields from "../../../components/CompanyProfileFields";
 import { requireAdminPermission } from "@/lib/admin";
@@ -50,6 +51,7 @@ export default async function AdminCompanyProfilePage({
   const assignmentAccess=await supabase.rpc("can_assign_company_editor",{p_company:id});
   const canAssign=assignmentAccess.data===true;
   const assignments=canAssign?await supabase.from("company_editor_assignments").select("id,company_id,assignee_id,section,title,draft,status,review_note,updated_at").eq("company_id",id).order("updated_at",{ascending:false}).limit(100):null;
+  const services=canAssign?await supabase.from("company_service_offers").select("id,name,category_label,description,coverage,status,review_note").eq("company_id",id).order("updated_at",{ascending:false}).limit(100):null;
   const published=company.data.is_published&&company.data.verification_status==="approved";
   return <main><SiteHeader/>
     <section className="dashboard-hero"><div className="shell">
@@ -80,6 +82,7 @@ export default async function AdminCompanyProfilePage({
           </div>}
           <FormSubmitButton className="button button-primary form-span-2" pendingLabel="Saving company...">Save Complete Company Profile</FormSubmitButton>
         </form>}
+        {canAssign&&(services?.error?<p role="alert">Services unavailable. Please retry.</p>:<CompanyServiceOffers companyId={id} rows={(services?.data??[]) as ServiceOffer[]} canReview/>)}
         {canAssign&&(assignments?.error?<p role="alert">Assignments unavailable. Please retry.</p>:<CompanyEditorAssignments tasks={(assignments?.data??[]) as EditorTask[]} companyId={id} userId={identity.userId} canAssign/>)}
       </div>
     </div></section><SiteFooter/>
