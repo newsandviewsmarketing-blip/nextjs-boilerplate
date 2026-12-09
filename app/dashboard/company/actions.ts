@@ -39,6 +39,10 @@ function message(kind: "error" | "message", text: string) {
   return `${COMPANY_PATH}?${kind}=${encodeURIComponent(text)}`;
 }
 
+function workspaceMessage(companyId:string,tab:string,view?:string) {
+  return (kind:"error"|"message",text:string)=>`${COMPANY_PATH}?${new URLSearchParams({company:companyId,tab,...(view?{view}:{}),[kind]:text}).toString()}`;
+}
+
 function productMessage(
   productId: string,
   kind: "error" | "message",
@@ -64,18 +68,18 @@ function uniqueSlug(input: string) {
   return `${base}-${randomUUID().slice(0, 8)}`;
 }
 
-function requireText(formData: FormData, name: string, label: string) {
+function requireText(formData: FormData, name: string, label: string, feedback=message) {
   const result = value(formData, name);
   if (!result) {
-    redirect(message("error", `${label} is required.`));
+    redirect(feedback("error", `${label} is required.`));
   }
   return result;
 }
 
-function ensureApprovedCompany(status: string) {
+function ensureApprovedCompany(status: string,feedback=message) {
   if (status !== "approved") {
     redirect(
-      message(
+      feedback(
         "error",
         "The company must be approved before submitting products or jobs.",
       ),
@@ -90,7 +94,7 @@ async function requireWorkspace(permission: CompanyPermission, formData: FormDat
 
 export async function updateCompanyProfileAction(formData: FormData) {
   const { identity, supabase, workspace } = await requireWorkspace("company.manage", formData);
-  const target = COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id);
+  const target = COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&tab=profile";
   // Validate first; no database writes on invalid public or private form fields.
   try {
     companyCoreFromForm(formData,"company_name");
@@ -116,12 +120,13 @@ export async function updateCompanyProfileAction(formData: FormData) {
 export async function createProductAction(formData: FormData) {
   const { identity, supabase, workspace } =
     await requireWorkspace("products.manage", formData);
+  const message=workspaceMessage(workspace.company_id,"products","add");
 
-  ensureApprovedCompany(workspace.company_verification_status);
+  ensureApprovedCompany(workspace.company_verification_status,message);
 
-  const productName = requireText(formData, "product_name", "Product name");
-  const category = requireText(formData, "category", "Product category");
-  const description = requireText(formData, "description", "Public description");
+  const productName = requireText(formData,"product_name","Product name",message);
+  const category = requireText(formData,"category","Product category",message);
+  const description = requireText(formData,"description","Public description",message);
   const sectors = listValue(formData, "sectors");
   const packSizes = listValue(formData, "pack_sizes");
   const species = listValue(formData, "species");
@@ -214,7 +219,7 @@ export async function createProductAction(formData: FormData) {
 
   revalidatePath(COMPANY_PATH);
   revalidatePath("/marketplace");
-  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&message="+encodeURIComponent("Product submitted for review."));
+  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&tab=products&message="+encodeURIComponent("Product submitted for review."));
 }
 
 export async function updateProductAction(formData: FormData) {
@@ -316,7 +321,8 @@ export async function updateProductAction(formData: FormData) {
 
 export async function deletePendingProductAction(formData: FormData) {
   const { supabase, workspace } = await requireWorkspace("products.manage", formData);
-  const productId = requireText(formData, "product_id", "Product ID");
+  const message=workspaceMessage(workspace.company_id,"products");
+  const productId = requireText(formData,"product_id","Product ID",message);
 
   const { data, error } = await supabase
     .from("products")
@@ -341,12 +347,13 @@ export async function deletePendingProductAction(formData: FormData) {
   }
 
   revalidatePath(COMPANY_PATH);
-  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&message="+encodeURIComponent("Product removed."));
+  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&tab=products&message="+encodeURIComponent("Product removed."));
 }
 
 export async function updateInquiryStatusAction(formData: FormData) {
   const { supabase, workspace } = await requireWorkspace("products.manage", formData);
-  const inquiryId = requireText(formData, "inquiry_id", "Inquiry ID");
+  const message=workspaceMessage(workspace.company_id,"inquiries");
+  const inquiryId = requireText(formData,"inquiry_id","Inquiry ID",message);
   const status = value(formData, "status");
   const allowed = new Set(["reviewing", "responded", "closed"]);
 
@@ -371,18 +378,19 @@ export async function updateInquiryStatusAction(formData: FormData) {
   }
 
   revalidatePath(COMPANY_PATH);
-  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&message="+encodeURIComponent("Inquiry status updated."));
+  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&tab=inquiries&message="+encodeURIComponent("Inquiry status updated."));
 }
 
 export async function createJobAction(formData: FormData) {
   const {supabase,workspace,identity} = await requireWorkspace("jobs.manage", formData);
-  ensureApprovedCompany(workspace.company_verification_status);
+  const message=workspaceMessage(workspace.company_id,"jobs","add");
+  ensureApprovedCompany(workspace.company_verification_status,message);
 
   let advert:File|null=null;
   try{advert=jobAdvertFile(formData);}
   catch(e){redirect(message("error",e instanceof Error?e.message:"Invalid advertisement image."));}
-  const title = requireText(formData,"title","Job title");
-  const description = requireText(formData,"job_description","Job description");
+  const title = requireText(formData,"title","Job title",message);
+  const description = requireText(formData,"job_description","Job description",message);
   const requestedScope = value(formData,"coverage_scope");
   const scopes = ["nationwide","province","region","territory","area","district","city","multiple","flexible"];
   if (!scopes.includes(requestedScope)) redirect(message("error","Select a valid job location scope."));
@@ -485,12 +493,13 @@ export async function createJobAction(formData: FormData) {
   revalidatePath("/admin/reviews");
   revalidatePath("/admin/data");
   revalidatePath("/jobs");
-  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&submitted="+encodeURIComponent(jobId));
+  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&tab=jobs&submitted="+encodeURIComponent(jobId));
 }
 
 export async function deletePendingJobAction(formData: FormData) {
   const { supabase, workspace } = await requireWorkspace("jobs.manage", formData);
-  const jobId = requireText(formData, "job_id", "Job ID");
+  const message=workspaceMessage(workspace.company_id,"jobs");
+  const jobId = requireText(formData,"job_id","Job ID",message);
 
   const { data, error } = await supabase
     .from("jobs")
@@ -515,5 +524,5 @@ export async function deletePendingJobAction(formData: FormData) {
   }
 
   revalidatePath(COMPANY_PATH);
-  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&message="+encodeURIComponent("Job removed."));
+  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&tab=jobs&message="+encodeURIComponent("Job removed."));
 }
