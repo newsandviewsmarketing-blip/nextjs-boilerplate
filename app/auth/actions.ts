@@ -13,14 +13,18 @@ import { authEmailCallback, otpEmailError } from "@/lib/auth-email-flow";
 import {registrationExtraFields} from "@/lib/registration-categories";
 import { persistRegisteredCategoryDetails } from "@/lib/registration-persistence";
 
-async function getEmailCallback() {
+async function getEmailCallback(next?: string) {
   const requestHeaders = await headers();
-  return authEmailCallback(requestHeaders.get("origin"), {
+  const callback = authEmailCallback(requestHeaders.get("origin"), {
     isPreview: process.env.VERCEL_ENV === "preview",
     deploymentUrl: process.env.VERCEL_URL,
     branchUrl: process.env.VERCEL_BRANCH_URL,
     productionUrl: process.env.NEXT_PUBLIC_SITE_URL,
   });
+  if (!callback || next !== "/dashboard/company") return callback;
+  const url = new URL(callback);
+  url.searchParams.set("next", next);
+  return url.toString();
 }
 
 function value(formData: FormData, name: string) {
@@ -316,7 +320,7 @@ export async function requestRegistrationOtpAction(
     await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: await getEmailCallback(),
+        emailRedirectTo: await getEmailCallback(registrationNext),
         shouldCreateUser: true,
         data: {
           full_name: fullName,
@@ -402,7 +406,7 @@ export async function resendEmailOtpAction(
     await supabase.auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: await getEmailCallback(),
+        emailRedirectTo: await getEmailCallback(mode === "register" ? next : undefined),
         shouldCreateUser:
           mode === "register",
       },
@@ -505,7 +509,8 @@ export async function verifyEmailOtpAction(
 
   if(mode==="register"){
     const {data:current}=await supabase.auth.getUser();
-    if(current.user?.user_metadata?.registration_details_pending===true){
+    if(current.user?.user_metadata?.registration_details_pending===true &&
+       (next !== "/dashboard/company" || current.user.user_metadata.role === "company")){
       const issue=await persistRegisteredCategoryDetails(supabase,current.user.id,current.user.user_metadata);
       if(issue) redirect(`/register/complete?error=${encodeURIComponent(issue)}`);
       redirect("/register/complete");

@@ -154,7 +154,8 @@ export async function GET(request: NextRequest) {
   }
 
   const {data:account}=await supabase.auth.getUser();
-  if(account.user?.user_metadata?.registration_details_pending===true){
+  if(account.user?.user_metadata?.registration_details_pending===true &&
+     (next !== "/dashboard/company" || account.user.user_metadata.role === "company")){
     const issue=await persistRegisteredCategoryDetails(supabase,account.user.id,account.user.user_metadata);
     if(issue) return NextResponse.redirect(new URL(`/register/complete?error=${encodeURIComponent(issue)}`, url.origin));
     return NextResponse.redirect(new URL("/register/complete", url.origin));
