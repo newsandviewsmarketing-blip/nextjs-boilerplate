@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 type ProductRow = {
   id: string;
-  company_user_id: string;
+  company_id: string;
   slug: string;
   product_name: string;
   brand_name: string | null;
@@ -38,16 +38,16 @@ export default async function AdminProductsPage({
   const [{ data: products }, { data: companies }] = await Promise.all([
     supabase
       .from("products")
-      .select("id, company_user_id, slug, product_name, brand_name, category, verification_status, is_published, archived_at, updated_at")
+      .select("id, company_id, slug, product_name, brand_name, category, verification_status, is_published, archived_at, updated_at")
       .order("updated_at", { ascending: false })
       .limit(250),
-    supabase.from("public_companies").select("user_id, company_name"),
+    supabase.from("public_company_directory").select("id, company_name"),
   ]);
-  const companyMap = new Map((companies ?? []).map((company) => [company.user_id, company.company_name]));
+  const companyMap = new Map((companies ?? []).map((company) => [company.id, company.company_name]));
   const query = (params.q ?? "").trim().toLowerCase();
   const status = params.status ?? "all";
   const rows = ((products ?? []) as ProductRow[]).filter((product) => {
-    const text = `${product.product_name} ${product.brand_name ?? ""} ${product.category} ${companyMap.get(product.company_user_id) ?? ""}`.toLowerCase();
+    const text = `${product.product_name} ${product.brand_name ?? ""} ${product.category} ${companyMap.get(product.company_id) ?? ""}`.toLowerCase();
     const matchesQuery = !query || text.includes(query);
     const matchesStatus =
       status === "all" ||
@@ -113,7 +113,7 @@ export default async function AdminProductsPage({
                         <span className="module-tag">{product.category}</span>
                         <h2>{product.product_name}</h2>
                       </div>
-                      <p>{product.brand_name || "No brand"} · {companyMap.get(product.company_user_id) || "Approved company"}</p>
+                      <p>{product.brand_name || "No brand"} · {companyMap.get(product.company_id) || "Approved company"}</p>
                       <div className="status-cluster">
                         <span className={`status-pill status-${product.verification_status}`}>{product.verification_status}</span>
                         <span className={`status-pill ${product.is_published ? "status-approved" : ""}`}>
