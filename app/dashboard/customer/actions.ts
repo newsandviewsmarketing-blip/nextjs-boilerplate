@@ -47,7 +47,16 @@ export async function addCustomerAnimal(form: FormData) {
   if (!name || name.length > 160 || breed.length > 160 || !speciesOptions.some(option => option === species)) {
     redirect(`${animalsPath}?result=invalid`);
   }
-  const { error } = await db.from("clinical_animals").insert({ owner_id: user.id, name, species, breed });
+  const { data, error } = await db.from("clinical_animals").insert({ owner_id: user.id, name, species, breed }).select("id").maybeSingle();
   revalidatePath(animalsPath);
-  redirect(`${animalsPath}?result=${error ? "error" : "saved"}`);
+  redirect(`${animalsPath}?result=${error || !data ? "error" : "saved"}`);
+}
+
+export async function saveCustomerPreferences(form: FormData) {
+  const { db }=await customerAccount(customerPath);
+  const type=String(form.get("customer_type")??"").trim(), interest=String(form.get("animal_interest")??"").trim();
+  if (!type || type.length>180 || interest.length>180 || /[<>\u0000-\u001f]/.test(type+interest)) redirect(`${customerPath}?preferences=error`);
+  const {error}=await db.rpc("save_customer_workspace_preferences",{p_customer_type:type,p_animal_interest:interest});
+  revalidatePath(customerPath);
+  redirect(`${customerPath}?preferences=${error?"error":"saved"}`);
 }

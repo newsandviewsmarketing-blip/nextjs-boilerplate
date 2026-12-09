@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { safeAuthNext } from "@/lib/auth-email-flow";
 import { persistRegisteredCategoryDetails } from "@/lib/registration-persistence";
 
 function loginRedirect(
@@ -34,20 +35,7 @@ export async function GET(request: NextRequest) {
     url.searchParams.get("next") ??
     "/dashboard";
 
-  // Resolve and verify the destination before creating an authenticated redirect.
-  // Backslashes and URL parser normalization must not allow an external origin.
-  let next = "/dashboard";
-  if (requestedNext.startsWith("/") && !requestedNext.startsWith("//") &&
-      !requestedNext.includes("\\")) {
-    try {
-      const destination = new URL(requestedNext, url.origin);
-      if (destination.origin === url.origin) {
-        next = destination.pathname + destination.search + destination.hash;
-      }
-    } catch {
-      // Invalid destinations fall back to the account dashboard.
-    }
-  }
+  const next = safeAuthNext(requestedNext);
 
   if (!isSupabaseConfigured()) {
     return loginRedirect(
@@ -87,7 +75,7 @@ export async function GET(request: NextRequest) {
     return loginRedirect(
       url.origin,
       "error",
-      authError.message,
+      "The confirmation link is invalid or expired. Request a fresh email and try again.",
     );
   }
 
@@ -133,7 +121,7 @@ export async function GET(request: NextRequest) {
     .eq("id", userId)
     .maybeSingle();
 
-  if (profileError) {
+  if (profileError || !profile) {
     await supabase.auth.signOut();
 
     return loginRedirect(
@@ -154,7 +142,7 @@ export async function GET(request: NextRequest) {
   }
 
   const {data:account}=await supabase.auth.getUser();
-  if(account.user?.user_metadata?.registration_details_pending===true &&
+  if(next!=="/update-password" && account.user?.user_metadata?.registration_details_pending===true &&
      (next !== "/dashboard/company" || account.user.user_metadata.role === "company")){
     const issue=await persistRegisteredCategoryDetails(supabase,account.user.id,account.user.user_metadata);
     if(issue) return NextResponse.redirect(new URL(`/register/complete?error=${encodeURIComponent(issue)}`, url.origin));

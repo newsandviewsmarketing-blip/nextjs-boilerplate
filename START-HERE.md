@@ -1,51 +1,12 @@
-# VetConnect Consolidated Release Candidate — Start Here
+# VetConnect Enterprise — direct GitHub integration candidate
 
-**Release candidate date:** 24 August 2026
+9 December 2026. PR #217, based on current main (52a9a084b7e60f5fec046dd449ca5193e118a057). NOT a certified production release.
 
-This package consolidates the latest corrected Phase 3 baseline and Phase 4 administrator-control upgrade, then adds release-safety, SEO/indexing and auditability improvements. It is designed for a **feature-branch + Vercel Preview** workflow, not a blind overwrite of production.
+1. Review docs/master/VC-MASTER-013-A.md and docs/master/DIRECT-INTEGRATION-RELEASE.md. This branch contains the functional source, test, template and migration changes from the previously supplied verification-email consolidated candidate. No ZIP overwrite or force push is required.
+2. Use Node 22, npm ci, npm run audit, npm test, npm run lint, npm run typecheck, npm run build, npm run security:audit and npm run release:gate. The exact PR head must pass. Historical local test results do not prove this build.
+3. Run supabase/preflight/20261209_full_workspace_preflight.sql and 20261209_enterprise_preflight.sql in both environments. Reconcile actual schema and migration history; never blindly replay migrations or reset production. Review backups and restoration first. Install missing migrations only after staging approval, and pause/drain notification workers before queue migration.
+4. Preserve the existing working Supabase Auth and SMTP configuration. The three template files are review candidates, not installed hosted templates. See the direct-integration release notes for separate controlled email verification steps.
+5. Perform authenticated staging/browser tests, mobile visual QA, role and company isolation, clinical authority and appointment slot validation. Deploy only the exact accepted commit with compatible migrations and recovery approval.
+6. RELEASE-MANIFEST.json is a historical generated archive artifact until regenerated from the exact accepted tree using npm run release:manifest. Never resolve generated manifest conflicts by combining old hashes.
 
-## What the latest screenshots show
-
-- GitHub `main` visibly identifies itself as **VetConnect Pakistan Backend Phase 2**.
-- Supabase is Healthy, but its dashboard shows **No migrations** and **No backups** in the displayed migration/backup panels.
-- Vercel contains multiple projects tied to the same repository, including `vetconnect` and several `nextjs-boilerplate*` projects.
-
-Because of that state, **do not run Phase 3/4 SQL based only on filenames and do not push this package straight to `main`.**
-
-## Safe first actions
-
-1. Identify the single Vercel project that owns `www.vetconnect.com.pk`.
-2. Run `supabase/preflight/20260824_read_only_preflight.sql` in Supabase SQL Editor.
-3. Save the preflight results and current row counts.
-4. Create Git branch `vetconnect-consolidated-rc` from the current production/main baseline.
-5. Copy the **contents** of this folder into that branch. Do not commit the ZIP itself.
-6. Run local checks with Node.js 22+.
-7. Apply only database migrations proven missing by the preflight, in filename order, in Preview/staging first.
-8. Deploy the branch to Vercel Preview.
-9. Complete admin-role, moderation, mobile, SEO and editorial checks.
-10. Merge to `main` only after sign-off.
-
-## Essential documents
-
-- `docs/DEPLOYMENT-STATE-2026-08-24.md`
-- `docs/FINAL-RELEASE-RUNBOOK.md`
-- `docs/EDITORIAL-AND-ADMIN-ACCOUNTABILITY.md`
-- `docs/SEO-AND-INDEXING-RELEASE-CHECKLIST.md`
-- `docs/ROADMAP-GAP-MATRIX.md`
-- `docs/PHASE3-RELEASE-CHECKLIST.md`
-- `docs/PHASE4-RELEASE-CHECKLIST.md`
-
-## Audit commands
-
-```bash
-npm ci
-npm run audit
-npm test
-npm run lint
-npm run typecheck
-npm run build
-npm run release:gate
-npm run release:manifest
-```
-
-`RELEASE-MANIFEST.json` records SHA-256 hashes for the package files so the release contents can be audited before and after copying.
+The previous archive retains the original Word/Excel master plan and historical logs; those binary and historical attachments are not necessary runtime dependencies.

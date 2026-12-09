@@ -40,13 +40,13 @@ test('preference input validates amounts, limits and opt-in without inventing ex
  form.set('salary_min','100');form.set('salary_max','50');assert.throws(()=>parseCareerPreferences(form));
  assert.equal(cvReady({...cv,experience:''}),true);assert.equal(cvReady({...cv,skills:''}),false);
 });
-function workerFixture({preferences=base,listing=job,verified=true,approved=true,failLookup=false}={}){
+function workerFixture({preferences=base,listing=job,verified=true,approved=true,failLookup=false,staleAck=false}={}){
  const writes=[],sent=[];
  const rows=[{id:'q1',user_id:'user',job_id:'job',kind:'job_match',event_key:'job:job:user',claim_token:'lease',attempts:1}];
  const records={profiles:{account_status:'active',full_name:'Candidate'},career_cv_profiles:cv,candidate_preferences:preferences,jobs:listing,professional_profiles:{verification_status:approved?'approved':'pending'}};
  const db={rpc:async()=>({data:rows,error:null}),auth:{admin:{getUserById:async()=>({data:{user:{email:'verified@example.com',email_confirmed_at:verified?'2026-01-01':null}},error:null})}},from(table){
   let mutation;
-  const q={select(){return q;},eq(){return q;},maybeSingle:async()=>({data:records[table],error:failLookup?'temporary':null}),update(v){mutation=v;writes.push({table,values:v});return q;},upsert(v){writes.push({table,values:v});return Promise.resolve({error:null});},then(resolve,reject){return Promise.resolve({data:mutation??(table==='job_coverage_areas'?[]:null),error:null}).then(resolve,reject);}};return q;
+  const q={select(){return q;},eq(){return q;},maybeSingle:async()=>({data:mutation?(staleAck?null:{id:'q1'}):records[table],error:!mutation&&failLookup?'temporary':null}),update(v){mutation=v;writes.push({table,values:v});return q;},upsert(v){writes.push({table,values:v});return Promise.resolve({error:null});},then(resolve,reject){return Promise.resolve({data:mutation??(table==='job_coverage_areas'?[]:null),error:null}).then(resolve,reject);}};return q;
  }};
  const run=send=>processCareerAlerts(db,send??(async mail=>{sent.push(mail);return {accepted:true,providerId:'mail-1'};}),{baseUrl:'https://vetconnect.com.pk',adminEmail:'admin@example.com'});
  return {writes,sent,run};
@@ -90,4 +90,11 @@ test('searchable choice chips preserve approved labels with commas and do not ch
  assert.equal(parsed.email_alerts,false);
  form.set('preferred_cities','["Lahore",3]');
  assert.throws(()=>parseCareerPreferences(form),/Choose valid list items/);
+});
+
+test('lost career lease is not counted as accepted or retried',async()=>{
+ const f=workerFixture({staleAck:true});const r=await f.run();assert.equal(r.accepted,0);assert.equal(r.unacknowledged,1);assert.equal(r.retried,0);
+});
+test('provider success without a receipt remains retryable',async()=>{
+ const f=workerFixture();const r=await f.run(async()=>({accepted:true}));assert.equal(r.accepted,0);assert.equal(r.retried,1);
 });
