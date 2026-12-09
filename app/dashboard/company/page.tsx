@@ -1,4 +1,5 @@
 import "./company-workspace-tabs.css";
+import CompanyCatalogueTable from "@/app/components/CompanyCatalogueTable";
 import CompanyServiceOffers,{type ServiceOffer} from "@/app/components/CompanyServiceOffers";
 import CompanyEditorAssignments,{type EditorTask} from "@/app/components/CompanyEditorAssignments";
 import CompanyProfileSaveForm from "./CompanyProfileSaveForm";
@@ -504,33 +505,7 @@ export default async function CompanyDashboardPage({
                   <span id="company-products" className="section-kicker vc-review-target">MY PRODUCTS</span>
                   <h2>Approval status.</h2>
                 </div>
-                {productRows.length === 0 ? (
-                  <div className="empty-state"><p>No products submitted yet.</p></div>
-                ) : (
-                  <div className="management-list">
-                    {productRows.map((product) => (
-                      <article key={product.id}>
-                        <div>
-                          <span className={`status-pill status-${product.verification_status}`}>{product.verification_status}</span>
-                          <h3>{product.product_name}</h3>
-                          <p>{product.category}</p>
-                          {product.rejection_reason && <small>{product.rejection_reason}</small>}
-                        </div>
-                        <div className="management-links">
-                          <Link href={`/dashboard/company/products/${product.id}?company=${encodeURIComponent(workspace.company_id)}`}>Edit</Link>
-                          {product.verification_status === "approved" ? (
-                            <Link href={`/marketplace/${product.slug}`}>View listing</Link>
-                          ) : (
-                            <form action={deletePendingProductAction}><input type="hidden" name="company_id" value={workspace.company_id} />
-                              <input type="hidden" name="product_id" value={product.id} />
-                              <button className="text-button" type="submit">Remove</button>
-                            </form>
-                          )}
-                        </div>
-                      </article>
-                    ))}
-                  </div>
-                )}
+                <CompanyCatalogueTable rows={productRows} companyId={workspace.company_id} mode="company" extraActions={Object.fromEntries(productRows.filter(product=>product.verification_status!=="approved").map(product=>[product.id,<form key={product.id} action={deletePendingProductAction}><input type="hidden" name="company_id" value={workspace.company_id} /><input type="hidden" name="product_id" value={product.id}/><button className="text-button" type="submit">Remove</button></form>]))}/>
               </div>}
             </div>
           )}
