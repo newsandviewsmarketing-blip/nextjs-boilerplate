@@ -24,9 +24,9 @@ export default async function AdminCompanyPrintPage({
       .eq("company_id",id).order("sort_order") : Promise.resolve({data:[],error:null}),
     !includePrivate&&query.management!=="no"?supabase.from("public_company_leadership").select("id,full_name,designation,department,email,office_phone,mobile_phone").eq("company_id",id).order("sort_order"):Promise.resolve({data:[],error:null}),
     query.catalogue==="yes"?supabase.from("products").select("product_name,category").eq("company_id",id).eq("verification_status","approved").eq("is_published",true):Promise.resolve({data:[],error:null}),
-    query.catalogue==="yes"&&includePrivate?supabase.from("company_service_offers").select("name,category_label").eq("company_id",id).eq("status","approved"):Promise.resolve({data:[],error:null}),
+    query.catalogue==="yes"&&includePrivate?supabase.from("company_service_offers").select("name,category_label").eq("company_id",id).eq("status","reviewed"):Promise.resolve({data:[],error:null}),
   ]);
-  if(company.error||!company.data||presentation.error||contacts.error)notFound();
+  if(company.error||!company.data||presentation.error||contacts.error||leadership.error||products.error||services.error)notFound();
   return <div className="shell">
     <nav className="vc-company-print-controls vc-company-export-actions">
       <Link className="button button-secondary" href={"/admin/company-profile/"+id}>Back to admin company editor</Link>
@@ -36,7 +36,7 @@ export default async function AdminCompanyPrintPage({
         <input type="hidden" name="scope" value={includePrivate?"internal":"public"}/>
         <label>Management <select name="management" defaultValue={query.management||"yes"}><option value="yes">Include</option><option value="no">Exclude</option></select></label>
         <label>Official contacts <select name="contacts" defaultValue={query.contacts||"yes"}><option value="yes">Include</option><option value="no">Exclude</option></select></label>
-        <label>Catalogue <select name="catalogue" defaultValue={query.catalogue||"no"}><option value="no">Exclude</option><option value="yes">Include approved listings</option></select></label>
+        <label>Catalogue <select name="catalogue" defaultValue={query.catalogue||"no"}><option value="no">Exclude</option><option value="yes">Include published products / reviewed internal services</option></select></label>
         <button type="submit" className="button button-secondary">Apply export options</button>
       </form>
     </nav>
