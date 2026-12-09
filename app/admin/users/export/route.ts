@@ -4,7 +4,8 @@ import { hasAdminPermission } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 
 function csv(value: unknown) {
-  const text = String(value ?? "");
+  const raw = String(value ?? "");
+  const text = /^[\s\u0000-\u001f]*[=+@-]|^[\t\r\n]/.test(raw) ? "'" + raw : raw;
   return `"${text.replaceAll('"', '""')}"`;
 }
 
@@ -53,9 +54,9 @@ export async function GET(request: Request) {
     const { data, error } = await supabase
       .from("profiles")
       .select("id,email,full_name,phone,primary_role,account_status,province,district,tehsil,city,created_at")
-      .order("created_at", { ascending: false })
+      .order("created_at", { ascending: false }).order("id")
       .range(from, from + pageSize - 1);
-    if (error) return new NextResponse(error.message, { status: 500 });
+    if (error) return new NextResponse("Export data unavailable", { status: 500 });
     const page = (data ?? []) as ProfileExportRow[];
     profiles.push(...page);
     if (page.length < pageSize) break;
@@ -65,17 +66,24 @@ export async function GET(request: Request) {
   const { data: vets, error: vetsError } = await supabase
     .from("veterinarian_profiles")
     .select("user_id,pvmc_number,veterinary_sector,specialization,verification_status");
-  if (vetsError) return new NextResponse(vetsError.message, { status: 500 });
+  if (vetsError) return new NextResponse("Export data unavailable", { status: 500 });
 
   const vetMap = new Map<string, VetExportRow>();
   for (const row of (vets ?? []) as VetExportRow[]) vetMap.set(row.user_id, row);
 
+  const roleMap = new Map<string, string[]>();
+  for (let offset=0;;offset+=pageSize) {
+    const {data,error}=await supabase.from("user_roles").select("user_id,role").order("user_id").order("role").range(offset,offset+pageSize-1);
+    if(error) return new NextResponse("Export roles unavailable",{status:500});
+    for(const item of data??[]) roleMap.set(item.user_id,[...(roleMap.get(item.user_id)??[]),String(item.role)]);
+    if((data??[]).length<pageSize) break;
+  }
   const filtered = profiles.filter((profile) => {
     const vet = vetMap.get(profile.id);
     const haystack = `${profile.full_name} ${profile.email} ${profile.phone ?? ""} ${profile.city ?? ""} ${profile.tehsil ?? ""} ${profile.district ?? ""} ${profile.province ?? ""} ${profile.primary_role} ${vet?.pvmc_number ?? ""} ${vet?.veterinary_sector ?? ""} ${vet?.specialization ?? ""}`.toLowerCase();
     return (
       (!query || haystack.includes(query)) &&
-      (!role || profile.primary_role === role) &&
+      (!role || role === "all" || (roleMap.get(profile.id)??[]).includes(role)) &&
       (!province || profile.province === province) &&
       (!district || profile.district === district) &&
       (!sector || vet?.veterinary_sector === sector) &&
@@ -87,7 +95,8 @@ export async function GET(request: Request) {
     "Name",
     "Email",
     "Phone",
-    "Role",
+    "Primary navigation role",
+    "Assigned roles",
     "Account Status",
     "Province",
     "District",
@@ -107,6 +116,7 @@ export async function GET(request: Request) {
       profile.email,
       profile.phone,
       profile.primary_role,
+      (roleMap.get(profile.id)??[]).join("; "),
       profile.account_status,
       profile.province,
       profile.district,
@@ -124,6 +134,7 @@ export async function GET(request: Request) {
   return new NextResponse(bom + [header.map(csv).join(","), ...rows].join("\n"), {
     headers: {
       "content-type": "text/csv; charset=utf-8",
+      "cache-control": "private, no-store",
       "content-disposition": 'attachment; filename="vetconnect-users-directory.csv"',
     },
   });
