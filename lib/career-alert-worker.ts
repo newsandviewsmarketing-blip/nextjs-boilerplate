@@ -8,12 +8,13 @@ export type MailResult={accepted:boolean;providerId?:string};
 export async function processCareerAlerts(db:SupabaseClient,send:(mail:CareerMail)=>Promise<MailResult>,config:{baseUrl:string;adminEmail:string}){
  const {data:rows,error}=await db.rpc('claim_career_alerts',{p_limit:10});
  if(error)throw new Error('Career queue unavailable');
- const result={accepted:0,skipped:0,retried:0};
+ const result={accepted:0,skipped:0,retried:0,unacknowledged:0};
  for(const row of (rows??[]) as QueueRow[]){
   // Always reload consent, identity and job state immediately before sending.
   const finish=async(values:Record<string,unknown>)=>{
-   const {error:writeError}=await db.from('career_alert_outbox').update({...values,locked_until:null,claim_token:null}).eq('id',row.id).eq('claim_token',row.claim_token);
-   if(writeError)throw new Error('Career queue acknowledgement failed');
+   const {data:ack,error:writeError}=await db.from('career_alert_outbox').update({...values,locked_until:null,claim_token:null}).eq('id',row.id).eq('claim_token',row.claim_token).eq('status','processing').select('id').maybeSingle();
+   if(writeError||ack?.id!==row.id){result.unacknowledged++;return false;}
+   return true;
   };
   try{
    const [account,profile,cv]=await Promise.all([
@@ -24,7 +25,7 @@ export async function processCareerAlerts(db:SupabaseClient,send:(mail:CareerMai
    if(account.error||profile.error||cv.error)throw new Error('Career account lookup unavailable');
    const user=account.data.user;
    if(!user?.email_confirmed_at||!user.email||profile.data?.account_status!=='active'||!cvReady(cv.data)){
-    await finish({status:'skipped',last_error:'Account or CV is not eligible',...(row.attempts===1?{attempts:0,first_attempt_at:null}:{})});result.skipped++;continue;
+    if(await finish({status:'skipped',last_error:'Account or CV is not eligible',...(row.attempts===1?{attempts:0,first_attempt_at:null}:{})}))result.skipped++;continue;
    }
    let mail:CareerMail;
    if(row.kind==='job_match'){
@@ -39,7 +40,7 @@ export async function processCareerAlerts(db:SupabaseClient,send:(mail:CareerMai
     const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const match=pref.data?.email_alerts&&professional.data?.verification_status==='approved'&&job.data?
      matchCareerJob({...job.data,location_matches:(pref.data.preferred_cities??[]).some((city:string)=>matchesJobLocation({...job.data,coverage:coverage.data,coverage_areas:areas.data} as PublicJob,city))} as AlertJob,pref.data as CareerPreferences,cv.data??{},today):null;
-    if(!match||!job.data){await finish({status:'skipped',last_error:'No longer matches or alerts disabled',...(row.attempts===1?{attempts:0,first_attempt_at:null}:{})});result.skipped++;continue;}
+    if(!match||!job.data){if(await finish({status:'skipped',last_error:'No longer matches or alerts disabled',...(row.attempts===1?{attempts:0,first_attempt_at:null}:{})}))result.skipped++;continue;}
     const j=job.data;
     const {error:matchError}=await db.from('job_matches').upsert({job_id:j.id,candidate_user_id:row.user_id,match_score:match.score,explanation:match.explanation,calculated_at:new Date().toISOString()},{onConflict:'job_id,candidate_user_id'});
     if(matchError)throw new Error('Could not save match');
@@ -62,11 +63,10 @@ export async function processCareerAlerts(db:SupabaseClient,send:(mail:CareerMai
     };
    }
    const sent=await send(mail);
-   if(!sent.accepted)throw new Error('Email provider did not accept request');
-   await finish({status:'accepted',accepted_at:new Date().toISOString(),provider_id:sent.providerId??null,last_error:null});result.accepted++;
+   if(!sent.accepted||!sent.providerId?.trim())throw new Error('Email provider did not return an acceptance reference');
+   if(await finish({status:'accepted',accepted_at:new Date().toISOString(),provider_id:sent.providerId,last_error:null}))result.accepted++;
   }catch{
-   await finish({status:row.attempts>=8?'failed':'pending',available_at:new Date(Date.now()+Math.min(6*3600000,60000*2**row.attempts)).toISOString(),last_error:'Delivery or lookup failed; retry scheduled'});
-   result.retried++;
+   if(await finish({status:row.attempts>=8?'failed':'pending',available_at:new Date(Date.now()+Math.min(6*3600000,60000*2**row.attempts)).toISOString(),last_error:'Delivery or lookup failed; inspect queue state'}))result.retried++;
   }
  }
  return result;
