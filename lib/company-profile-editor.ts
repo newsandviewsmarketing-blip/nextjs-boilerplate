@@ -2,6 +2,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { companyBusinessNatures, parseCompanyBusinessBasics } from "./company-registration-segments";
 
 export type ManagementContact = {
+  id?: string;
+  is_active?: boolean;
+  is_public?: boolean;
+  public_email?: boolean;
+  public_office_phone?: boolean;
+  public_mobile_phone?: boolean;
   full_name: string;
   designation: string;
   department: string;
@@ -21,6 +27,9 @@ export type CompanyPresentation = {
   youtube_url: string;
   other_url: string;
   profile_tone: "navy" | "orange" | "slate";
+  brand_primary?: string;
+  brand_secondary?: string;
+  brand_font?: string;
 };
 
 const URL_FIELDS = ["facebook_url","instagram_url","linkedin_url","youtube_url","other_url"] as const;
@@ -59,16 +68,23 @@ export function companyPresentationFromForm(form: FormData): CompanyPresentation
     other_url: "",
     profile_tone: tone === "orange" || tone === "slate" ? tone : "navy",
   };
+  for (const key of ["brand_primary","brand_secondary"] as const) {
+    const value=field(form,key,7);
+    if(value && !/^#[0-9a-f]{6}$/i.test(value)) throw new Error("Invalid brand colour.");
+    if(value) result[key]=value;
+  }
+  const font=field(form,"brand_font",10);
+  if(font==="system"||font==="serif") result.brand_font=font;
   for (const name of URL_FIELDS) result[name] = safeWebsite(form,name) ?? "";
   return result;
 }
 
 export function companyContactsFromForm(form: FormData): ManagementContact[] {
   if (!form.has("private_contacts_json")) throw new Error("Management contacts were not submitted. Reload the company editor and retry without losing your existing records.");
-  const raw = field(form,"private_contacts_json",35000) || "[]";
+  const raw = field(form,"private_contacts_json",750000) || "[]";
   let parsed: unknown;
   try { parsed = JSON.parse(raw); } catch { throw new Error("Internal contacts could not be read."); }
-  if (!Array.isArray(parsed) || parsed.length > 30) throw new Error("You may add up to 30 internal contacts.");
+  if (!Array.isArray(parsed)) throw new Error("Invalid management records.");
   const contacts: ManagementContact[] = [];
   for (const item of parsed) {
     if (!item || typeof item !== "object" || Array.isArray(item)) throw new Error("Invalid internal contact.");
@@ -87,6 +103,13 @@ export function companyContactsFromForm(form: FormData): ManagementContact[] {
       continue;
     }
     if (contact.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) throw new Error("Enter a valid management contact email.");
+    if(row.id!==undefined && row.id!=="") {
+      if(typeof row.id!=="string"||!(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(row.id))) throw new Error("Invalid management ID.");
+      contact.id=row.id;
+    }
+    for(const key of ["is_active","is_public","public_email","public_office_phone","public_mobile_phone"] as const){
+      if(row[key]!==undefined){if(typeof row[key]!=="boolean") throw new Error("Invalid visibility setting.");contact[key]=row[key];}
+    }
     contacts.push(contact);
   }
   return contacts;
