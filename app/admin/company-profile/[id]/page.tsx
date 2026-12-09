@@ -51,7 +51,7 @@ export default async function AdminCompanyProfilePage({
   const businessBasics={business_type:company.data.business_type,company_types:details.company_types,company_business_basics:details.company_business_basics,industry_sectors:details.industry_sectors,...(saved&&typeof saved==="object"&&!Array.isArray(saved)?saved:{})};
   const assignmentAccess=await supabase.rpc("can_assign_company_editor",{p_company:id});
   const canAssign=assignmentAccess.data===true;
-  const assignments=canAssign?await supabase.from("company_editor_assignments").select("id,company_id,assignee_id,section,title,draft,status,review_note,updated_at").eq("company_id",id).order("updated_at",{ascending:false}).limit(100):null;
+  const assignments=canAssign?await supabase.from("company_editor_assignments").select("id,company_id,assignee_id,section,title,draft,status,review_note,updated_at,target_product_id,target_service_id").eq("company_id",id).order("updated_at",{ascending:false}).limit(100):null;
   const services=canAssign?await supabase.from("company_service_offers").select("id,name,category_label,description,coverage,status,review_note").eq("company_id",id).order("updated_at",{ascending:false}).limit(100):null;
   const canManageProducts=await getEffectiveAdminPermission(identity,"products.manage");
   const productQuery=supabase.from("products").select("id,slug,product_name,category,verification_status,is_published,rejection_reason").order("created_at",{ascending:false}).limit(100);
@@ -88,7 +88,7 @@ export default async function AdminCompanyProfilePage({
         </form>}
         {canManageProducts&&(products?.error?<p role="alert">Product catalogue unavailable.</p>:<div className="backend-form-card"><CompanyCatalogueTable rows={(products?.data??[]) as CatalogueRow[]} companyId={id} mode="admin"/></div>)}
         {canAssign&&(services?.error?<p role="alert">Services unavailable. Please retry.</p>:<CompanyServiceOffers companyId={id} rows={(services?.data??[]) as ServiceOffer[]} canReview/>)}
-        {canAssign&&(assignments?.error?<p role="alert">Assignments unavailable. Please retry.</p>:<CompanyEditorAssignments tasks={(assignments?.data??[]) as EditorTask[]} companyId={id} userId={identity.userId} canAssign/>)}
+        {canAssign&&(assignments?.error?<p role="alert">Assignments unavailable. Please retry.</p>:<CompanyEditorAssignments tasks={(assignments?.data??[]) as EditorTask[]} companyId={id} userId={identity.userId} canAssign products={(products?.data??[]).map(p=>({id:p.id,label:p.product_name}))} services={(services?.data??[]).map(s=>({id:s.id,label:s.name}))}/>)}
       </div>
     </div></section><SiteFooter/>
   </main>;
