@@ -6,9 +6,13 @@ const read=(path)=>readFileSync(path,"utf8");
 test("Registration selection renders category-specific forms without default veterinarian",()=>{
  const src=read("app/register/page.tsx");
  const fields=read("app/register/RegistrationDetails.tsx");
- assert.match(src,/selectedRole \? <form/);
+ assert.match(src,/\{selectedRole && <form/);
  assert.match(src,/RegistrationDetails role=\{selectedRole\}/);
- assert.match(src,/Select your registration category above/);
+ assert.match(src,/!selectedRole && !choosingProvider && <div/);
+ assert.match(src,/href="\/register\?role=user#registration"/);
+ assert.match(src,/href="\/register\?path=provider"/);
+ assert.match(src,/choosingProvider && <div/);
+ assert.match(src,/key !== "user" && key !== "candidate"/);
  for(const path of ["veterinarian","candidate","professional","company","laboratory"])
   assert.match(fields,new RegExp('role *=== *"'+path+'"'));
  assert.match(fields,/student_college_registration_number/);
@@ -118,7 +122,7 @@ test("Allied professional registration accepts the category qualification select
      assert.ok(gate.includes(name));
      assert.ok(persistence.includes('"'+name+'"'));
    }
-   assert.ok(read("app/register/page.tsx").includes("Registration and verification fee: PKR 0"));
+   assert.ok(!read("app/register/page.tsx").includes("Registration and verification fee: PKR 0"));
  });
 
 test("First registration migration declares the role variable and review status before policies need them", () => {
@@ -134,6 +138,7 @@ test("First registration migration declares the role variable and review status 
 async function registrationModules() {
  const ts=(await import("typescript")).default;
  const {runInNewContext}=await import("node:vm");
+ const crypto=await import("node:crypto");
  const cache=new Map();
  const load=(path)=>{
   if(cache.has(path))return cache.get(path);
@@ -141,6 +146,7 @@ async function registrationModules() {
   const compiled=ts.transpileModule(read(path),{compilerOptions:{module:ts.ModuleKind.CommonJS,
    target:ts.ScriptTarget.ES2022,esModuleInterop:true,resolveJsonModule:true}}).outputText;
   runInNewContext(compiled,{module:exported,exports:exported.exports,FormData,console,require:(name)=>{
+   if(name==="node:crypto")return crypto;
    if(name.startsWith("../public/data/") && name.endsWith(".json"))return JSON.parse(read(name.replace("../","")));
    if(name.startsWith("@/lib/"))return load(name.replace("@/","" )+".ts");
    throw new Error("Unexpected import: "+name);
@@ -208,7 +214,7 @@ test("Additional DVM qualifications retain paired institutions without granting 
  assert.equal(result.error,undefined);
  assert.equal(result.data.pvmc_number,undefined);
  assert.deepEqual(Array.from(result.data.additional_qualifications),["MPhil","DVM"]);
- assert.deepEqual(Array.from(result.data.additional_institutions),["UAF","University of Veterinary and Animal Sciences, Lahore"]);
+ assert.deepEqual(Array.from(result.data.additional_institutions),["University of Agriculture, Faisalabad","University of Veterinary and Animal Sciences, Lahore"]);
  form.delete("additional_qualification_index");form.append("additional_qualification_index","0");
  assert.equal(validate(form,"professional","").error,undefined);
 });
@@ -225,8 +231,9 @@ test("Invalid additional degree submissions cannot bypass bounds or institution 
 });
 test("Veterinarian persistence retains DVM, additional degrees and private details",async()=>{
  const {persist}=await registrationModules();
- let saved,vet;
- const db={from(table){
+ let saved,vet,education;
+ const db={auth:{getUser:async()=>({data:{user:{id:"owner"}},error:null})},from(table){
+  if(table==="professional_education")return {select:()=>({eq:async()=>({data:[],error:null})}),upsert:async(rows)=>{education=rows;return {error:null};}};
   if(table==="profiles")return {select:()=>({eq:()=>({maybeSingle:async()=>({data:{primary_role:"veterinarian"}})})}),update:()=>({eq:async()=>({})})};
   if(table==="registration_profile_details")return {select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})}),upsert:async(row)=>{saved=row;return {};}};
   if(table==="master_data_items")return {select:()=>({in:()=>({eq:async()=>({data:[{id:"sector-dairy",category:"veterinary_sector",label:"Dairy / Cattle"}],error:null})})})};
@@ -238,11 +245,14 @@ test("Veterinarian persistence retains DVM, additional degrees and private detai
  assert.equal(issue,null);
  assert.match(vet.qualifications,/DVM.*MPhil.*PhD/);
  assert.deepEqual(Array.from(saved.category_details.additional_institutions),["UAF","UVAS"]);
+ assert.deepEqual(Array.from(education, row=>row.institution),["University of Agriculture, Faisalabad","University of Agriculture, Faisalabad","University of Veterinary and Animal Sciences, Lahore"]);
+ assert.ok(education.every(row=>row.professional_user_id==="owner"&&row.visibility==="owner_only"));
 });
 
 function veterinarianDraftDb(existingDetails) {
  const writes=[];
- const db={from(table){
+ const db={auth:{getUser:async()=>({data:{user:{id:"owner"}},error:null})},from(table){
+  if(table==="professional_education")return {select:()=>({eq:async()=>({data:[],error:null})}),upsert:async()=>({error:null})};
   if(table==="profiles")return {select:()=>({eq:()=>({maybeSingle:async()=>({data:{primary_role:"veterinarian"}})})}),update:()=>({eq:async()=>({})})};
   if(table==="registration_profile_details")return {
    select:()=>({eq:()=>({maybeSingle:async()=>({data:existingDetails?{category_details:existingDetails}:null})})}),
@@ -385,8 +395,8 @@ test("Pending-number veterinarian drafts cannot invoke final submission",async()
  const {runInNewContext}=await import("node:vm");
  let rpcCalled=false,persistCalled=false;
  const draft={pvmc_number_pending:"true",pvmc_number:""};
- const db={auth:{getUser:async()=>({data:{user:{id:"owner",user_metadata:draft}}})},from(table){
-  const row=table==="profiles"?{primary_role:"veterinarian"}:table==="registration_completion_gate"?
+ const db={auth:{getUser:async()=>({data:{user:{id:"owner",email_confirmed_at:"2026-12-09T00:00:00Z",user_metadata:draft}}})},from(table){
+  const row=table==="profiles"?{primary_role:"veterinarian",account_status:"active"}:table==="registration_completion_gate"?
    {review_status:"pending",completed_at:null,cnic_number:"1234512345671"}:{category_details:draft};
   return {select:()=>({eq:()=>({maybeSingle:async()=>({data:row})})})};
  },rpc:async()=>{rpcCalled=true;return {};}};
@@ -397,7 +407,7 @@ test("Pending-number veterinarian drafts cannot invoke final submission",async()
   if(name==="next/cache")return {revalidatePath:()=>{}};
   if(name==="@/lib/supabase/server")return {createClient:async()=>db};
   if(name==="@/lib/registration-persistence")return {registrationDraftMetadata:(meta,saved)=>({...meta,...saved}),persistRegisteredCategoryDetails:async()=>{persistCalled=true;return null;}};
-  if(name==="@/lib/registration-evidence"||name==="@/lib/registration-notifications")return {};
+  if(name==="@/lib/registration-evidence"||name==="@/lib/registration-notifications"||name==="@/lib/registration-categories")return {};
   throw new Error("Unexpected import "+name);
  }});
  await assert.rejects(()=>exported.exports.completeRegistrationAction(),/Add%20your%20PVMC%20number/);
@@ -424,13 +434,123 @@ test("registration evidence follows one veterinarian-only PVMC policy without re
 
 
 test("Company classification is wired through registration validation and private persistence",()=>{
- const fields=read("app/register/RegistrationDetails.tsx");
- const component=read("app/components/CompanyClassificationFields.tsx");
+ const fields=read("app/register/page.tsx");
+ const component=read("app/register/CompanyRegistrationWizard.tsx");
  const gate=read("lib/registration-categories.ts");
  const persist=read("lib/registration-persistence.ts");
- assert.ok(fields.includes("<CompanyClassificationFields/>"));
- assert.ok(component.includes('name="company_classification"'));
+ assert.ok(fields.includes("<CompanyRegistrationWizard"));
+ assert.ok(component.includes('name="company_business_basics"'));
+ assert.ok(gate.includes("parseRegistrationSegments(segmentRaw)"));
+ assert.ok(persist.includes("categoryDetails.company_segments = JSON.stringify(segments)"));
  assert.ok(gate.includes("parseCompanyClassification(classificationRaw)"));
  assert.ok(persist.includes("parseCompanyClassification(raw)"));
  assert.ok(persist.includes("categoryDetails.industry_sectors=classification.map(row=>row.sector)"));
+});
+
+
+test("Veterinary service choice remains explicit, private, and veterinarian-only",async()=>{
+ const {validate,persist}=await registrationModules();
+ const validVet=()=>registrationForm({qualifications_choice:"DVM",pvmc_number:"12345",pvmc_declaration:"true",practice_areas:"Dairy / Cattle"});
+ const key="offer_veterinary_services";
+ const legacy=validate(validVet(),"veterinarian","");
+ assert.equal(legacy.error,undefined);
+ assert.equal(Object.hasOwn(legacy.data,key),false);
+ for(const [selection,expected] of [["yes",true],["no",false]]){
+  const form=validVet();form.set(key,selection);
+  const parsed=validate(form,"veterinarian","");
+  assert.equal(parsed.error,undefined);
+  assert.equal(parsed.data[key],expected);
+  const {db,writes}=veterinarianDraftDb();
+  assert.equal(await persist(db,"owner",{...veterinarianMetadata,[key]:parsed.data[key]}),null);
+  assert.equal(writes[0].category_details[key],expected);
+ }
+ const malformed=validVet();malformed.set(key,"true");
+ assert.match(validate(malformed,"veterinarian","").error,/choose yes or no/i);
+ const duplicate=validVet();duplicate.append(key,"yes");duplicate.append(key,"no");
+ assert.match(validate(duplicate,"veterinarian","").error,/choose yes or no/i);
+ const allied=registrationForm({[key]:"yes"});
+ assert.equal(Object.hasOwn(validate(allied,"professional","").data,key),false);
+ const {db,writes}=veterinarianDraftDb({[key]:false});
+ assert.equal(await persist(db,"owner",{...veterinarianMetadata,[key]:true}),null);
+ assert.equal(writes[0].category_details[key],false);
+});
+
+test("PVMC number is required for the veterinarian track, not a professional or candidate degree", () => {
+ const form=read("app/register/RegistrationDetails.tsx");
+ const complete=read("app/register/complete/actions.ts");
+ const consult=read("app/dashboard/consultation/actions.ts");
+ assert.match(form,/const needsPvmc = practitioner;/);
+ assert.match(form,/<AcademicQualifications practitioner id="vet-degree"/);
+ assert.match(form,/<AcademicQualifications id="allied-qualification"/);
+ assert.match(complete,/role==="veterinarian" && !String\(metadata\.pvmc_number/);
+ assert.match(consult,/data\?\.pvmc_number\?\.trim\(\)/);
+});
+
+test("Customer appointments and calendar are scoped to the signed-in requester",()=>{
+ const workspace=read("app/dashboard/customer/page.tsx");
+ const appointments=read("app/dashboard/appointments/page.tsx");
+ const actions=read("app/dashboard/appointments/actions.ts");
+ assert.match(workspace,/account_status !== "active"/);
+ assert.match(workspace,/appointments\?view=customer/);
+ assert.match(appointments,/customerView \? query\.eq\("requester_id", identity\.userId\) : query/);
+ assert.match(appointments,/appointmentQuery\(\)\.order/);
+ assert.match(appointments,/appointmentQuery\(\)\.gte/);
+ assert.match(appointments,/!customerView && a\.veterinarian_user_id === identity\.userId/);
+ assert.match(actions,/customerView && action !== "cancel"/);
+});
+
+test("company offerings retain their specific sector, subsector and activities", async () => {
+  const { parseRegistrationSegments } = await import("../lib/company-registration-segments.ts");
+  const poultry = {sector:"Poultry",subsector:"General Poultry",kind:"Product",offering:"Feed Enzymes",roles:["Importer","Distributor"],breed:"",coverage:""};
+  const dairy = {sector:"Dairy",subsector:"Dairy Cattle",kind:"Service",offering:"IVF",roles:["Service Provider"],breed:"Jersey",coverage:"Punjab"};
+  assert.deepEqual(parseRegistrationSegments(JSON.stringify([poultry,dairy])),[poultry,dairy]);
+  assert.equal(parseRegistrationSegments(JSON.stringify([poultry,{...poultry,roles:["Exporter"]}])),null);
+  assert.equal(parseRegistrationSegments(JSON.stringify([{...dairy,roles:["Importer"]}])),null);
+});
+
+test("company registration accepts ordered sectors and subsectors without optional offerings", async () => {
+  const {validate} = await registrationModules();
+  const selection = [{sector:"Dairy",subsectors:["Dairy Cattle"]},{sector:"Poultry",subsectors:["Broiler"]}];
+  const form = registrationForm();
+  form.set("organization_name","Example Company");
+  form.set("company_sector_selection",JSON.stringify(selection));
+  const result = validate(form,"company","");
+  assert.equal(result.error,undefined);
+  assert.deepEqual(JSON.parse(result.data.company_sector_selection),selection);
+  assert.deepEqual(Array.from(result.data.industry_sectors),["Dairy","Poultry"]);
+  assert.equal(result.data.company_segments,undefined);
+  form.set("company_segments",JSON.stringify([{sector:"Dairy",subsector:"Dairy Buffalo",kind:"Product",offering:"Semen",roles:["Importer"],breed:"",coverage:""}]));
+  assert.ok(validate(form,"company","").error);
+});
+
+
+test("company registration accepts basic business types and ordered sectors without subsectors", async () => {
+  const {validate} = await registrationModules();
+  const form = registrationForm();
+  form.set("organization_name", "Example Animal Health");
+  form.append("company_types", "Manufacturer");
+  form.append("company_types", "Distributor");
+  const basics = [
+    {sector:"Poultry", categories:["Feed Additives", "Vaccines"]},
+    {sector:"Dairy", categories:["Feed Additives", "Veterinary Treatment"]},
+    {sector:"Livestock", categories:[]},
+  ];
+  form.set("company_business_basics", JSON.stringify(basics));
+  const result = validate(form,"company","");
+  assert.equal(result.error, undefined);
+  assert.deepEqual(Array.from(result.data.industry_sectors), ["Poultry", "Dairy", "Livestock"]);
+  assert.deepEqual(Array.from(result.data.company_types), ["Manufacturer", "Distributor"]);
+  assert.deepEqual(JSON.parse(result.data.company_business_basics), basics);
+  basics[0].categories.push("Invalid category");
+  form.set("company_business_basics", JSON.stringify(basics));
+  assert.ok(validate(form,"company","").error);
+});
+
+test("approved dynamic city is accepted only through trusted server validation",async()=>{
+ const {validate,locations}=await registrationModules();
+ const form=registrationForm({city:"Example approved locality",province:"Punjab"});
+ assert.ok(validate(form,"professional","").error);
+ assert.equal(validate(form,"professional","",true).error,undefined);
+ assert.equal(locations.masterCityMatches("Example approved locality","Punjab",{label:"Example approved locality",metadata:{province:"Punjab"}}),true);
+ assert.equal(locations.masterCityMatches("Example approved locality","Sindh",{label:"Example approved locality",metadata:{province:"Punjab"}}),false);
 });

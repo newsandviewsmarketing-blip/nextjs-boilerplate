@@ -10,8 +10,12 @@ type WeeklyHours={day_of_week:number;is_open:boolean;opens_at:string|null;closes
 type AppointmentException={id:string;exception_date:string;is_closed:boolean;opens_at:string|null;closes_at:string|null;reason:string|null};
 export default async function ConsultationPage({searchParams}:{searchParams:Promise<{saved?:string;schedule?:string;exception?:string;error?:string}>}) {
   const identity=await getCurrentIdentity(); if(!identity)redirect("/login?next=/dashboard/consultation");
-  if(identity.profile?.account_status!=="active")redirect("/dashboard");
-  const db=await createClient(); const {data:vet,error:vetError}=await db.from("public_veterinarians").select("user_id").eq("user_id",identity.userId).maybeSingle();
+  if(identity.profile?.account_status!=="active" || !identity.roles.includes("veterinarian"))redirect("/dashboard");
+  const db=await createClient();
+  const intent=await db.rpc("get_my_vet_practice_intent");
+  if(intent.error || intent.data!==true) redirect("/dashboard/veterinary-services");
+  const {data:credential,error:vetError}=await db.from("veterinarian_profiles").select("user_id,pvmc_number").eq("user_id",identity.userId).eq("verification_status","approved").eq("pvmc_verification_status","approved").maybeSingle();
+  const vet = credential?.pvmc_number?.trim() ? credential : null;
   const params=await searchParams;
   const {data:p,error}=vet&&!vetError?await db.from("consultation_preferences").select("enabled,availability,audio,video,appointment,fee_pkr").eq("user_id",identity.userId).maybeSingle():{data:null,error:null};
   const [{data:hours},{data:exceptions}]=vet&&!vetError?await Promise.all([
@@ -21,7 +25,7 @@ export default async function ConsultationPage({searchParams}:{searchParams:Prom
   const weekly=new Map<number,WeeklyHours>(((hours??[]) as WeeklyHours[]).map(row=>[row.day_of_week,row]));
   const dateExceptions=(exceptions??[]) as AppointmentException[];
   return <main className="section"><div className="shell"><Link href="/dashboard">Back to workspace</Link><h1>Consultation and appointment settings</h1>
-  {(!vet||vetError)?<p>Consultation settings require an active, approved and PVMC-verified public veterinarian profile.</p>:error?<p>Consultation settings are unavailable. Contact administration.</p>:<section className="backend-form-card">
+  {(!vet||vetError)?<p>Consultation settings require an active, approved and PVMC-verified veterinarian profile.</p>:error?<p>Consultation settings are unavailable. Contact administration.</p>:<section className="backend-form-card">
   {params.saved==="1"&&<p role="status">Settings saved.</p>}{params.schedule==="saved"&&<p role="status">Weekly appointment hours saved.</p>}{params.exception&&<p role="status">Date exception updated.</p>}{params.error&&<p role="alert">Could not save: {params.error}</p>}
   <form action={saveConsultation} className="backend-form"><label><input type="checkbox" name="enabled" defaultChecked={p?.enabled??false}/> Enable consultation profile</label>
   <label>Availability<select name="availability" defaultValue={p?.availability??"offline"}><option value="available">Available</option><option value="busy">Busy</option><option value="offline">Offline</option><option value="appointment">By appointment only</option></select></label>

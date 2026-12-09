@@ -1,3 +1,4 @@
+import { companyBusinessNatures, parseCompanyBusinessBasics, parseRegistrationSegments, parseRegistrationSectorSelection } from "@/lib/company-registration-segments";
 import {parseCompanyClassification} from "@/lib/company-classification";
 import {registrationInstitution} from "@/lib/registration-institutions";
 import { isPakistanLocation, isPakistanLocationInProvince, PAKISTAN_PROVINCES } from "@/lib/pakistan-locations";
@@ -35,9 +36,9 @@ export const STUDENT_PROGRAMS_BY_TRACK = {
 const field=(form:FormData,key:string)=>String(form.get(key)??"").trim();
 const clean=(v:string,size=180)=>v.length<=size && !/[<>\u0000-\u001f]/.test(v);
 const values=(form:FormData,key:string)=>[...new Set(form.getAll(key).map(String).map(x=>x.trim()).filter(Boolean))];
-export type RegistrationExtraResult={error?:string;data:Record<string,string|string[]>};
-export function registrationExtraFields(form:FormData,role:string,intent:string):RegistrationExtraResult {
-  const data:Record<string,string|string[]>={};
+export type RegistrationExtraResult={error?:string;data:Record<string,string|string[]|boolean>};
+export function registrationExtraFields(form:FormData,role:string,intent:string, approvedCity=false):RegistrationExtraResult {
+  const data:RegistrationExtraResult["data"]={};
   const capture=(key:string,size=180)=>{const v=field(form,key);if(!clean(v,size))return false;if(v)data[key]=v;return true;};
   const required=(key:string,size=180)=>capture(key,size)&&Boolean(field(form,key));
   const qualification=(key:string,options:readonly string[])=>{
@@ -76,9 +77,9 @@ export function registrationExtraFields(form:FormData,role:string,intent:string)
     if (years) data.experience_years = years;
   }
   const city=field(form,"city");
-  if(!isPakistanLocation(city))return {error:"Choose your city or town from the Pakistan locations list.",data:{}};
+  if(!approvedCity&&!isPakistanLocation(city))return {error:"Choose your city or town from the Pakistan locations list.",data:{}};
   const province=field(form,"province");
-  if (!PAKISTAN_PROVINCES.includes(province) || !isPakistanLocationInProvince(city, province))
+  if (!PAKISTAN_PROVINCES.includes(province) || (!approvedCity&&!isPakistanLocationInProvince(city, province)))
     return {error:"Select a province / territory and a city belonging to that province.",data:{}};
   data.city=city;
   data.province=province;
@@ -107,6 +108,14 @@ export function registrationExtraFields(form:FormData,role:string,intent:string)
     if(role==="company" && number){if(number.length>70 || !/^[a-z0-9\s/\\_.-]+$/i.test(number))return {error:"Enter a valid responsible veterinarian PVMC number.",data:{}};data.pvmc_number=number;}
   }
   if(role==="veterinarian") {
+    const serviceChoices=form.getAll("offer_veterinary_services");
+    // Older clients and assisted-entry forms do not send this optional preference.
+    if(serviceChoices.length){
+      const [choice]=serviceChoices;
+      if(serviceChoices.length!==1||(choice!=="yes"&&choice!=="no"))
+        return {error:"Choose Yes or No for whether you want to offer public veterinary services.",data:{}};
+      data.offer_veterinary_services=choice==="yes";
+    }
     if(!pvmcDetails())return {error:"Registered veterinarians must provide their PVMC practitioner number or mark it as not yet available to save a draft.",data:{}};
     if(!qualification("qualifications",VETERINARY_QUALIFICATIONS))return {error:"Select a listed veterinary qualification or specify another qualification for administrator review.",data:{}};
     const qual=String(data.qualifications);
@@ -159,6 +168,30 @@ export function registrationExtraFields(form:FormData,role:string,intent:string)
   }else if(role==="company"){
     if(!required("organization_name",180))return {error:"Company name is required.",data:{}};
     if(!capture("company_registration_number",180))return {error:"Invalid registration / NTN number.",data:{}};
+    const basicsRaw = field(form, "company_business_basics");
+    if (basicsRaw) {
+      const basics = parseCompanyBusinessBasics(basicsRaw);
+      const types = [...new Set(values(form, "company_types"))];
+      if (!basics || !types.length || types.some(type => !(companyBusinessNatures as readonly string[]).includes(type)))
+        return {error:"Check your business types and sectors.",data:{}};
+      return {data:{...data, company_business_basics:JSON.stringify(basics), company_type:types[0],
+        company_types:types, industry_sector:basics[0].sector, industry_sectors:basics.map(row=>row.sector)}};
+    }
+    const selectionRaw=field(form,"company_sector_selection");
+    const segmentRaw=field(form,"company_segments");
+    if(selectionRaw || segmentRaw){
+      const selection=selectionRaw ? parseRegistrationSectorSelection(selectionRaw) : null;
+      const segments=segmentRaw ? parseRegistrationSegments(segmentRaw) : null;
+      if((selectionRaw && !selection) || (segmentRaw && !segments) || (!selection && !segments) ||
+         (selection && segments?.some(row=>!selection.some(item=>item.sector===row.sector && item.subsectors.includes(row.subsector)))))
+        return {error:"Check the selected sectors, subsectors and any products or services.",data:{}};
+      const sectors=[...new Set((selection ?? segments ?? []).map(row=>row.sector))];
+      const roles=[...new Set(segments?.flatMap(row=>row.roles) ?? [])].slice(0,17);
+      const companyTypes=roles.length ? roles : ["Company"];
+      return {data:{...data,...(selection ? {company_sector_selection:JSON.stringify(selection)} : {}),
+        ...(segments ? {company_segments:JSON.stringify(segments)} : {}),company_type:companyTypes[0],
+        company_types:companyTypes,industry_sector:sectors[0],industry_sectors:sectors}};
+    }
     const types=values(form,"company_types");
     if(!types.length||types.length>17||types.some(x=>!clean(x,100)))
       return {error:"Choose between 1 and 17 valid company activities.",data:{}};

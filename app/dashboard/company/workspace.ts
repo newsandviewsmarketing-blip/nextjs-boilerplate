@@ -13,7 +13,7 @@ export type CompanyPermission =
 
 export type CompanyWorkspace = {
   company_id: string;
-  legacy_company_user_id: string;
+  legacy_company_user_id: string | null;
   canonical_name: string;
   company_verification_status: string;
   member_role: string;
@@ -55,7 +55,7 @@ export async function getCurrentCompanyWorkspace(requestedCompanyId?: string) {
   // Company membership RPC and target RLS remain the source of authority.
   const workspaces = (data ?? []) as CompanyWorkspace[];
   if (workspaces.length === 0) {
-    redirect("/dashboard?error=No%20approved%20company%20workspace%20is%20assigned.");
+    redirect("/dashboard/company/access");
   }
   if (workspaces.length > 1 && !requestedCompanyId) {
     redirect("/dashboard/company/select");

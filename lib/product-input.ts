@@ -25,7 +25,7 @@ export function isUuid(value: string) {
 export function readProductInput(formData: FormData) {
   const productName = formField(formData, "product_name");
   const category = formField(formData, "category");
-  const companyUserId = formField(formData, "company_user_id");
+  const companyId = formField(formData, "company_id");
   const imageUrl = formField(formData, "image_url");
 
   if (!productName || !category) {
@@ -38,7 +38,7 @@ export function readProductInput(formData: FormData) {
   const sectors = commaList(formData, "sectors");
   return {
     error: null,
-    companyUserId,
+    companyId,
     regulatoryNumber: formField(formData, "regulatory_number"),
     data: {
       product_name: productName,
@@ -57,6 +57,14 @@ export function readProductInput(formData: FormData) {
       composition: formField(formData, "composition") || null,
       strength: formField(formData, "strength") || null,
       dosage_form: formField(formData, "dosage_form") || null,
+      ...(formData.has("presentation") ? { presentation: formField(formData, "presentation") || null } : {}),
+      ...(formData.has("packaging_type") ? { packaging_type: formField(formData, "packaging_type") || null } : {}),
+      ...(formData.has("pack_size_value") ? { pack_size_value: formField(formData, "pack_size_value") || null } : {}),
+      ...(formData.has("pack_size_unit") ? { pack_size_unit: formField(formData, "pack_size_unit") || null } : {}),
+      ...(formData.has("vaccine_type") ? { vaccine_type: formField(formData, "vaccine_type") || null } : {}),
+      ...(formData.has("concentration_value") ? { concentration_value: formField(formData, "concentration_value") || null } : {}),
+      ...(formData.has("concentration_unit") ? { concentration_unit: formField(formData, "concentration_unit") || null } : {}),
+      ...(formData.has("administration_route") ? { administration_route: formField(formData, "administration_route") || null } : {}),
       pack_sizes: commaList(formData, "pack_sizes"),
       indications: formField(formData, "indications") || null,
       precautions: formField(formData, "precautions") || null,

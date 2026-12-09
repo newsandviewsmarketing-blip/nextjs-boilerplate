@@ -1,10 +1,9 @@
 "use client";
-import CompanyClassificationFields from "@/app/components/CompanyClassificationFields";
 import AwardingInstitutionField from "./AwardingInstitutionField";
 import { useRef, useState } from "react";
 import { PRACTICE_AREAS, SPECIALIZATIONS, PROFESSIONAL_CATEGORIES, VETERINARY_QUALIFICATIONS, ACADEMIC_QUALIFICATIONS, STUDENT_PROGRAMS_BY_TRACK } from "@/lib/registration-categories";
-import { hasDocumentedVeterinaryQualification } from "@/lib/veterinary-verification";
-import { PAKISTAN_LOCATION_OPTIONS, PAKISTAN_PROVINCES } from "@/lib/pakistan-locations";
+import { useMasterCities } from "../components/useMasterCities";
+import { PAKISTAN_LOCATION_OPTIONS, PAKISTAN_PROVINCES, provinceReferenceKey } from "@/lib/pakistan-locations";
 
 function visibleLocations(query: string) {
   const term = query.trim().toLowerCase();
@@ -25,7 +24,9 @@ export function PakistanCityField({ id, name, label, required = false, singleInp
   const [query, setQuery] = useState("");
   const [value, setValue] = useState("");
   const term = query.trim().toLowerCase();
-  const choices = PAKISTAN_LOCATION_OPTIONS.filter(option => option.province === province &&
+  const masterCities=useMasterCities(singleInput);
+  const options=[...PAKISTAN_LOCATION_OPTIONS,...masterCities.filter(row=>typeof row.metadata?.province==="string"&&provinceReferenceKey(row.metadata.province)===provinceReferenceKey(province)&&!PAKISTAN_LOCATION_OPTIONS.some(option=>option.province===province&&option.value.toLowerCase()===row.label.toLowerCase())).map(row=>({value:row.label,label:row.label+" — "+province,province}))];
+  const choices = options.filter(option => option.province === province &&
     (option.value === value || !term || option.label.toLowerCase().includes(term)));
 
   return <>
@@ -45,7 +46,7 @@ export function PakistanCityField({ id, name, label, required = false, singleInp
           placeholder={province ? "Type and select city / town" : "Choose province first"}
           onChange={event => setValue(event.target.value)}/>
         <datalist id={id + "-locations"}>
-          {PAKISTAN_LOCATION_OPTIONS.filter(option => option.province === province)
+          {options.filter(option => option.province === province)
             .map(option => <option value={option.value} label={option.label} key={option.label}/>)}
         </datalist>
         <small>Choose a listed locality. Changing province clears your city.</small>
@@ -84,18 +85,7 @@ function QualificationField({ id, name, label, options, onChange }: {
 }
 
 
-const COMPANY_ACTIVITIES = [
-  "Veterinary Pharmaceuticals", "Veterinary Medicines", "Vaccines / Biologicals",
-  "Feed Manufacturing", "Feed Additives", "Animal Nutrition", "Poultry",
-  "Livestock / Dairy", "Aquaculture / Fisheries", "Pet Products / Services",
-  "Diagnostics / Laboratory", "Veterinary Equipment", "Distribution / Retail",
-  "Farm / Producer", "Research / Education", "Recruitment / HR",
-] as const;
-
 function CompanyRegistrationFields() {
-  const [selected,setSelected] = useState<string[]>([]);
-  const [custom,setCustom] = useState("");
-  const activities = [...selected, ...(custom.trim() ? [custom.trim()] : [])];
   return <>
     <div><label htmlFor="company-name">Registered company name *</label>
       <input id="company-name" name="organization_name" required maxLength={180}
@@ -103,27 +93,6 @@ function CompanyRegistrationFields() {
     <div><label htmlFor="company-reg">Registration / NTN number (optional)</label>
       <input id="company-reg" name="company_registration_number" maxLength={180}
         placeholder="Official registration or NTN"/></div>
-    <fieldset className="form-span-2 vc-company-activities">
-      <legend>Company business activities *</legend>
-      <p className="form-help">Select all relevant activities. Your company can later manage jobs, products and services from one account.</p>
-      <div className="service-checkbox-grid">
-        {COMPANY_ACTIVITIES.map(activity => <label className="checkbox-line" key={activity}>
-          <input type="checkbox" checked={selected.includes(activity)}
-            onChange={event=>setSelected(current=>event.target.checked
-              ? [...current,activity] : current.filter(item=>item!==activity))}/>
-          {activity}
-        </label>)}
-      </div>
-      <label htmlFor="company-activity-other">Other business activity (optional)</label>
-      <input id="company-activity-other" maxLength={100} value={custom}
-        onChange={event=>setCustom(event.target.value)} placeholder="Specify another activity"/>
-      <input type="hidden" name="company_type" value={activities[0] ?? ""}/>
-      <input type="hidden" name="industry_sector" value={activities[0] ?? ""}/>
-      {activities.map(activity=><input type="hidden" name="company_types" value={activity} key={"type-"+activity}/>)}
-      {activities.map(activity=><input type="hidden" name="industry_sectors" value={activity} key={"sector-"+activity}/>)}
-      <small>At least one activity is required. Management contacts are added after registration.</small>
-    </fieldset>
-    <CompanyClassificationFields/>
   </>;
 }
 
@@ -134,7 +103,7 @@ export function AcademicQualifications({ id, name, label, options, practitioner 
   const [degrees, setDegrees] = useState<Array<{ id: number; title: string }>>([]);
   const [pvmcPending,setPvmcPending] = useState(false);
   const nextId = useRef(0);
-  const needsPvmc = practitioner || [...(completed ? [primary] : []), ...degrees.map(item => item.title)].some(hasDocumentedVeterinaryQualification);
+  const needsPvmc = practitioner;
   return <fieldset className="form-span-2 vc-education">
     <legend>Education & qualifications</legend>
     <p className="form-help">{completed ? "Start with your first / foundational degree, then add later qualifications in order." : "Choose your current study program. You may add completed degrees below."}</p>
@@ -160,7 +129,7 @@ export function AcademicQualifications({ id, name, label, options, practitioner 
       <label className="checkbox-line"><input type="checkbox" name="pvmc_number_pending" value="true"
         checked={pvmcPending} onChange={event=>setPvmcPending(event.target.checked)} />PVMC number not yet available</label>
       {practitioner && !pvmcPending && <label className="checkbox-line form-span-2"><input type="checkbox" name="pvmc_declaration" value="true" required />I declare that my PVMC registration details are accurate and authorize independent verification. My registration remains unverified until reviewed.</label>}
-      <small className="form-span-2">{pvmcPending ? "You may save your education as a draft. Practitioner verification requires a PVMC number and supporting evidence." : "A degree or university selection does not automatically verify practice rights."}</small>
+      <small className="form-span-2">{pvmcPending ? "You may save your education as a draft. Practitioner verification requires a PVMC number and supporting evidence." : "A PVMC number is required to complete veterinarian registration. Clinical services also require verification and separate publication approval."}</small>
     </div>}
   </fieldset>;
 }
@@ -217,6 +186,14 @@ export default function RegistrationDetails({ role, clinic = false }: { role: st
   if (role === "veterinarian") return <>
     <ExperienceFields />
     <AcademicQualifications practitioner id="vet-degree" name="qualifications" label="Veterinary qualification *" options={VETERINARY_QUALIFICATIONS} />
+    <fieldset className="form-span-2 service-selector-fieldset" aria-describedby="veterinary-service-choice-help">
+      <legend>Do you want to offer veterinary services to the public? *</legend>
+      <div className="service-checkbox-grid">
+        <label className="checkbox-line"><input type="radio" name="offer_veterinary_services" value="yes" required />Yes, I want to set up public veterinary services.</label>
+        <label className="checkbox-line"><input type="radio" name="offer_veterinary_services" value="no" required />No, I only want a professional profile for now.</label>
+      </div>
+      <p id="veterinary-service-choice-help" className="form-help">This is a preference, not an approval. A PVMC number is required on the veterinarian track even if you do not offer services. Use Industry Professional for a non-clinical profile without a PVMC requirement. You can change your service preference later.</p>
+    </fieldset>
     <fieldset className="form-span-2 service-selector-fieldset"><legend>Practice areas / animal sectors * (select several)</legend><div className="service-checkbox-grid">{PRACTICE_AREAS.map(x => <label className="checkbox-line" key={x}><input type="checkbox" name="practice_areas" value={x} />{x}</label>)}</div></fieldset>
     <fieldset className="form-span-2 service-selector-fieldset"><legend>Specializations (select several)</legend><div className="service-checkbox-grid">{SPECIALIZATIONS.map(x => <label className="checkbox-line" key={x}><input type="checkbox" name="specializations" value={x} />{x}</label>)}</div></fieldset>
     <div className="form-span-2"><label htmlFor="vet-other-specialization">Additional specialization (optional)</label><input id="vet-other-specialization" name="specialization_other" maxLength={120} placeholder="Specify another area of expertise" /></div>
@@ -270,8 +247,46 @@ export default function RegistrationDetails({ role, clinic = false }: { role: st
     <div><label htmlFor="lab-tests">Tests / services offered *</label><input id="lab-tests" name="tests_offered" maxLength={250} required /></div>
     <div><label htmlFor="lab-location">Laboratory street address *</label><input id="lab-location" name="lab_location" maxLength={250} required /></div>
   </>;
+  return <CustomerRegistrationFields />;
+}
+
+const customerInterests: Record<string, string[]> = {
+  "Pet Owner": ["Dogs", "Cats", "Rabbits", "Pet birds"],
+  "Farmer / Livestock Owner": ["Cattle", "Buffalo", "Goats", "Sheep", "Camels", "Equines"],
+  "Dairy Farmer": ["Dairy cattle", "Dairy buffalo", "Dairy goats"],
+  "Poultry Farmer": ["Broilers", "Layers", "Breeders", "Backyard poultry"],
+  "Fisheries / Aquaculture Producer": ["Freshwater fish", "Marine fish", "Shrimp", "Hatchery"],
+  "Shopkeeper / Retailer": [],
+  "Other Animal Owner": [],
+};
+
+export function CustomerRegistrationFields({ savedType = "", savedInterest = "" }: {
+  savedType?: string;
+  savedInterest?: string;
+}) {
+  const [customerType, setCustomerType] = useState(savedType);
+  const [interest, setInterest] = useState(savedInterest);
+  const options = Object.keys(customerInterests);
+  const suggestions = options.includes(customerType) ? customerInterests[customerType] : [];
   return <>
-    <div><label htmlFor="customer-type">Customer profile *</label><select id="customer-type" name="customer_type" required><option>Pet Owner</option><option>Farmer / Livestock Owner</option><option>Poultry Farmer</option><option>Shopkeeper / Retailer</option><option>Other Animal Owner</option></select></div>
-    <div><label htmlFor="animal-interest">Animal species / service interests</label><input name="animal_interest" id="animal-interest" maxLength={180} /></div>
+    <div>
+      <label htmlFor="customer-type">Which best describes you? *</label>
+      <select id="customer-type" name="customer_type" required
+        value={customerType} onChange={event => setCustomerType(event.target.value)}>
+        <option value="" disabled>Choose one</option>
+        {savedType && !options.includes(savedType) && <option>{savedType}</option>}
+        {options.map(option => <option key={option}>{option}</option>)}
+      </select>
+    </div>
+    <div>
+      <label htmlFor="animal-interest">Animals or services of interest (optional)</label>
+      {suggestions.length > 0 && <div role="group" aria-label="Quick choices">
+        {suggestions.map(option => <button key={option} type="button" className="button button-secondary"
+          style={{ margin: "0 .25rem .25rem 0", minHeight: 44 }}
+          aria-pressed={interest === option} onClick={() => setInterest(interest === option ? "" : option)}>{option}</button>)}
+      </div>}
+      <input name="animal_interest" id="animal-interest" value={interest}
+        onChange={event => setInterest(event.target.value)} maxLength={180} placeholder="Or type something else" />
+    </div>
   </>;
 }

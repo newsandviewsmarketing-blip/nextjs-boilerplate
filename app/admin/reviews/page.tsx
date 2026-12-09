@@ -1,6 +1,5 @@
+import { parseCompanyBusinessBasics, parseRegistrationSegments, parseRegistrationSectorSelection } from "@/lib/company-registration-segments";
 import { redirect } from "next/navigation";
-import SiteHeader from "../../components/SiteHeader";
-import SiteFooter from "../../components/SiteFooter";
 import FormMessage from "../../components/FormMessage";
 import FormSubmitButton from "../../components/FormSubmitButton";
 import AdminNav from "../components/AdminNav";
@@ -279,7 +278,6 @@ export default async function AdminPage({
 
   return (
     <main className="vc-review-page">
-      <SiteHeader />
       <section className="dashboard-hero">
         <div className="shell dashboard-hero-row">
           <div>
@@ -363,8 +361,14 @@ export default async function AdminPage({
           const profile=registrationProfileMap.get(row.user_id);
           const docs=registrationDocsMap.get(row.user_id)??[];
           const submittedDetails=registrationDetailMap.get(row.user_id)??{};
+          const companySegments = typeof submittedDetails.company_segments === "string"
+            ? parseRegistrationSegments(submittedDetails.company_segments) : null;
+          const companySectorSelection = typeof submittedDetails.company_sector_selection === "string"
+            ? parseRegistrationSectorSelection(submittedDetails.company_sector_selection) : null;
+          const companyBasics = typeof submittedDetails.company_business_basics === "string"
+            ? parseCompanyBusinessBasics(submittedDetails.company_business_basics) : null;
           const detailEntries=Object.entries(submittedDetails).filter(([key,value])=>
-            !["sector_ids","subcategory_ids"].includes(key) &&
+            !["sector_ids","subcategory_ids","company_segments","company_sector_selection","company_business_basics"].includes(key) &&
             (typeof value==="string"?value.length>0:Array.isArray(value)&&value.length>0)
           );
           const displayList=(key:string)=>Array.isArray(submittedDetails[key])?
@@ -382,8 +386,23 @@ export default async function AdminPage({
             <p>Track: {row.registration_intent||row.student_track||"standard"}</p>
             <p><b>Sector:</b> {sectorLabel}</p><p><b>Category:</b> {categoryLabel}</p>
             <p><b>Subcategory / Expertise:</b> {subcategoryLabel}</p>
+            {profile?.primary_role === "veterinarian" && <p><b>Veterinary service intent:</b> {submittedDetails.offer_veterinary_services === true ? "Yes — wants to offer services" : submittedDetails.offer_veterinary_services === false ? "No — professional profile only" : "Not recorded (legacy application)"}. This is the applicant’s choice, not approval to practice.</p>}
             <p>Sector reference ID(s): {Array.isArray(submittedDetails.sector_ids) && submittedDetails.sector_ids.length ? submittedDetails.sector_ids.join(", ") : "Not mapped"}</p>
             <p>Subcategory reference ID(s): {Array.isArray(submittedDetails.subcategory_ids) && submittedDetails.subcategory_ids.length ? submittedDetails.subcategory_ids.join(", ") : Array.isArray(submittedDetails.specializations) && submittedDetails.specializations.length ? submittedDetails.specializations.map((value:unknown)=>specialtyIdFor(String(value)) || "Not mapped").join(", ") : "Not mapped"}</p>
+            {companyBasics && <ul aria-label="Company business categories">
+              {companyBasics.map(({sector, categories}) => <li key={sector}>
+                <strong>{sector}</strong>{categories.length > 0 && <> · {categories.join(", ")}</>}
+              </li>)}
+            </ul>}
+            {companySectorSelection && <ul aria-label="Company sectors and subsectors">
+              {companySectorSelection.map(entry => <li key={entry.sector}><strong>{entry.sector}</strong> · {entry.subsectors.join(", ")}</li>)}
+            </ul>}
+            {companySegments && <ul aria-label="Company products and services">
+              {companySegments.map(segment => <li key={JSON.stringify(segment)}>
+                <strong>{segment.sector} › {segment.subsector} › {segment.offering}</strong>
+                <p>{[segment.kind, ...segment.roles, segment.breed, segment.coverage].filter(Boolean).join(" · ")}</p>
+              </li>)}
+            </ul>}
             {detailEntries.length>0&&<dl className="review-details">
               {detailEntries.map(([key,value])=><div key={key}><dt>{key.split("_").map(word=>word.charAt(0).toUpperCase()+word.slice(1)).join(" ")}</dt><dd>{Array.isArray(value)?value.join(", "):String(value)}</dd></div>)}
             </dl>}</details>
@@ -742,7 +761,6 @@ export default async function AdminPage({
         </div>
       </div>
     </section>
-      <SiteFooter />
     </main>
   );
 }

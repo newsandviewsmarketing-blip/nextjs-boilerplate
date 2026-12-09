@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 
-import { PAKISTAN_LOCATION_OPTIONS } from "@/lib/pakistan-locations";
+import { useMasterCities } from "./useMasterCities";
+import { PAKISTAN_LOCATION_OPTIONS, provinceReferenceKey } from "@/lib/pakistan-locations";
 import hierarchy from "@/public/data/pakistan-administrative-hierarchy.json";
 
 const provinces = hierarchy.data;
@@ -13,17 +14,20 @@ export default function PakistanLocationFields({
   defaultDistrict = "",
   defaultTehsil = "",
   defaultCity = "",
+  strictCity = false,
 }: {
   fieldPrefix?: string;
   defaultProvince?: string;
   defaultDistrict?: string;
   defaultTehsil?: string;
   defaultCity?: string;
+  strictCity?: boolean;
 }) {
   const [province, setProvince] = useState(defaultProvince);
   const [district, setDistrict] = useState(defaultDistrict);
   const [tehsil, setTehsil] = useState(defaultTehsil);
   const [city, setCity] = useState(defaultCity);
+  const masterCities=useMasterCities(strictCity);
 
   const provinceField = `${fieldPrefix}province`;
   const districtField = `${fieldPrefix}district`;
@@ -41,6 +45,9 @@ export default function PakistanLocationFields({
     () => districts.find((item) => item.name.en === district)?.tehsil ?? [],
     [districts, district],
   );
+
+  const cityOptions = Array.from(new Set([...PAKISTAN_LOCATION_OPTIONS.filter(item=>item.province===province).map(item=>item.value),...masterCities.filter(item=>typeof item.label==="string" && typeof item.metadata?.province==="string" && provinceReferenceKey(item.metadata.province)===provinceReferenceKey(province)).map(item=>item.label)])).sort();
+  const displayedCityOptions = city && !cityOptions.includes(city) ? [city, ...cityOptions] : cityOptions;
 
   return (
     <>
@@ -68,7 +75,11 @@ export default function PakistanLocationFields({
       </div>
       <div>
         <label htmlFor={cityField}>City / Town</label>
-        <input
+        {strictCity ? <select id={cityField} name={cityField} value={city} required disabled={!province}
+          onChange={event=>setCity(event.target.value)}>
+          <option value="">{province ? "Select city / town" : "Select province first"}</option>
+          {displayedCityOptions.map(value=><option key={value} value={value}>{value}{!cityOptions.includes(value) ? " (saved locality)" : ""}</option>)}
+        </select> : <input
           id={cityField}
           name={cityField}
           list={cityListId}
@@ -76,7 +87,7 @@ export default function PakistanLocationFields({
           onChange={(event) => setCity(event.target.value)}
           placeholder="Select or type city / town"
           required
-        />
+        />}
         <datalist id={cityListId}>
           {Array.from(new Set(PAKISTAN_LOCATION_OPTIONS.filter(item=>item.province===province).map(item=>item.value))).sort().map(value=><option key={value} value={value}/>)}
         </datalist>

@@ -9,8 +9,24 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isAllowedSelfRegistrationRole } from "@/lib/auth";
 import { profileNameProblem } from "@/lib/profile-name";
+import { authEmailCallback, otpEmailError } from "@/lib/auth-email-flow";
+import {isApprovedPakistanCity} from "@/lib/approved-city";
 import {registrationExtraFields} from "@/lib/registration-categories";
 import { persistRegisteredCategoryDetails } from "@/lib/registration-persistence";
+
+async function getEmailCallback(next?: string) {
+  const requestHeaders = await headers();
+  const callback = authEmailCallback(requestHeaders.get("origin"), {
+    isPreview: process.env.VERCEL_ENV === "preview",
+    deploymentUrl: process.env.VERCEL_URL,
+    branchUrl: process.env.VERCEL_BRANCH_URL,
+    productionUrl: process.env.NEXT_PUBLIC_SITE_URL,
+  });
+  if (!callback || next !== "/dashboard/company") return callback;
+  const url = new URL(callback);
+  url.searchParams.set("next", next);
+  return url.toString();
+}
 
 function value(formData: FormData, name: string) {
   return String(formData.get(name) ?? "").trim();
@@ -173,6 +189,7 @@ export async function requestLoginOtpAction(
     await supabase.auth.signInWithOtp({
       email,
       options: {
+        emailRedirectTo: await getEmailCallback(),
         shouldCreateUser: false,
       },
     });
@@ -182,7 +199,7 @@ export async function requestLoginOtpAction(
       withMessage(
         "/login",
         "error",
-        error.message,
+        otpEmailError(error),
       ),
     );
   }
@@ -193,7 +210,7 @@ export async function requestLoginOtpAction(
     )}&next=${encodeURIComponent(
       next,
     )}&message=${encodeURIComponent(
-      "A six-digit verification code has been sent to your email.",
+      "Check your email for a sign-in link or verification code.",
     )}`,
   );
 }
@@ -295,7 +312,8 @@ export async function requestRegistrationOtpAction(
     );
   }
 
-  const extras=registrationExtraFields(formData,role,isClinicRegistration?"clinic":"");
+  const approvedCity = role==="company" && !isClinicRegistration && await isApprovedPakistanCity(await createClient(),city,value(formData,"province"));
+  const extras=registrationExtraFields(formData,role,isClinicRegistration?"clinic":"",approvedCity);
   if(extras.error)redirect(withMessage(registrationPath,"error",extras.error));
 
   const supabase = await createClient();
@@ -304,6 +322,7 @@ export async function requestRegistrationOtpAction(
     await supabase.auth.signInWithOtp({
       email,
       options: {
+        emailRedirectTo: await getEmailCallback(registrationNext),
         shouldCreateUser: true,
         data: {
           full_name: fullName,
@@ -328,7 +347,7 @@ export async function requestRegistrationOtpAction(
       withMessage(
         registrationPath,
         "error",
-        error.message,
+        otpEmailError(error),
       ),
     );
   }
@@ -340,8 +359,8 @@ export async function requestRegistrationOtpAction(
       registrationNext,
     )}&message=${encodeURIComponent(
       isClinicRegistration
-        ? "Your clinic registration verification code has been sent by email."
-        : "Your VetConnect verification code has been sent by email.",
+        ? "Check your email for a clinic registration confirmation link or code."
+        : "Check your email for a VetConnect confirmation link or code.",
     )}`,
   );
 }
@@ -389,6 +408,7 @@ export async function resendEmailOtpAction(
     await supabase.auth.signInWithOtp({
       email,
       options: {
+        emailRedirectTo: await getEmailCallback(mode === "register" ? next : undefined),
         shouldCreateUser:
           mode === "register",
       },
@@ -401,7 +421,7 @@ export async function resendEmailOtpAction(
       )}&next=${encodeURIComponent(
         next,
       )}&error=${encodeURIComponent(
-        error.message,
+        otpEmailError(error),
       )}`,
     );
   }
@@ -412,7 +432,7 @@ export async function resendEmailOtpAction(
     )}&next=${encodeURIComponent(
       next,
     )}&message=${encodeURIComponent(
-      "A new verification code has been sent.",
+      "Check your email for the latest verification link or code.",
     )}`,
   );
 }
@@ -491,7 +511,8 @@ export async function verifyEmailOtpAction(
 
   if(mode==="register"){
     const {data:current}=await supabase.auth.getUser();
-    if(current.user?.user_metadata?.registration_details_pending===true){
+    if(current.user?.user_metadata?.registration_details_pending===true &&
+       (next !== "/dashboard/company" || current.user.user_metadata.role === "company")){
       const issue=await persistRegisteredCategoryDetails(supabase,current.user.id,current.user.user_metadata);
       if(issue) redirect(`/register/complete?error=${encodeURIComponent(issue)}`);
       redirect("/register/complete");
@@ -635,7 +656,8 @@ export async function registerAction(
     );
   }
 
-  const extras=registrationExtraFields(formData,role,isClinicRegistration?"clinic":"");
+  const approvedCity = role==="company" && !isClinicRegistration && await isApprovedPakistanCity(await createClient(),city,value(formData,"province"));
+  const extras=registrationExtraFields(formData,role,isClinicRegistration?"clinic":"",approvedCity);
   if(extras.error)redirect(withMessage(registrationPath,"error",extras.error));
 
   const headerStore =

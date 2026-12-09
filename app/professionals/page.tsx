@@ -1,7 +1,8 @@
-import { uniqueCities, matchesCity } from "@/lib/city-normalization";
+import VetVerificationBadges from "../components/VetVerificationBadges";
+import styles from "./professionals.module.css";
+import { canonicalCity, uniqueCities, matchesCity } from "@/lib/city-normalization";
 import type { Metadata } from "next";
 import Link from "next/link";
-import "../components/people-directory.css";
 import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import ProfilePhoto from "../components/ProfilePhoto";
@@ -24,4 +25,93 @@ async function loadProfessionals(): Promise<PublicProfessional[]> {
   return [...new Map(rows.filter(row=>row.profile_verified && !row.is_sample).map(row=>[row.slug,row])).values()];
 }
 
-export default async function ProfessionalsPage({searchParams}:{searchParams:Promise<{q?:string;type?:string;city?:string}>}){const params=await searchParams;const professionals=await loadProfessionals();const q=(params.q??"").toLowerCase();const visible=professionals.filter(p=>{const text=`${p.full_name} ${p.professional_type} ${p.headline??""} ${p.current_position??""} ${p.organization_name??""} ${p.city??""} ${p.skills.join(" ")}`.toLowerCase();return(!q||text.includes(q))&&(!params.type||params.type==="All professional types"||p.professional_type.toLowerCase().includes(params.type.toLowerCase())||`${p.headline??""} ${p.skills.join(" ")}`.toLowerCase().includes(params.type.toLowerCase()))&&(!params.city||params.city==="All cities"||matchesCity(p.city,params.city))});const types=[...new Set(professionals.map(x=>x.professional_type))];const cities=uniqueCities(professionals.map(x=>x.city));const showingSamples=professionals.some(x=>x.is_sample);return <main><SiteHeader/><section className="page-hero"><div className="shell"><span className="section-kicker">ANIMAL HEALTH & INDUSTRY PROFESSIONALS</span><h1>Specialists across the wider animal-health sector.</h1><p>Nutritionists, researchers, laboratory teams, academics, farm managers, regulatory professionals and other specialists are listed separately from the veterinarian directory.</p><div className="hero-actions"><Link className="button button-primary" href="/register?role=professional#registration">Create professional profile</Link></div></div></section><section className="section compact-section"><div className="shell"><div className="directory-top"><div><b>{visible.length} professional profiles</b><span>{showingSamples?"Demo mode because the backend is not configured":"Live VetConnect-reviewed directory"}</span></div><form className="market-search" method="get"><input aria-label="Search professionals" name="q" defaultValue={params.q??""} placeholder="Name, role, sector or skill"/><select aria-label="Professional type" name="type" defaultValue={params.type??"All professional types"}><option>All professional types</option>{types.map(x=><option key={x}>{x}</option>)}</select><select aria-label="City" name="city" defaultValue={params.city??"All cities"}><option>All cities</option>{cities.map(x=><option key={x}>{x}</option>)}</select><button className="button button-primary" type="submit">Search</button></form></div>{visible.length===0?<div className="empty-state"><h2>No verified professional matches these filters.</h2><Link href="/professionals">Clear search</Link></div>:<div className="company-grid vc-people-grid">{visible.map(p=><article key={p.slug}><div className="company-mark large profile-photo-frame"><ProfilePhoto imageUrl={p.image_url} name={p.full_name} fallback={initials(p.full_name)}/></div>{p.is_sample&&<span className="sample-label">Sample profile</span>}<h3>{p.full_name}</h3>{p.profile_verified&&<span className="vc-trust vc-trust-platform">✓ VetConnect Verified</span>}<p className="vc-person-headline">{p.headline||p.current_position||p.professional_type}</p><p>{p.professional_type} • {[p.city,p.province].filter(Boolean).join(", ")||"Location not listed"}</p>{p.public_summary&&<p className="vc-person-summary">{p.public_summary}</p>}<div className="profile-chips">{p.skills.slice(0,3).map(skill=><span key={skill}>{skill}</span>)}</div><dl><div><dt>Current role</dt><dd>{p.current_position||"Not listed"}</dd></div><div><dt>Experience</dt><dd>{p.years_experience} years</dd></div><div><dt>Status</dt><dd>{p.profile_verified?"Verified":p.is_sample?"Sample":"Pending"}</dd></div></dl><Link className="button button-primary button-full" href={`/professionals/${p.slug}`}>View profile</Link></article>)}</div>}</div></section><section className="section section-soft"><div className="shell two-col"><div><span className="section-kicker">CLEAR PROFESSIONAL IDENTITY</span><h2>Veterinarian status is never assumed.</h2><p>Account-backed and staff-assisted professional records use the same public directory rules.</p></div><div className="spec-list"><div><b>Career-ready profiles</b><span>Skills, experience and education support future job workflows.</span></div><div><b>Assisted entry</b><span>VetConnect staff can create a profile for a professional who has not created a login account.</span></div><div><b>Privacy controls</b><span>Public summaries remain separate from private evidence and CV files.</span></div></div></div></section><SiteFooter/></main>}
+export default async function ProfessionalsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; type?: string; city?: string }>;
+}) {
+  const params = await searchParams;
+  const professionals = await loadProfessionals();
+  const query = params.q?.trim().toLowerCase() ?? "";
+  const visible = professionals.filter(profile => {
+    const type = params.type?.toLowerCase();
+    const keywords = [profile.full_name, profile.professional_type, profile.headline,
+      profile.current_position, profile.organization_name, profile.city, ...profile.skills].join(" ").toLowerCase();
+    const specialties = [profile.professional_type, profile.headline, ...profile.skills].join(" ").toLowerCase();
+    return (!query || keywords.includes(query))
+      && (!type || type === "all professional types" || specialties.includes(type))
+      && matchesCity(profile.city, params.city);
+  });
+  const types = [...new Set(professionals.map(profile => profile.professional_type))].sort();
+  const cities = uniqueCities(professionals.map(profile => profile.city));
+  const selectedCity = cities.find(city => params.city && matchesCity(city, params.city)) ?? "";
+  const selectedType = types.find(type => type.toLowerCase() === params.type?.toLowerCase()) ?? "";
+
+  return <main>
+    <SiteHeader />
+    <section className="page-hero"><div className="shell">
+      <span className="section-kicker">PROFESSIONAL DIRECTORY</span>
+      <h1>Find animal-health professionals</h1>
+      <p>Find veterinarians, nutritionists, researchers and other professionals by experience, role or city.</p>
+      <div className="hero-actions">
+        <Link className="button button-primary" href="/register?role=professional#registration">Create professional profile</Link>
+        <Link className="button button-secondary" href="/vets">Find a veterinarian</Link>
+        <Link className="button button-secondary" href="/demo">View demo profiles</Link>
+      </div>
+    </div></section>
+    <section className="section compact-section"><div className="shell">
+      <form className={styles.search} method="get" aria-label="Filter professional profiles">
+        <label>Search<input name="q" type="search" defaultValue={params.q ?? ""} placeholder="Name, role or skill" /></label>
+        <label>Professional type<select name="type" defaultValue={selectedType}>
+          <option value="">All types</option>{types.map(type => <option key={type}>{type}</option>)}
+        </select></label>
+        <label>City<select name="city" defaultValue={selectedCity}>
+          <option value="">All cities</option>{cities.map(city => <option key={city}>{city}</option>)}
+        </select></label>
+        <button className="button button-primary" type="submit">Search</button>
+      </form>
+      <div className={styles.results}>
+        <h2>{visible.length} {visible.length === 1 ? "professional profile" : "professional profiles"}</h2>
+        {(params.q || selectedCity || selectedType) && <Link href="/professionals">Clear filters</Link>}
+      </div>
+      {visible.length === 0 ? <div className="empty-state">
+        <h3>No profiles match your search</h3><Link href="/professionals">Browse all professionals</Link>
+      </div> : <div className={styles.grid}>
+        {visible.map(profile => {
+          const href = "/professionals/" + encodeURIComponent(profile.slug);
+          const photoOpensCv = !/^nonclinical-[0-9a-f-]{36}$/i.test(profile.slug);
+          const city = canonicalCity(profile.city);
+          const location = city || profile.tehsil || profile.district || profile.province;
+          const role = profile.current_position || profile.headline || profile.professional_type;
+          return <article key={profile.slug} className={styles.card}>
+            <div className={styles.identity}>
+              <Link href={photoOpensCv ? `${href}/cv` : href}
+                target={photoOpensCv ? "_blank" : undefined} rel={photoOpensCv ? "noopener noreferrer" : undefined}
+                className={styles.photo}
+                aria-label={photoOpensCv ? `Open CV for ${profile.full_name} in a new tab` : `View profile for ${profile.full_name}`}>
+                <ProfilePhoto imageUrl={profile.image_url} name={profile.full_name} fallback={initials(profile.full_name)} />
+              </Link>
+              <div className={styles.identityText}>
+                <h3><Link href={href} title={profile.full_name}>{profile.full_name}</Link></h3>
+                <VetVerificationBadges profileVerified={profile.profile_verified} />
+              </div>
+            </div>
+            <p className={styles.role} title={role}>{role}</p>
+            <div className={styles.cardFacts}>
+              {location && <p className={styles.location} title={[location, city && profile.province !== city ? profile.province : null].filter(Boolean).join(", ")}>
+                {city ? <Link href={"/professionals?" + new URLSearchParams({ city })}>{city}</Link> : location}
+                {city && profile.province && profile.province !== city && <>, {profile.province}</>}
+              </p>}
+              {profile.years_experience > 0 && <p className={styles.experience}>{profile.years_experience} {profile.years_experience === 1 ? "year" : "years"} of experience</p>}
+            </div>
+            <div className={styles.cardActions}>
+              <Link className={styles.profileLink} href={href}>View profile</Link>
+              {photoOpensCv && <Link className={styles.profileLink} href={`${href}/cv`} target="_blank" rel="noopener noreferrer">Open CV <span aria-hidden="true">↗</span></Link>}
+            </div>
+          </article>;
+        })}
+      </div>}
+    </div></section>
+    <SiteFooter />
+  </main>;
+}

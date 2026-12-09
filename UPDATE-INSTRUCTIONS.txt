@@ -1,3 +1,6 @@
+CURRENT RELEASE: 9 December 2026 workspace closure candidate.
+Read docs/workspace-closure/RELEASE-REPORT.md before following historical instructions. No production deployment is authorized until required tests and database reconciliation pass.
+
 VetConnect Batch 1 - Changed Files Only
 Date: 30 August 2026
 

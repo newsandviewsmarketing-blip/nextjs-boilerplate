@@ -5,7 +5,7 @@ import {proposeJobMasterTerms,emailJobReviewNotice} from "@/lib/job-review-helpe
 import {jobAdvertFile,saveJobAdvertImage} from "@/lib/job-advert-image";
 
 import { randomUUID } from "node:crypto";
-import { companyContactsFromForm, companyPresentationFromForm, companyCoreFromForm, saveCompleteCompanyProfile } from "@/lib/company-profile-editor";
+import { companyBusinessBasicsFromForm, companyContactsFromForm, companyPresentationFromForm, companyCoreFromForm, saveCompleteCompanyProfile } from "@/lib/company-profile-editor";
 import { uploadPublicImage, uploadedFile } from "@/lib/admin-uploads";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -39,6 +39,10 @@ function message(kind: "error" | "message", text: string) {
   return `${COMPANY_PATH}?${kind}=${encodeURIComponent(text)}`;
 }
 
+function workspaceMessage(companyId:string,tab:string,view?:string) {
+  return (kind:"error"|"message",text:string)=>`${COMPANY_PATH}?${new URLSearchParams({company:companyId,tab,...(view?{view}:{}),[kind]:text}).toString()}`;
+}
+
 function productMessage(
   productId: string,
   kind: "error" | "message",
@@ -64,18 +68,18 @@ function uniqueSlug(input: string) {
   return `${base}-${randomUUID().slice(0, 8)}`;
 }
 
-function requireText(formData: FormData, name: string, label: string) {
+function requireText(formData: FormData, name: string, label: string, feedback=message) {
   const result = value(formData, name);
   if (!result) {
-    redirect(message("error", `${label} is required.`));
+    redirect(feedback("error", `${label} is required.`));
   }
   return result;
 }
 
-function ensureApprovedCompany(status: string) {
+function ensureApprovedCompany(status: string,feedback=message) {
   if (status !== "approved") {
     redirect(
-      message(
+      feedback(
         "error",
         "The company must be approved before submitting products or jobs.",
       ),
@@ -90,37 +94,39 @@ async function requireWorkspace(permission: CompanyPermission, formData: FormDat
 
 export async function updateCompanyProfileAction(formData: FormData) {
   const { identity, supabase, workspace } = await requireWorkspace("company.manage", formData);
-  const target = COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id);
+  // Return validation results without navigating away from the edited form.
   // Validate first; no database writes on invalid public or private form fields.
   try {
     companyCoreFromForm(formData,"company_name");
+    companyBusinessBasicsFromForm(formData);
     companyPresentationFromForm(formData);
     companyContactsFromForm(formData);
   } catch(error) {
-    redirect(target+"&error="+encodeURIComponent(error instanceof Error ? error.message : "Invalid company profile."));
+    return {ok:false,message:error instanceof Error ? error.message : "Invalid company profile."};
   }
   let uploadedLogo: string | null = null;
   try {
     uploadedLogo = await uploadPublicImage(supabase,uploadedFile(formData,"logo_file"),identity.userId,"company");
     await saveCompleteCompanyProfile(supabase,workspace.company_id,formData,"company_name",uploadedLogo);
   } catch(error) {
-    redirect(target+"&error="+encodeURIComponent(error instanceof Error ? error.message : "Company update failed."));
+    return {ok:false,message:error instanceof Error ? error.message : "Company update failed."};
   }
   revalidatePath(COMPANY_PATH);
   revalidatePath("/companies");
   revalidatePath("/companies/"+workspace.company_id);
-  redirect(target+"&message="+encodeURIComponent("Company profile and private management records saved."));
+  return {ok:true,message:"Company profile and private management records saved."};
 }
 
 export async function createProductAction(formData: FormData) {
   const { identity, supabase, workspace } =
     await requireWorkspace("products.manage", formData);
+  const message=workspaceMessage(workspace.company_id,"products","add");
 
-  ensureApprovedCompany(workspace.company_verification_status);
+  ensureApprovedCompany(workspace.company_verification_status,message);
 
-  const productName = requireText(formData, "product_name", "Product name");
-  const category = requireText(formData, "category", "Product category");
-  const description = requireText(formData, "description", "Public description");
+  const productName = requireText(formData,"product_name","Product name",message);
+  const category = requireText(formData,"category","Product category",message);
+  const description = requireText(formData,"description","Public description",message);
   const sectors = listValue(formData, "sectors");
   const packSizes = listValue(formData, "pack_sizes");
   const species = listValue(formData, "species");
@@ -160,10 +166,10 @@ export async function createProductAction(formData: FormData) {
       strength: value(formData, "strength") || null,
       presentation: value(formData, "presentation") || null,
       packaging_type: value(formData, "packaging_type") || null,
-      pack_size_value: value(formData, "pack_size_value") ? Number(value(formData, "pack_size_value")) : null,
+      pack_size_value: value(formData, "pack_size_value") || null,
       pack_size_unit: value(formData, "pack_size_unit") || null,
       vaccine_type: value(formData, "vaccine_type") || null,
-      concentration_value: value(formData, "concentration_value") ? Number(value(formData, "concentration_value")) : null,
+      concentration_value: value(formData, "concentration_value") || null,
       concentration_unit: value(formData, "concentration_unit") || null,
       administration_route: value(formData, "administration_route") || null,
       pack_sizes: packSizes,
@@ -192,6 +198,7 @@ export async function createProductAction(formData: FormData) {
       .from("product_regulatory")
       .insert({
         product_id: product.id,
+        company_id: workspace.company_id,
         company_user_id: workspace.legacy_company_user_id,
         applicability: "provided",
         registration_status: "submitted",
@@ -204,7 +211,7 @@ export async function createProductAction(formData: FormData) {
         .from("products")
         .delete()
         .eq("id", product.id)
-        .eq("company_user_id", workspace.legacy_company_user_id)
+        .eq("company_id", workspace.company_id)
         .neq("verification_status", "approved");
 
       redirect(message("error", regulatoryError.message));
@@ -213,7 +220,7 @@ export async function createProductAction(formData: FormData) {
 
   revalidatePath(COMPANY_PATH);
   revalidatePath("/marketplace");
-  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&message="+encodeURIComponent("Product submitted for review."));
+  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&tab=products&message="+encodeURIComponent("Product submitted for review."));
 }
 
 export async function updateProductAction(formData: FormData) {
@@ -228,9 +235,9 @@ export async function updateProductAction(formData: FormData) {
 
   const { data: existing, error: existingError } = await supabase
     .from("products")
-    .select("id")
+    .select("id,company_user_id")
     .eq("id", productId)
-    .eq("company_user_id", workspace.legacy_company_user_id)
+    .eq("company_id", workspace.company_id)
     .maybeSingle();
 
   if (existingError) {
@@ -241,7 +248,11 @@ export async function updateProductAction(formData: FormData) {
     redirect(productMessage(productId, "error", "Product not found or access denied.", workspace.company_id));
   }
 
-  const { error: updateError } = await supabase
+  const regulatoryNumber = value(formData, "regulatory_number");
+  const {data:currentRegulatory,error:regulatoryReadError}=await supabase.from("product_regulatory").select("registration_number").eq("product_id",productId).eq("company_id",workspace.company_id).maybeSingle();
+  if(regulatoryReadError)redirect(productMessage(productId,"error","Regulatory record could not be loaded; no product changes were saved.",workspace.company_id));
+
+  const { data:updatedProduct,error: updateError } = await supabase
     .from("products")
     .update({
       product_name: productName,
@@ -268,6 +279,14 @@ export async function updateProductAction(formData: FormData) {
       description,
       dosage_form: value(formData, "dosage_form") || null,
       strength: value(formData, "strength") || null,
+      ...(formData.has("presentation") ? { presentation: value(formData, "presentation") || null } : {}),
+      ...(formData.has("packaging_type") ? { packaging_type: value(formData, "packaging_type") || null } : {}),
+      ...(formData.has("pack_size_value") ? { pack_size_value: value(formData, "pack_size_value") || null } : {}),
+      ...(formData.has("pack_size_unit") ? { pack_size_unit: value(formData, "pack_size_unit") || null } : {}),
+      ...(formData.has("vaccine_type") ? { vaccine_type: value(formData, "vaccine_type") || null } : {}),
+      ...(formData.has("concentration_value") ? { concentration_value: value(formData, "concentration_value") || null } : {}),
+      ...(formData.has("concentration_unit") ? { concentration_unit: value(formData, "concentration_unit") || null } : {}),
+      ...(formData.has("administration_route") ? { administration_route: value(formData, "administration_route") || null } : {}),
       pack_sizes: listValue(formData, "pack_sizes"),
       storage_instructions: value(formData, "storage_instructions") || null,
       temperature_range: value(formData, "temperature_range") || null,
@@ -279,32 +298,18 @@ export async function updateProductAction(formData: FormData) {
       last_edited_by: identity.userId,
     })
     .eq("id", productId)
-    .eq("company_user_id", workspace.legacy_company_user_id);
+    .eq("company_id", workspace.company_id).select("id").maybeSingle();
 
-  if (updateError) {
-    redirect(productMessage(productId, "error", updateError.message, workspace.company_id));
+  if (updateError || !updatedProduct) {
+    redirect(productMessage(productId, "error", updateError?.message ?? "Product update was not confirmed.", workspace.company_id));
   }
 
-  const regulatoryNumber = value(formData, "regulatory_number");
-
-  if (regulatoryNumber) {
-    const { error: regulatoryError } = await supabase
-      .from("product_regulatory")
-      .upsert(
-        {
-          product_id: productId,
-          company_user_id: workspace.legacy_company_user_id,
-          applicability: "provided",
-          registration_status: "submitted",
-          registration_number: regulatoryNumber,
-          verification_status: "pending",
-        },
-        { onConflict: "product_id" },
-      );
-
-    if (regulatoryError) {
-      redirect(productMessage(productId, "error", regulatoryError.message, workspace.company_id));
-    }
+  if (regulatoryNumber && regulatoryNumber !== (currentRegulatory?.registration_number ?? "")) {
+    // Existing review fields are protected by the database trigger. Only changed evidence is resubmitted.
+    const response=currentRegulatory
+      ? await supabase.from("product_regulatory").update({applicability:"provided",registration_status:"submitted",registration_number:regulatoryNumber}).eq("product_id",productId).eq("company_id",workspace.company_id).select("product_id").maybeSingle()
+      : await supabase.from("product_regulatory").insert({product_id:productId,company_id:workspace.company_id,company_user_id:existing.company_user_id,applicability:"provided",registration_status:"submitted",registration_number:regulatoryNumber,verification_status:"pending"}).select("product_id").maybeSingle();
+    if(response.error||!response.data)redirect(productMessage(productId,"error","Product details were saved, but the regulatory reference was not confirmed. Review the saved product and retry the reference.",workspace.company_id));
   }
 
   revalidatePath(COMPANY_PATH);
@@ -315,13 +320,14 @@ export async function updateProductAction(formData: FormData) {
 
 export async function deletePendingProductAction(formData: FormData) {
   const { supabase, workspace } = await requireWorkspace("products.manage", formData);
-  const productId = requireText(formData, "product_id", "Product ID");
+  const message=workspaceMessage(workspace.company_id,"products");
+  const productId = requireText(formData,"product_id","Product ID",message);
 
   const { data, error } = await supabase
     .from("products")
     .delete()
     .eq("id", productId)
-    .eq("company_user_id", workspace.legacy_company_user_id)
+    .eq("company_id", workspace.company_id)
     .neq("verification_status", "approved")
     .select("id")
     .maybeSingle();
@@ -340,12 +346,13 @@ export async function deletePendingProductAction(formData: FormData) {
   }
 
   revalidatePath(COMPANY_PATH);
-  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&message="+encodeURIComponent("Product removed."));
+  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&tab=products&message="+encodeURIComponent("Product removed."));
 }
 
 export async function updateInquiryStatusAction(formData: FormData) {
   const { supabase, workspace } = await requireWorkspace("products.manage", formData);
-  const inquiryId = requireText(formData, "inquiry_id", "Inquiry ID");
+  const message=workspaceMessage(workspace.company_id,"inquiries");
+  const inquiryId = requireText(formData,"inquiry_id","Inquiry ID",message);
   const status = value(formData, "status");
   const allowed = new Set(["reviewing", "responded", "closed"]);
 
@@ -357,7 +364,7 @@ export async function updateInquiryStatusAction(formData: FormData) {
     .from("product_inquiries")
     .update({ status })
     .eq("id", inquiryId)
-    .eq("company_user_id", workspace.legacy_company_user_id)
+    .eq("company_id", workspace.company_id)
     .select("id")
     .maybeSingle();
 
@@ -370,18 +377,19 @@ export async function updateInquiryStatusAction(formData: FormData) {
   }
 
   revalidatePath(COMPANY_PATH);
-  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&message="+encodeURIComponent("Inquiry status updated."));
+  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&tab=inquiries&message="+encodeURIComponent("Inquiry status updated."));
 }
 
 export async function createJobAction(formData: FormData) {
   const {supabase,workspace,identity} = await requireWorkspace("jobs.manage", formData);
-  ensureApprovedCompany(workspace.company_verification_status);
+  const message=workspaceMessage(workspace.company_id,"jobs","add");
+  ensureApprovedCompany(workspace.company_verification_status,message);
 
   let advert:File|null=null;
   try{advert=jobAdvertFile(formData);}
   catch(e){redirect(message("error",e instanceof Error?e.message:"Invalid advertisement image."));}
-  const title = requireText(formData,"title","Job title");
-  const description = requireText(formData,"job_description","Job description");
+  const title = requireText(formData,"title","Job title",message);
+  const description = requireText(formData,"job_description","Job description",message);
   const requestedScope = value(formData,"coverage_scope");
   const scopes = ["nationwide","province","region","territory","area","district","city","multiple","flexible"];
   if (!scopes.includes(requestedScope)) redirect(message("error","Select a valid job location scope."));
@@ -484,12 +492,13 @@ export async function createJobAction(formData: FormData) {
   revalidatePath("/admin/reviews");
   revalidatePath("/admin/data");
   revalidatePath("/jobs");
-  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&submitted="+encodeURIComponent(jobId));
+  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&tab=jobs&submitted="+encodeURIComponent(jobId));
 }
 
 export async function deletePendingJobAction(formData: FormData) {
   const { supabase, workspace } = await requireWorkspace("jobs.manage", formData);
-  const jobId = requireText(formData, "job_id", "Job ID");
+  const message=workspaceMessage(workspace.company_id,"jobs");
+  const jobId = requireText(formData,"job_id","Job ID",message);
 
   const { data, error } = await supabase
     .from("jobs")
@@ -514,5 +523,17 @@ export async function deletePendingJobAction(formData: FormData) {
   }
 
   revalidatePath(COMPANY_PATH);
-  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&message="+encodeURIComponent("Job removed."));
+  redirect(COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&tab=jobs&message="+encodeURIComponent("Job removed."));
+}
+
+export async function saveCompanyInventoryAction(formData:FormData) {
+  const {supabase,workspace}=await requireWorkspace("products.manage",formData);
+  const productId=value(formData,"product_id"), quantity=value(formData,"quantity"), unit=value(formData,"stock_unit"), revision=value(formData,"revision");
+  const fail=(msg:string)=>productMessage(productId,"error",msg,workspace.company_id);
+  if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(productId)) redirect(workspaceMessage(workspace.company_id,"products")("error","Invalid product."));
+  if(!/^\d{1,10}$/.test(quantity)||Number(quantity)>1000000000||!/^\d{1,10}$/.test(revision)||Number(revision)>2147483646||!["unit","pack","box","bottle","bag","carton"].includes(unit))redirect(fail("Enter a valid whole stock quantity and unit."));
+  const {data,error}=await supabase.rpc("save_company_product_inventory",{p_company:workspace.company_id,p_product:productId,p_quantity:Number(quantity),p_unit:unit,p_expected_revision:Number(revision)});
+  if(error||typeof data!=="number")redirect(fail(error?.code==="40001"?"Inventory changed. Reload and try again.":"Inventory could not be saved. Check access and database readiness."));
+  revalidatePath(COMPANY_PATH);revalidatePath(`${COMPANY_PATH}/products/${productId}`);
+  redirect(productMessage(productId,"message","Private inventory count saved.",workspace.company_id));
 }

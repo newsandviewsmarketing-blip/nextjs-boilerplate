@@ -1,7 +1,7 @@
 import { productCategories } from "@/lib/marketplace";
 
 export type ProductEditorValue = {
-  company_user_id?: string | null;
+  company_id?: string | null;
   product_name?: string | null;
   product_code?: string | null;
   brand_name?: string | null;
@@ -17,6 +17,14 @@ export type ProductEditorValue = {
   composition?: string | null;
   strength?: string | null;
   dosage_form?: string | null;
+  presentation?: string | null;
+  packaging_type?: string | null;
+  pack_size_value?: string | null;
+  pack_size_unit?: string | null;
+  vaccine_type?: string | null;
+  concentration_value?: string | null;
+  concentration_unit?: string | null;
+  administration_route?: string | null;
   pack_sizes?: string[] | null;
   indications?: string | null;
   precautions?: string | null;
@@ -36,7 +44,7 @@ export type ProductEditorValue = {
   regulatory_number?: string | null;
 };
 
-type CompanyOption = { user_id: string; company_name: string };
+type CompanyOption = { id: string; company_name: string };
 
 function text(value: unknown) {
   return typeof value === "string" ? value : "";
@@ -61,23 +69,23 @@ export default function ProductEditorFields({
     <div className="form-grid product-editor-grid">
       {companies && (
         <div className="form-span-2">
-          <label htmlFor="company_user_id">Listing company</label>
+          <label htmlFor="company_id">Listing company</label>
           <select
-            id="company_user_id"
-            name="company_user_id"
-            defaultValue={text(product.company_user_id)}
+            id="company_id"
+            name="company_id"
+            defaultValue={text(product.company_id)}
             required
             disabled={lockCompany}
           >
             <option value="" disabled>Select an approved company</option>
             {companies.map((company) => (
-              <option key={company.user_id} value={company.user_id}>
+              <option key={company.id} value={company.id}>
                 {company.company_name}
               </option>
             ))}
           </select>
           {lockCompany && (
-            <input type="hidden" name="company_user_id" value={text(product.company_user_id)} />
+            <input type="hidden" name="company_id" value={text(product.company_id)} />
           )}
         </div>
       )}
@@ -104,6 +112,14 @@ export default function ProductEditorFields({
       <div><label htmlFor="routes">Administration routes</label><input id="routes" name="routes" defaultValue={list(product.routes)} /></div>
       <div><label htmlFor="dosage_form">Dosage / product form</label><input id="dosage_form" name="dosage_form" defaultValue={text(product.dosage_form)} /></div>
       <div><label htmlFor="strength">Strength</label><input id="strength" name="strength" defaultValue={text(product.strength)} /></div>
+      <div><label htmlFor="presentation">Presentation</label><input id="presentation" name="presentation" maxLength={180} defaultValue={text(product.presentation)} /></div>
+      <div><label htmlFor="packaging_type">Packaging type</label><input id="packaging_type" name="packaging_type" maxLength={180} defaultValue={text(product.packaging_type)} /></div>
+      <div><label htmlFor="pack_size_value">Pack size value</label><input id="pack_size_value" name="pack_size_value" maxLength={180} defaultValue={text(product.pack_size_value)} /></div>
+      <div><label htmlFor="pack_size_unit">Pack size unit</label><input id="pack_size_unit" name="pack_size_unit" maxLength={180} defaultValue={text(product.pack_size_unit)} /></div>
+      <div><label htmlFor="vaccine_type">Vaccine type (if applicable)</label><input id="vaccine_type" name="vaccine_type" maxLength={180} defaultValue={text(product.vaccine_type)} /></div>
+      <div><label htmlFor="concentration_value">Concentration value</label><input id="concentration_value" name="concentration_value" maxLength={180} defaultValue={text(product.concentration_value)} /></div>
+      <div><label htmlFor="concentration_unit">Concentration unit</label><input id="concentration_unit" name="concentration_unit" maxLength={180} defaultValue={text(product.concentration_unit)} /></div>
+      <div><label htmlFor="administration_route">Administration route</label><input id="administration_route" name="administration_route" maxLength={180} defaultValue={text(product.administration_route)} /></div>
       <div><label htmlFor="pack_sizes">Pack sizes</label><input id="pack_sizes" name="pack_sizes" defaultValue={list(product.pack_sizes)} placeholder="100 ml, 500 ml" /></div>
       <div className="form-span-2"><label htmlFor="composition">Composition</label><textarea id="composition" name="composition" defaultValue={text(product.composition)} /></div>
       <div className="form-span-2"><label htmlFor="indications">Indications / intended use</label><textarea id="indications" name="indications" defaultValue={text(product.indications)} /></div>

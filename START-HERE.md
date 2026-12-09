@@ -1,3 +1,11 @@
+# VC-MASTER-013-A enterprise optimization candidate — 9 December 2026
+
+Start with [the enterprise completion register](docs/master/VC-MASTER-013-A-COMPLETION-REGISTER.md), [release gates](docs/master/ENTERPRISE-RELEASE-GATES.md) and [policy](docs/master/VC-MASTER-013-A.md). This is the complete reconciled source tree, not production-approved. Master Plan and Field Register are included as original review baselines. The previous workspace report below is historical.
+
+# Current release candidate — 9 December 2026
+
+Read [the consolidated workspace release report](docs/workspace-closure/RELEASE-REPORT.md) first. This source is NOT production-approved; apply the verified migrations and run all acceptance gates before deployment. Older instructions below are historical.
+
 # VetConnect Consolidated Release Candidate — Start Here
 
 **Release candidate date:** 24 August 2026

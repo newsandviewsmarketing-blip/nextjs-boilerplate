@@ -20,8 +20,8 @@ export default async function NewAdminProductPage({
   const identity = await requireAdminPermission("products.manage", "/admin/products/new");
   const supabase = await createClient();
   const { data: companies } = await supabase
-    .from("public_companies")
-    .select("user_id, company_name")
+    .from("public_company_directory")
+    .select("id, company_name")
     .order("company_name");
 
   return (

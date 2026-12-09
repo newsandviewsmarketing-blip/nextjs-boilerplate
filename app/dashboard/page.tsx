@@ -11,39 +11,15 @@ import { signOutAction } from "../auth/actions";
 import { updateProfileAction } from "./actions";
 import { getCurrentIdentity, isAdminRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { shouldOpenCustomerHome } from "@/lib/customer-workspace";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const dynamic = "force-dynamic";
 
-const companyRoleOptions = [
-  ["manufacturer", "Manufacturer"],
-  ["principal", "Principal"],
-  ["importer", "Importer"],
-  ["distributor", "Distributor"],
-  ["marketer", "Marketer"],
-  ["indentor", "Indentor"],
-  ["registration_holder", "Registration Holder"],
-  ["service_provider", "Service Provider"],
-] as const;
-
-const sectorOptions = [
-  "Poultry",
-  "Livestock",
-  "Dairy",
-  "Pets / Companion Animals",
-  "Equine",
-  "Aquaculture / Fisheries",
-  "Feed / Nutrition",
-  "Diagnostics / Laboratory",
-  "Biosecurity",
-  "Equipment / Technology",
-  "One Health",
-] as const;
-
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; message?: string }>;
+  searchParams: Promise<{ error?: string; message?: string; section?: string }>;
 }) {
   const params = await searchParams;
   if (!isSupabaseConfigured()) {
@@ -72,12 +48,11 @@ export default async function DashboardPage({
 
   const identity = await getCurrentIdentity();
   if (!identity) redirect("/login?next=/dashboard");
+  if (!params.error && !params.message && shouldOpenCustomerHome(identity, params.section)) redirect("/dashboard/customer");
   const supabase = await createClient();
   const role = identity.profile?.primary_role ?? identity.roles[0] ?? "user";
   const isAdmin = identity.roles.some(isAdminRole);
   let specialistProfile: Record<string, unknown> | null = null;
-  let companyRoleRows: { role_type: string; details: string }[] = [];
-  let companySectorRows: { sector: string }[] = [];
 
   if (role === "veterinarian") {
     const { data } = await supabase
@@ -86,15 +61,6 @@ export default async function DashboardPage({
       .eq("user_id", identity.userId)
       .maybeSingle();
     specialistProfile = data;
-  } else if (role === "company") {
-    const [{ data }, { data: roles }, { data: sectors }] = await Promise.all([
-      supabase.from("company_profiles").select("*").eq("user_id", identity.userId).maybeSingle(),
-      supabase.from("company_roles").select("role_type, details").eq("company_user_id", identity.userId).eq("is_active", true),
-      supabase.from("company_sectors").select("sector").eq("company_user_id", identity.userId),
-    ]);
-    specialistProfile = data;
-    companyRoleRows = roles ?? [];
-    companySectorRows = sectors ?? [];
   } else if (role === "professional" || role === "candidate") {
     const { data } = await supabase
       .from("professional_profiles")
@@ -134,8 +100,8 @@ export default async function DashboardPage({
     <CareerWorkspaceFrame
       active="account" module="account"
       name={identity.profile?.full_name||identity.email}
-      photoUrl={portrait?.data?.image_url??(role==='company'?String(specialistProfile?.logo_url??''):null)}
-      headline={role==="veterinarian"?"Veterinarian":role==="company"?"Company account":role==="laboratory"?"Laboratory account":role==="candidate"?"Student / job seeker":isAdmin?"Platform administration":role==="user"?"Member account":"Professional account"}
+      photoUrl={portrait?.data?.image_url??null}
+      headline={role==="veterinarian"?"Veterinarian":role==="company"?"Company representative":role==="laboratory"?"Laboratory account":role==="candidate"?"Student / job seeker":isAdmin?"Platform administration":role==="user"?"Member account":"Professional account"}
       location={[identity.profile?.city,identity.profile?.province].filter(Boolean).join(", ")}
       title="Manage your account details."
       description="One place for identity and contact information. Your clinics, jobs and company relationships remain connected but separate.">
@@ -182,10 +148,11 @@ export default async function DashboardPage({
         <p>Open your connected workspaces to manage your records. Availability and commercial activity depend on your approved services and permissions.</p>
         <div className="workspace-record-list">
           {process.env.VETCONNECT_CLINICAL_PILOT === "true" && <article><div><h3>Animal health</h3><p>Register and view your animals.</p></div><Link className="button button-secondary" href="/dashboard/clinical">My animals</Link></article>}
-          <article><div><h3>My appointments</h3><p>View your booking requests and appointment history.</p></div><Link className="button button-secondary" href="/dashboard/appointments">Open appointments</Link></article>
+          <article><div><h3>Use VetConnect as a customer</h3><p>Find care and view the requests you made, without leaving this account.</p></div><Link className="button button-secondary" href="/dashboard/customer">Open Customer workspace</Link></article>
+          {role !== "user" && <article><div><h3>Provider appointments</h3><p>Open your professional appointment workspace.</p></div><Link className="button button-secondary" href="/dashboard/appointments">Open appointments</Link></article>}
           {canUseCareer&&<article><div><h3>My professional profile</h3><p>Photo, expertise, education, credentials and career details.</p></div><Link className="button button-secondary" href="/dashboard/professional">Manage profile</Link></article>}
           {identity.roles.some(item=>["veterinarian","professional","company"].includes(item))&&<article><div><h3>Clinics, services and appointments</h3><p>Manage clinic bookings and open the veterinarian appointment inbox.</p></div><div className="card-actions"><Link className="button button-secondary" href="/dashboard/clinics">Clinic workspace</Link></div></article>}
-          {identity.roles.includes("veterinarian")&&<article><div><h3>Online consultation</h3><p>Manage preferences. Calling remains subject to verified eligibility and release controls.</p></div><Link className="button button-secondary" href="/dashboard/consultation">Manage services</Link></article>}
+          {identity.roles.includes("veterinarian")&&<article><div><h3>My veterinary services</h3><p>Choose whether to offer veterinary services. Set up your practice separately from your career profile.</p></div><Link className="button button-secondary" href="/dashboard/veterinary-services">Manage veterinary services</Link></article>}
 
         </div>
       </section>
@@ -223,14 +190,14 @@ export default async function DashboardPage({
                   />
                 </div>
                 <PakistanLocationFields
-                  defaultProvince={String(identity.profile?.province ?? specialistProfile?.province ?? "")}
-                  defaultDistrict={String(identity.profile?.district ?? specialistProfile?.district ?? "")}
-                  defaultTehsil={String(identity.profile?.tehsil ?? specialistProfile?.tehsil ?? "")}
-                  defaultCity={String(identity.profile?.city ?? specialistProfile?.city ?? "")}
+                  defaultProvince={String(identity.profile?.province ?? "")}
+                  defaultDistrict={String(identity.profile?.district ?? "")}
+                  defaultTehsil={String(identity.profile?.tehsil ?? "")}
+                  defaultCity={String(identity.profile?.city ?? "")}
                 />
               </div>
-              <details className="vcx-account-details" open={role==="company"||role==="laboratory"||(role==="veterinarian"&&!String(specialistProfile?.pvmc_number??"").trim())}>
-                <summary><strong>{role==="veterinarian"?"Veterinary profession & PVMC":role==="company"?"Company account information":role==="laboratory"?"Laboratory account information":"Professional extras"}</strong><small>Optional and role-specific information · click to expand</small></summary>
+              {["veterinarian","professional","candidate","laboratory"].includes(role)&&<details className="vcx-account-details" open={role==="laboratory"||(role==="veterinarian"&&!String(specialistProfile?.pvmc_number??"").trim())}>
+                <summary><strong>{role==="veterinarian"?"Veterinary profession & PVMC":role==="laboratory"?"Laboratory account information":"Professional extras"}</strong><small>Optional and role-specific information · click to expand</small></summary>
                 <div className="form-grid">
                 {role === "veterinarian" && (
                   <>
@@ -276,114 +243,6 @@ export default async function DashboardPage({
                       defaultSpecialization={String(specialistProfile?.specialization ?? "")}
                       defaultServices={Array.isArray(specialistProfile?.services) ? specialistProfile.services.map(String) : []}
                     />
-                  </>
-                )}
-                {role === "company" && (
-                  <>
-                    <div>
-                      <label htmlFor="company_name">Company name</label>
-                      <input
-                        id="company_name"
-                        name="company_name"
-                        defaultValue={String(
-                          specialistProfile?.company_name ?? "",
-                        )}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="business_type">Business type</label>
-                      <input
-                        id="business_type"
-                        name="business_type"
-                        defaultValue={String(
-                          specialistProfile?.business_type ?? "",
-                        )}
-                      />
-                    </div>
-                    <div className="form-span-2">
-                      <label>Company roles and role details</label>
-                      <div className="role-check-grid">
-                        {companyRoleOptions.map(([value, label]) => {
-                          const saved = companyRoleRows.find((item) => item.role_type === value);
-                          return (
-                            <div className="role-check-row" key={value}>
-                              <label>
-                                <input type="checkbox" name="company_roles" value={value} defaultChecked={Boolean(saved)} />
-                                {label}
-                              </label>
-                              <input name={`role_details_${value}`} defaultValue={saved?.details ?? ""} placeholder={`What does the company do as ${label.toLowerCase()}?`} />
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                    <div className="form-span-2">
-                      <label htmlFor="company_sectors">Sector coverage</label>
-                      <select id="company_sectors" name="company_sectors" multiple defaultValue={companySectorRows.map((item) => item.sector)}>
-                        {sectorOptions.map((sector) => <option key={sector}>{sector}</option>)}
-                      </select>
-                      <p className="form-help">Use Ctrl or Command to select more than one sector.</p>
-                    </div>
-                    <div>
-                      <label htmlFor="registration_number">
-                        NTN / registration number
-                      </label>
-                      <input
-                        id="registration_number"
-                        name="registration_number"
-                        defaultValue={String(
-                          specialistProfile?.registration_number ?? "",
-                        )}
-                      />
-                    </div>
-                    <div className="form-span-2">
-                      <label htmlFor="address">Business address</label>
-                      <input
-                        id="address"
-                        name="address"
-                        defaultValue={String(specialistProfile?.address ?? "")}
-                      />
-                    </div>
-                    <div className="form-span-2">
-                      <label htmlFor="description">Company description</label>
-                      <textarea
-                        id="description"
-                        name="description"
-                        defaultValue={String(
-                          specialistProfile?.description ?? "",
-                        )}
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="website">Website</label>
-                      <input
-                        id="website"
-                        name="website"
-                        type="url"
-                        defaultValue={String(specialistProfile?.website ?? "")}
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="contact_email">Public contact email</label>
-                      <input
-                        id="contact_email"
-                        name="contact_email"
-                        type="email"
-                        defaultValue={String(
-                          specialistProfile?.contact_email ?? "",
-                        )}
-                      />
-                    </div>
-                    <div className="form-span-2">
-                      <label htmlFor="logo_url">Public logo URL</label>
-                      <input
-                        id="logo_url"
-                        name="logo_url"
-                        type="url"
-                        defaultValue={String(specialistProfile?.logo_url ?? "")}
-                      />
-                    </div>
                   </>
                 )}
                 {(role === "professional" || role === "candidate") && (
@@ -477,10 +336,10 @@ export default async function DashboardPage({
                   </>
                 )}
                 </div>
-              </details>
+              </details>}
               <p className="form-help">Saving account information does not authorize clinical practice or publish a clinic. Those reviews remain separate.</p>
               <FormSubmitButton pendingLabel="Saving profile...">
-                Save profile
+                Save account details
               </FormSubmitButton>
             </form>
       </section>

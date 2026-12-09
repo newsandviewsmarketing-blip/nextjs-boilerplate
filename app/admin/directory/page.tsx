@@ -1,4 +1,5 @@
 import Link from "next/link";
+import styles from "./directory.module.css";
 import CompanyLogo from "../components/CompanyLogo";
 import AdminNav from "../components/AdminNav";
 import FormMessage from "../../components/FormMessage";
@@ -7,7 +8,24 @@ import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 type Params = { q?: string; kind?: string; status?: string; error?: string; message?: string; category?: string; city?: string; page?: string; size?: string };
-type Row = { key:string; kind:string; name:string; subtitle:string; location:string; status:string; publicStatus:string; href:string; publicHref?:string; category?:string; logoUrl?:string|null };
+type Row = { key:string; kind:string; name:string; subtitle:string; location:string; status:string; publicStatus:string; pvmcStatus?:string; href:string; publicHref?:string; category?:string; logoUrl?:string|null };
+
+const recordTypes: Record<string, string> = {
+  account: "Account",
+  managed_person: "Managed profile",
+  company: "Company",
+  clinic: "Clinic",
+  laboratory: "Laboratory",
+  job: "Job",
+  product: "Product",
+};
+
+function StatusBadge({ value }: { value?: string }) {
+  const label = value?.trim() || "—";
+  return <span className={styles.badge} data-status={label.toLowerCase()}>
+    {label.replaceAll("_", " ")}
+  </span>;
+}
 
 export default async function AdminDirectoryPage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
@@ -33,9 +51,9 @@ export default async function AdminDirectoryPage({ searchParams }: { searchParam
   for (const p of profiles.data ?? []) {
     const v = vetMap.get(p.id); const pr = profMap.get(p.id);
     const status = v?.verification_status || pr?.verification_status || p.account_status;
-    rows.push({ key:`user-${p.id}`,kind:"account",name:p.full_name||p.email,category:v?.specialization||pr?.professional_type||p.primary_role,subtitle:`${p.email} · ${p.primary_role}${v?.veterinary_sector?` · ${v.veterinary_sector}`:""}`,location:loc(p),status:String(status||"—"),publicStatus:v?`${v.verification_status}/${v.pvmc_verification_status}`:pr?String(pr.profile_visibility):"Account",href:`/admin/users/${p.id}`,publicHref:v?.verification_status==="approved"&&v?.pvmc_verification_status==="approved"?`/vets/${p.id}`:pr?.verification_status==="approved"?`/professionals/${pr.slug}`:undefined });
+    rows.push({ key:`user-${p.id}`,kind:"account",name:p.full_name||p.email,category:v?.specialization||pr?.professional_type||p.primary_role,subtitle:`${p.email} · ${p.primary_role}${v?.veterinary_sector?` · ${v.veterinary_sector}`:""}`,location:loc(p),status:String(status||"—"),publicStatus:pr?String(pr.profile_visibility || "—"):"—",pvmcStatus:v?.pvmc_verification_status ?? undefined,href:`/admin/users/${p.id}`,publicHref:v?.verification_status==="approved"&&v?.pvmc_verification_status==="approved"?`/vets/${p.id}`:pr?.verification_status==="approved"?`/professionals/${pr.slug}`:undefined });
   }
-  for (const r of managed.data ?? []) rows.push({ key:`managed-${r.id}`,kind:"managed_person",name:r.full_name,category:r.profile_kind,subtitle:`Staff-assisted ${r.profile_kind} · ${r.contact_email||"no client login"}`,location:loc(r),status:r.verification_status,publicStatus:r.is_published?"Published":"Not published",href:`/admin/directory/managed_person/${r.id}`,publicHref:r.is_published?(r.profile_kind==="veterinarian"?`/vets/${r.id}`:`/professionals/${r.slug}`):undefined });
+  for (const r of managed.data ?? []) rows.push({ key:`managed-${r.id}`,kind:"managed_person",name:r.full_name,category:r.profile_kind,subtitle:`Staff-assisted ${r.profile_kind} · ${r.contact_email||"no client login"}`,location:loc(r),status:r.verification_status,publicStatus:r.is_published?"Published":"Not published",pvmcStatus:r.profile_kind==="veterinarian"?(r.pvmc_verification_status ?? undefined):undefined,href:`/admin/directory/managed_person/${r.id}`,publicHref:r.is_published?(r.profile_kind==="veterinarian"?`/vets/${r.id}`:`/professionals/${r.slug}`):undefined });
   for (const r of companies.data ?? []) rows.push({ key:`company-${r.id}`,kind:"company",name:r.canonical_name,logoUrl:r.logo_url,subtitle:r.business_type||"Company",location:loc(r),status:r.verification_status,publicStatus:r.is_published?"Published":"Not published",href:`/admin/directory/company/${r.id}`,publicHref:r.is_published?`/companies/${r.id}`:undefined });
   for (const r of clinics.data ?? []) rows.push({ key:`clinic-${r.id}`,kind:"clinic",name:r.clinic_name,subtitle:r.facility_type,location:loc(r),status:r.verification_status,publicStatus:r.is_published?"Published":"Not published",href:`/admin/directory/clinic/${r.id}`,publicHref:r.is_published?`/clinics/${r.slug}`:undefined });
   for (const r of labs.data ?? []) rows.push({ key:`lab-${r.id}`,kind:"laboratory",name:r.laboratory_name,subtitle:r.laboratory_type,location:loc(r),status:r.verification_status,publicStatus:r.is_published?"Published":"Not published",href:`/admin/directory/laboratory/${r.id}`,publicHref:r.is_published?`/labs/${r.slug}`:undefined });
@@ -43,7 +61,7 @@ export default async function AdminDirectoryPage({ searchParams }: { searchParam
   for (const r of products.data ?? []) rows.push({ key:`product-${r.id}`,kind:"product",name:r.product_name,subtitle:r.category||"Product",location:"—",status:r.verification_status,publicStatus:r.is_published?"Published":"Not published",href:`/admin/products/${r.id}`,publicHref:r.is_published?`/marketplace/${r.slug}`:undefined });
 
   const q = (params.q??"").toLowerCase().trim();
-  const filtered = rows.filter((r) => (!q || `${r.name} ${r.subtitle} ${r.location}`.toLowerCase().includes(q)) && (!params.kind||params.kind==="all"||r.kind===params.kind) && (!params.status||params.status==="all"||r.status===params.status) && (!params.category||(r.category||r.subtitle)===params.category) && (!params.city||r.location===params.city));
+  const filtered = rows.filter((r) => (!q || `${r.name} ${r.category ?? ""} ${r.subtitle} ${r.location}`.toLowerCase().includes(q)) && (!params.kind||params.kind==="all"||r.kind===params.kind) && (!params.status||params.status==="all"||r.status===params.status) && (!params.category||(r.category||r.subtitle)===params.category) && (!params.city||r.location===params.city));
   const kinds = [...new Set(rows.map((r)=>r.kind))].sort();
 
   const size = [25,50,100].includes(Number(params.size)) ? Number(params.size) : 25;
@@ -53,12 +71,151 @@ export default async function AdminDirectoryPage({ searchParams }: { searchParam
   const scope = rows.filter(r=>!params.kind||params.kind==="all"||r.kind===params.kind);
   const categories = [...new Set(scope.map(r=>r.category||r.subtitle).filter(Boolean))].sort();
   const cities = [...new Set(scope.map(r=>r.location))].sort();
-  return <main className="vc-admin-page">
-    <section className="section compact-section"><div className="shell admin-control-layout" style={{width:"96%",maxWidth:"none"}}><div className="admin-control-sidebar"><AdminNav roles={identity.roles}/></div><div className="admin-control-content vc-admin-main"><div className="vc-admin-toolbar"><div><span className="section-kicker">VETCONNECT / ADMIN CONTROL</span><h1>{params.kind==="company"?"Company management":"Master directory"}</h1><p>Manage records and publication from one workspace.</p></div><Link className="button button-secondary" href="/admin">Dashboard</Link></div><FormMessage error={params.error} message={params.message}/>
-      <div className="admin-summary"><article><b>{rows.length}</b><span>All records</span></article><article><b>{rows.filter(r=>r.kind==="account"||r.kind==="managed_person").length}</b><span>People/accounts</span></article><article><b>{rows.filter(r=>["company","clinic","laboratory"].includes(r.kind)).length}</b><span>Organizations/facilities</span></article><article><b>{filtered.length}</b><span>Filtered results</span></article></div>
-      <form className="admin-directory-filters" method="get"><div><label>Search</label><input name="q" defaultValue={params.q??""} placeholder="Name, email, sector, city..."/></div><div><label>Record type</label><select name="kind" defaultValue={params.kind??"all"}><option value="all">All record types</option>{kinds.map(k=><option key={k} value={k}>{k.replaceAll("_"," ")}</option>)}</select></div><div><label>Status</label><select name="status" defaultValue={params.status??"all"}><option value="all">All statuses</option><option value="approved">Approved</option><option value="pending">Pending</option><option value="rejected">Rejected</option><option value="active">Active</option></select></div><div><label>Category</label><select name="category" defaultValue={params.category??""}><option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select></div><div><label>City</label><select name="city" defaultValue={params.city??""}><option value="">All cities</option>{cities.map(c=><option key={c}>{c}</option>)}</select></div><div><label>Rows per page</label><select name="size" defaultValue={String(size)}>{[25,50,100].map(n=><option key={n}>{n}</option>)}</select></div><button className="button button-primary" type="submit">Apply filters</button><Link className="button button-secondary" href="/admin/directory">Clear</Link></form>
-      <div className="admin-directory-table-wrap"><table className="admin-directory-table" style={{minWidth:640,width:"100%"}}><thead><tr><th>{params.kind==="company"?"Company name":"Name / Record"}</th><th>Category</th><th>City</th><th>Actions</th></tr></thead><tbody>{filtered.slice((page-1)*size,page*size).map(r=><tr key={r.key}><td><div style={{display:"flex",alignItems:"center",gap:10}}>{r.kind==="company"&&<span aria-hidden="true" style={{width:44,height:44,flexShrink:0,border:"1px solid #dce3ea",borderRadius:8,display:"grid",placeItems:"center",backgroundColor:"#f1f5f9",overflow:"hidden"}}>{r.logoUrl&&/^https?:\/\//i.test(r.logoUrl)?<CompanyLogo src={r.logoUrl} name={r.name}/>:r.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase()}</span>}<div><Link href={r.href}><b>{r.name}</b></Link><small>{r.status} · {r.publicStatus}{r.publicHref&&<> · <Link href={r.publicHref} target="_blank" rel="noopener noreferrer">Public ↗</Link></>}</small></div></div></td><td>{r.category||r.subtitle}</td><td>{r.location}</td><td><Link href={r.href} target="_blank" rel="noopener noreferrer">View</Link>{canEdit&&r.kind==="company"&&<> · <Link href={r.href+"?panel=record-actions#company-editor"} target="_blank" rel="noopener noreferrer">Edit / Update</Link></>}{canEdit&&["managed_person","clinic","laboratory"].includes(r.kind)&&<> · <Link href={r.href+"?panel=record-actions"} target="_blank" rel="noopener noreferrer">Edit / Update</Link></>}{rights.has("profiles.review")&&["company","managed_person","clinic","laboratory"].includes(r.kind)&&<> · <Link href={r.href+"?panel=record-actions"} target="_blank" rel="noopener noreferrer">Review / publication</Link></>}</td></tr>)}</tbody></table></div>
-      {!filtered.length&&<p>No matching records.</p>}
-      <nav aria-label="Directory pagination" className="management-links">{page>1&&<Link href={pageHref(page-1)}>Previous</Link>}<span>Page {page} of {pages}</span>{page<pages&&<Link href={pageHref(page+1)}>Next</Link>}</nav>
-    </div></div></section></main>;
+  const hasLoadError = [profiles, vets, professionals, managed, companies, clinics, labs, jobs, products]
+    .some(result => result.error);
+  const pending = rows.filter(row => row.status === "pending").length;
+  const approved = rows.filter(row => row.status === "approved").length;
+  const rejected = rows.filter(row => row.status === "rejected").length;
+  const summary = [
+    { label: "All records", count: rows.length, status: "all" },
+    { label: "Pending review", count: pending, status: "pending" },
+    { label: "Approved", count: approved, status: "approved" },
+    { label: "Rejected", count: rejected, status: "rejected" },
+  ];
+  const activeStatus = params.status || "all";
+  const viewTitle = params.kind === "company" ? "Company management" : "Master directory";
+
+  return (
+    <main className="vc-admin-page">
+      <section className="section compact-section">
+        <div className={"shell admin-control-layout " + styles.layout}>
+          <div className="admin-control-sidebar"><AdminNav roles={identity.roles} /></div>
+          <div className="admin-control-content vc-admin-main">
+            <header className="vc-admin-toolbar">
+              <div><h1>{viewTitle}</h1><p>Find records and open their review or publication settings.</p></div>
+              <Link className="button button-secondary" href="/admin">Admin overview</Link>
+            </header>
+            <FormMessage error={params.error} message={params.message} />
+            {hasLoadError && <p role="status" className="form-message form-message-error">
+              Some records could not load. Counts and results may be incomplete.
+            </p>}
+
+            <nav className={styles.summary} aria-label="Directory status filters">
+              {summary.map(item => (
+                <Link key={item.status} href={"/admin/directory?status=" + item.status}
+                  aria-current={activeStatus === item.status ? "true" : undefined}>
+                  <span>{item.label}</span>
+                  <strong>{item.count}</strong>
+                </Link>
+              ))}
+            </nav>
+
+            <section className={styles.panel} aria-labelledby="directory-results">
+              <form className={styles.filters} method="get">
+                <label className={styles.search}>Search
+                  <input name="q" defaultValue={params.q ?? ""} placeholder="Name, email, category or city" type="search" />
+                </label>
+                <label>Record type
+                  <select name="kind" defaultValue={params.kind ?? "all"}>
+                    <option value="all">All types</option>
+                    {kinds.map(kind => <option key={kind} value={kind}>{recordTypes[kind] ?? kind}</option>)}
+                  </select>
+                </label>
+                <label>Status
+                  <select name="status" defaultValue={activeStatus}>
+                    <option value="all">All statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="approved">Approved</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="active">Active</option>
+                  </select>
+                </label>
+                <label>Category
+                  <select name="category" defaultValue={params.category ?? ""}>
+                    <option value="">All categories</option>
+                    {categories.map(category => <option key={category}>{category}</option>)}
+                  </select>
+                </label>
+                <label>City
+                  <select name="city" defaultValue={params.city ?? ""}>
+                    <option value="">All cities</option>
+                    {cities.map(city => <option key={city}>{city}</option>)}
+                  </select>
+                </label>
+                <div className={styles.filterActions}>
+                  <button className="button button-primary" type="submit">Apply filters</button>
+                  <Link className="button button-secondary" href="/admin/directory">Reset</Link>
+                </div>
+                <label className={styles.pageSize}>Rows per page
+                  <select name="size" defaultValue={String(size)}>
+                    {[25, 50, 100].map(count => <option key={count} value={count}>{count}</option>)}
+                  </select>
+                </label>
+              </form>
+
+              <div className={styles.resultsHeading}>
+                <h2 id="directory-results">Directory records</h2>
+                <p>{filtered.length ? (page - 1) * size + 1 : 0}–{Math.min(page * size, filtered.length)} of {filtered.length}</p>
+              </div>
+              {filtered.length ? (
+                <div className={styles.tableWrap} role="region" aria-label="Directory results table" tabIndex={0}>
+                  <table className={styles.table}>
+                    <thead><tr>
+                      <th scope="col">Record</th><th scope="col">Category</th><th scope="col">City</th>
+                      <th scope="col">Review / status</th><th scope="col">PVMC</th>
+                      <th scope="col">Visibility</th><th scope="col">Actions</th>
+                    </tr></thead>
+                    <tbody>
+                      {filtered.slice((page - 1) * size, page * size).map(row => {
+                        const hasRecordActions = ["company", "managed_person", "clinic", "laboratory"].includes(row.kind);
+                        const canReview = hasRecordActions && rights.has("profiles.review");
+                        const canEditRecord = hasRecordActions && canEdit;
+                        const recordActionsUrl = row.href + "?panel=record-actions";
+                        return (
+                          <tr key={row.key}>
+                            <th scope="row">
+                              <div className={styles.record}>
+                                {row.kind === "company" && <span className={styles.logo} aria-hidden="true">
+                                  {row.logoUrl && /^https?:\/\//i.test(row.logoUrl)
+                                    ? <CompanyLogo src={row.logoUrl} name={row.name} />
+                                    : row.name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase()}
+                                </span>}
+                                <div><Link href={row.href}>{row.name}</Link><small>{recordTypes[row.kind] ?? row.kind}</small></div>
+                              </div>
+                            </th>
+                            <td>{row.category || row.subtitle}</td>
+                            <td>{row.location}</td>
+                            <td><StatusBadge value={row.status} /></td>
+                            <td><StatusBadge value={row.pvmcStatus} /></td>
+                            <td><StatusBadge value={row.publicStatus} /></td>
+                            <td>
+                              <div className={styles.rowActions}>
+                                <Link href={row.href}>View</Link>
+                                {canEditRecord && row.kind === "company" &&
+                                  <Link href={recordActionsUrl + "#company-editor"}>Edit</Link>}
+                                {(canReview || (canEditRecord && row.kind !== "company")) && <Link href={recordActionsUrl}>
+                                  {canReview && canEditRecord && row.kind !== "company" ? "Edit / review" : canReview ? "Review" : "Edit"}
+                                </Link>}
+                                {row.publicHref && <Link href={row.publicHref} target="_blank" rel="noopener noreferrer"
+                                  aria-label={"Open public page for " + row.name + " (new tab)"}>Public page ↗</Link>}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : <p className={styles.empty}>{hasLoadError ? "No records available to display." : "No records match these filters."}</p>}
+              {pages > 1 && <nav aria-label="Directory pagination" className={styles.pagination}>
+                {page > 1 && <Link className="button button-secondary" href={pageHref(page - 1)}>Previous</Link>}
+                <span>Page {page} of {pages}</span>
+                {page < pages && <Link className="button button-secondary" href={pageHref(page + 1)}>Next</Link>}
+              </nav>}
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
 }

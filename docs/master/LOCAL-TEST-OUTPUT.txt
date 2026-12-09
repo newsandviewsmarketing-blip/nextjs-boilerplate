@@ -1,0 +1,1799 @@
+
+> vetconnect-pakistan@4.1.1-rc.20261106 test
+> node --experimental-strip-types --test scripts/source.test.mjs scripts/phase1-security.test.mjs scripts/editor-dossier.test.mjs scripts/veterinary-credential.test.mjs scripts/registration-category.test.mjs scripts/registration-institution-aliases.test.mjs scripts/public-clinic-vet-affiliations.test.mjs scripts/registration-education.test.mjs scripts/master-data-normalization.test.mjs scripts/nonclinical-exception.test.mjs scripts/career-cv-defaults.test.mjs scripts/career-matching.test.mjs scripts/career-alerts-db.test.mjs scripts/career-cover-letter-db.test.mjs scripts/site-content.test.mjs scripts/workspace-navigation.test.mjs scripts/customer-workspace-routing.test.mjs scripts/company-profile.test.mjs tests/company-workspace-tabs.test.mjs tests/company-editor-assignments.test.mjs scripts/company-directory-search.test.mjs scripts/managed-clinic-records.test.mjs scripts/clinic-archive.test.mjs scripts/vetconnect-booking-price.test.mjs scripts/consultation-finance-policy.test.mjs scripts/consultation-candidate.test.mjs scripts/consultation-room-policy.test.mjs scripts/consultation-session-policy.test.mjs scripts/consultation-db.test.mjs scripts/vet-appointment-engine.test.mjs scripts/practice-access.test.mjs scripts/vet-practice-services.test.mjs scripts/vet-service-draft-sync.test.mjs scripts/clinical-addon.test.mjs scripts/clinical-rls.test.mjs scripts/animal-checkout-history.test.mjs scripts/clinical-test-visit.test.mjs scripts/public-clinic-compat.test.mjs scripts/public-clinic-view-privacy.test.mjs scripts/workspace-closure.test.mjs scripts/enterprise-optimization.test.mjs
+
+TAP version 13
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@electric-sql/pglite' imported from /mnt/data/vc_enterprise_work/scripts/animal-checkout-history.test.mjs
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: scripts/animal-checkout-history.test.mjs
+not ok 1 - scripts/animal-checkout-history.test.mjs
+  ---
+  duration_ms: 48.985531
+  type: 'test'
+  location: '/mnt/data/vc_enterprise_work/scripts/animal-checkout-history.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@electric-sql/pglite' imported from /mnt/data/vc_enterprise_work/scripts/career-alerts-db.test.mjs
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: scripts/career-alerts-db.test.mjs
+not ok 2 - scripts/career-alerts-db.test.mjs
+  ---
+  duration_ms: 50.888134
+  type: 'test'
+  location: '/mnt/data/vc_enterprise_work/scripts/career-alerts-db.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@electric-sql/pglite' imported from /mnt/data/vc_enterprise_work/scripts/career-cover-letter-db.test.mjs
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: scripts/career-cover-letter-db.test.mjs
+not ok 3 - scripts/career-cover-letter-db.test.mjs
+  ---
+  duration_ms: 53.207344
+  type: 'test'
+  location: '/mnt/data/vc_enterprise_work/scripts/career-cover-letter-db.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: prefills all qualifications and experience from the authenticated owner profile
+ok 4 - prefills all qualifications and experience from the authenticated owner profile
+  ---
+  duration_ms: 1.312566
+  type: 'test'
+  ...
+# Subtest: saved CV wins, including deliberate omissions
+ok 5 - saved CV wins, including deliberate omissions
+  ---
+  duration_ms: 0.648466
+  type: 'test'
+  ...
+# Subtest: missing optional profile fields remain blank without invented work experience
+ok 6 - missing optional profile fields remain blank without invented work experience
+  ---
+  duration_ms: 0.242615
+  type: 'test'
+  ...
+# Subtest: current role already saved during registration is reused without inventing dates
+ok 7 - current role already saved during registration is reused without inventing dates
+  ---
+  duration_ms: 0.375475
+  type: 'test'
+  ...
+# Subtest: publication and deadline checks reject drafts, revoked and expired jobs
+ok 8 - publication and deadline checks reject drafts, revoked and expired jobs
+  ---
+  duration_ms: 2.022053
+  type: 'test'
+  ...
+# Subtest: sectors and roles accept multiple choices and empty lists keep the search open
+ok 9 - sectors and roles accept multiple choices and empty lists keep the search open
+  ---
+  duration_ms: 0.839864
+  type: 'test'
+  ...
+# Subtest: remote, country, international and city preferences do not imply visa eligibility
+ok 10 - remote, country, international and city preferences do not imply visa eligibility
+  ---
+  duration_ms: 0.270608
+  type: 'test'
+  ...
+# Subtest: salary matching compares only same currency and period; flexibility and undisclosed pay are explicit
+ok 11 - salary matching compares only same currency and period; flexibility and undisclosed pay are explicit
+  ---
+  duration_ms: 0.454704
+  type: 'test'
+  ...
+# Subtest: preference input validates amounts, limits and opt-in without inventing experience
+ok 12 - preference input validates amounts, limits and opt-in without inventing experience
+  ---
+  duration_ms: 32.932905
+  type: 'test'
+  ...
+# Subtest: worker rechecks opt-out, verified email, review status and withdrawn listings before sending
+ok 13 - worker rechecks opt-out, verified email, review status and withdrawn listings before sending
+  ---
+  duration_ms: 4.864802
+  type: 'test'
+  ...
+# Subtest: worker uses verified login email, idempotency key, match reason and preferences link
+ok 14 - worker uses verified login email, idempotency key, match reason and preferences link
+  ---
+  duration_ms: 0.877611
+  type: 'test'
+  ...
+# Subtest: provider and database failures remain retryable rather than claiming successful email delivery
+ok 15 - provider and database failures remain retryable rather than claiming successful email delivery
+  ---
+  duration_ms: 0.588286
+  type: 'test'
+  ...
+# Subtest: optional internship focus includes trainee roles and avoids confusing international with internship
+ok 16 - optional internship focus includes trainee roles and avoids confusing international with internship
+  ---
+  duration_ms: 0.96981
+  type: 'test'
+  ...
+# Subtest: searchable choice chips preserve approved labels with commas and do not change opt-in defaults
+ok 17 - searchable choice chips preserve approved labels with commas and do not change opt-in defaults
+  ---
+  duration_ms: 1.212735
+  type: 'test'
+  ...
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@electric-sql/pglite' imported from /mnt/data/vc_enterprise_work/scripts/clinic-archive.test.mjs
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: scripts/clinic-archive.test.mjs
+not ok 6 - scripts/clinic-archive.test.mjs
+  ---
+  duration_ms: 40.193764
+  type: 'test'
+  location: '/mnt/data/vc_enterprise_work/scripts/clinic-archive.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# (node:9186) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:9186) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/vc_enterprise_work/lib/clinical-fields.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/vc_enterprise_work/package.json.
+# Subtest: dog only does not grant cat or poultry
+ok 19 - dog only does not grant cat or poultry
+  ---
+  duration_ms: 1.447429
+  type: 'test'
+  ...
+# Subtest: revoked and category grants fail closed
+ok 20 - revoked and category grants fail closed
+  ---
+  duration_ms: 0.214253
+  type: 'test'
+  ...
+# Subtest: multiple exact grants deduplicate
+ok 21 - multiple exact grants deduplicate
+  ---
+  duration_ms: 0.177537
+  type: 'test'
+  ...
+# Subtest: species fields differ
+ok 22 - species fields differ
+  ---
+  duration_ms: 0.245179
+  type: 'test'
+  ...
+# Subtest: unrelated field rejected
+ok 23 - unrelated field rejected
+  ---
+  duration_ms: 0.455696
+  type: 'test'
+  ...
+# Subtest: unknown species rejected
+ok 24 - unknown species rejected
+  ---
+  duration_ms: 0.175234
+  type: 'test'
+  ...
+# Subtest: valid field trimmed
+ok 25 - valid field trimmed
+  ---
+  duration_ms: 0.213711
+  type: 'test'
+  ...
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@electric-sql/pglite' imported from /mnt/data/vc_enterprise_work/scripts/clinical-rls.test.mjs
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: scripts/clinical-rls.test.mjs
+not ok 8 - scripts/clinical-rls.test.mjs
+  ---
+  duration_ms: 36.308016
+  type: 'test'
+  location: '/mnt/data/vc_enterprise_work/scripts/clinical-rls.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@electric-sql/pglite' imported from /mnt/data/vc_enterprise_work/scripts/clinical-test-visit.test.mjs
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: scripts/clinical-test-visit.test.mjs
+not ok 9 - scripts/clinical-test-visit.test.mjs
+  ---
+  duration_ms: 37.864263
+  type: 'test'
+  location: '/mnt/data/vc_enterprise_work/scripts/clinical-test-visit.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: searches approved record names, official legal names and trade names independently
+ok 28 - searches approved record names, official legal names and trade names independently
+  ---
+  duration_ms: 2.057006
+  type: 'test'
+  ...
+# Subtest: Jadeed transliteration finds candidate records but does not combine distinct legal identities
+ok 29 - Jadeed transliteration finds candidate records but does not combine distinct legal identities
+  ---
+  duration_ms: 1.768672
+  type: 'test'
+  ...
+# Subtest: labels preserve the official spelling but suppress duplicate formatting variants
+ok 30 - labels preserve the official spelling but suppress duplicate formatting variants
+  ---
+  duration_ms: 0.256225
+  type: 'test'
+  ...
+# Subtest: company owner, admin creation and staff editor use one reusable form
+ok 31 - company owner, admin creation and staff editor use one reusable form
+  ---
+  duration_ms: 3.114137
+  type: 'test'
+  ...
+# Subtest: company private contacts have separate RLS tables and are not public fields
+ok 32 - company private contacts have separate RLS tables and are not public fields
+  ---
+  duration_ms: 0.584159
+  type: 'test'
+  ...
+# Subtest: company owner save and staff editing preserve approval authority
+ok 33 - company owner save and staff editing preserve approval authority
+  ---
+  duration_ms: 0.81031
+  type: 'test'
+  ...
+# Subtest: public story uses escaped React output and safe protocols
+ok 34 - public story uses escaped React output and safe protocols
+  ---
+  duration_ms: 0.247742
+  type: 'test'
+  ...
+# Subtest: company save accepts canonical five-group UUID and rejects malformed IDs
+ok 35 - company save accepts canonical five-group UUID and rejects malformed IDs
+  ---
+  duration_ms: 0.340793
+  type: 'test'
+  ...
+# Subtest: account settings never edit organization identity or legacy company classifications
+ok 36 - account settings never edit organization identity or legacy company classifications
+  ---
+  duration_ms: 1.456412
+  type: 'test'
+  ...
+# Subtest: public PDF does not load confidential management contacts
+ok 37 - public PDF does not load confidential management contacts
+  ---
+  duration_ms: 0.361524
+  type: 'test'
+  ...
+# Subtest: company management empty state and missing payload protection
+ok 38 - company management empty state and missing payload protection
+  ---
+  duration_ms: 0.43836
+  type: 'test'
+  ...
+# Subtest: management upgrade preserves row identities and publishes only opt-in fields
+ok 39 - management upgrade preserves row identities and publishes only opt-in fields
+  ---
+  duration_ms: 0.404969
+  type: 'test'
+  ...
+# Subtest: management editor supports permanent IDs and opt-in publishing
+ok 40 - management editor supports permanent IDs and opt-in publishing
+  ---
+  duration_ms: 0.407704
+  type: 'test'
+  ...
+# Subtest: VC-021 catalogue operations use permanent company identity
+ok 41 - VC-021 catalogue operations use permanent company identity
+  ---
+  duration_ms: 0.391799
+  type: 'test'
+  ...
+# Subtest: VC-021 migration checks canonical ownership before enabling catalogue policies
+ok 42 - VC-021 migration checks canonical ownership before enabling catalogue policies
+  ---
+  duration_ms: 0.363878
+  type: 'test'
+  ...
+# Subtest: new tables default disabled and enable RLS
+ok 43 - new tables default disabled and enable RLS
+  ---
+  duration_ms: 0.905022
+  type: 'test'
+  ...
+# Subtest: public view omits raw heartbeat and checks TTL, eligibility and global flag
+ok 44 - public view omits raw heartbeat and checks TTL, eligibility and global flag
+  ---
+  duration_ms: 0.271959
+  type: 'test'
+  ...
+# Subtest: public call controls are disabled
+ok 45 - public call controls are disabled
+  ---
+  duration_ms: 1.654
+  type: 'test'
+  ...
+# Subtest: provider uses server-only fixed endpoint and no raw response
+ok 46 - provider uses server-only fixed endpoint and no raw response
+  ---
+  duration_ms: 0.275214
+  type: 'test'
+  ...
+# Subtest: heartbeat requires approved identity and active opted-in record
+ok 47 - heartbeat requires approved identity and active opted-in record
+  ---
+  duration_ms: 0.260062
+  type: 'test'
+  ...
+# Subtest: provider test uses actual server response, not URL parameters
+ok 48 - provider test uses actual server response, not URL parameters
+  ---
+  duration_ms: 0.231128
+  type: 'test'
+  ...
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@electric-sql/pglite' imported from /mnt/data/vc_enterprise_work/scripts/consultation-db.test.mjs
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: scripts/consultation-db.test.mjs
+not ok 13 - scripts/consultation-db.test.mjs
+  ---
+  duration_ms: 43.935635
+  type: 'test'
+  location: '/mnt/data/vc_enterprise_work/scripts/consultation-db.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: quotes two people, separate media rates, and the same 40% buffer
+ok 50 - quotes two people, separate media rates, and the same 40% buffer
+  ---
+  duration_ms: 1.177092
+  type: 'test'
+  ...
+# Subtest: does not guess billing units, media rates, or stale/future FX
+ok 51 - does not guess billing units, media rates, or stale/future FX
+  ---
+  duration_ms: 0.576667
+  type: 'test'
+  ...
+# Subtest: charges verified usage only within the displayed cap
+ok 52 - charges verified usage only within the displayed cap
+  ---
+  duration_ms: 0.407413
+  type: 'test'
+  ...
+# Subtest: resolves exactly one funding source and never silently switches
+ok 53 - resolves exactly one funding source and never silently switches
+  ---
+  duration_ms: 0.925443
+  type: 'test'
+  ...
+# Subtest: withdrawal excludes all reserves, never drops below zero, and excludes prepaid and points
+ok 54 - withdrawal excludes all reserves, never drops below zero, and excludes prepaid and points
+  ---
+  duration_ms: 0.193511
+  type: 'test'
+  ...
+# Subtest: doctor can confirm only after verified payment for this hold and owned patient profile
+ok 55 - doctor can confirm only after verified payment for this hold and owned patient profile
+  ---
+  duration_ms: 0.291118
+  type: 'test'
+  ...
+# Subtest: matches sector/species, limits city only for local offers, and checks active credentials
+ok 56 - matches sector/species, limits city only for local offers, and checks active credentials
+  ---
+  duration_ms: 0.246491
+  type: 'test'
+  ...
+# Subtest: free promotions can never satisfy a nonzero fee
+ok 57 - free promotions can never satisfy a nonzero fee
+  ---
+  duration_ms: 0.209154
+  type: 'test'
+  ...
+# (node:9264) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:9264) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/vc_enterprise_work/lib/consultation/room-policy.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/vc_enterprise_work/package.json.
+# Subtest: private room limited to two and bounded expiry
+ok 58 - private room limited to two and bounded expiry
+  ---
+  duration_ms: 0.82334
+  type: 'test'
+  ...
+# Subtest: rejects malformed identifier and invalid expiry
+ok 59 - rejects malformed identifier and invalid expiry
+  ---
+  duration_ms: 0.327623
+  type: 'test'
+  ...
+# Subtest: reserves rounded participant minutes
+ok 60 - reserves rounded participant minutes
+  ---
+  duration_ms: 0.11297
+  type: 'test'
+  ...
+# Subtest: quota rejects unknown, negative and insufficient budget
+ok 61 - quota rejects unknown, negative and insufficient budget
+  ---
+  duration_ms: 0.121683
+  type: 'test'
+  ...
+# (node:9285) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:9285) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/vc_enterprise_work/lib/consultation/session-policy.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/vc_enterprise_work/package.json.
+# Subtest: only assigned vet accepts or declines
+ok 62 - only assigned vet accepts or declines
+  ---
+  duration_ms: 1.015929
+  type: 'test'
+  ...
+# Subtest: requester cancellation is scoped
+ok 63 - requester cancellation is scoped
+  ---
+  duration_ms: 0.187983
+  type: 'test'
+  ...
+# Subtest: expiry fails closed
+ok 64 - expiry fails closed
+  ---
+  duration_ms: 0.152509
+  type: 'test'
+  ...
+# Subtest: provisioning requires trusted system actor
+ok 65 - provisioning requires trusted system actor
+  ---
+  duration_ms: 0.163737
+  type: 'test'
+  ...
+# Subtest: provider completion cannot be claimed by participant
+ok 66 - provider completion cannot be claimed by participant
+  ---
+  duration_ms: 0.204567
+  type: 'test'
+  ...
+# Subtest: terminal sessions cannot restart
+ok 67 - terminal sessions cannot restart
+  ---
+  duration_ms: 0.142845
+  type: 'test'
+  ...
+# Subtest: join requires assigned participant, ready state, fresh eligibility and activation
+ok 68 - join requires assigned participant, ready state, fresh eligibility and activation
+  ---
+  duration_ms: 0.215785
+  type: 'test'
+  ...
+# Subtest: self consultation and invalid clocks denied
+ok 69 - self consultation and invalid clocks denied
+  ---
+  duration_ms: 0.141533
+  type: 'test'
+  ...
+# (node:9296) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:9296) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/vc_enterprise_work/lib/customer-workspace.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/vc_enterprise_work/package.json.
+# Subtest: Only active customer-only accounts default to the customer workspace
+ok 70 - Only active customer-only accounts default to the customer workspace
+  ---
+  duration_ms: 0.802348
+  type: 'test'
+  ...
+# Subtest: Customer home resumes onboarding instead of bypassing review
+ok 71 - Customer home resumes onboarding instead of bypassing review
+  ---
+  duration_ms: 0.288274
+  type: 'test'
+  ...
+# Subtest: Customer setup preserves review and rejects unavailable gate reads even with cached approval
+ok 72 - Customer setup preserves review and rejects unavailable gate reads even with cached approval
+  ---
+  duration_ms: 0.170046
+  type: 'test'
+  ...
+# Subtest: Provider memberships and inactive accounts do not default to customer home
+ok 73 - Provider memberships and inactive accounts do not default to customer home
+  ---
+  duration_ms: 0.142064
+  type: 'test'
+  ...
+# Subtest: Only active customer profiles with a confirmed email skip the evidence screen
+ok 74 - Only active customer profiles with a confirmed email skip the evidence screen
+  ---
+  duration_ms: 0.124197
+  type: 'test'
+  ...
+# Subtest: one account dossier unifies editing, review, status and file provenance
+ok 75 - one account dossier unifies editing, review, status and file provenance
+  ---
+  duration_ms: 4.109094
+  type: 'test'
+  ...
+# Subtest: identity inputs reject promotional URLs and preserve PVMC review separation
+ok 76 - identity inputs reject promotional URLs and preserve PVMC review separation
+  ---
+  duration_ms: 1.189671
+  type: 'test'
+  ...
+# (node:9318) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:9318) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/vc_enterprise_work/lib/public-indexing.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/vc_enterprise_work/package.json.
+# Subtest: Pakistan date drives job deadline consistently at the UTC boundary
+ok 77 - Pakistan date drives job deadline consistently at the UTC boundary
+  ---
+  duration_ms: 15.963175
+  type: 'test'
+  ...
+# Subtest: public sitemap expands approved companies and labs and excludes expired jobs and sample links
+ok 78 - public sitemap expands approved companies and labs and excludes expired jobs and sample links
+  ---
+  duration_ms: 0.538261
+  type: 'test'
+  ...
+# Subtest: customer preferences use separate private data and do not mutate verification or roles
+ok 79 - customer preferences use separate private data and do not mutate verification or roles
+  ---
+  duration_ms: 0.466752
+  type: 'test'
+  ...
+# Subtest: inventory count history is private and does not grant write access to ordinary roles
+ok 80 - inventory count history is private and does not grant write access to ordinary roles
+  ---
+  duration_ms: 0.418349
+  type: 'test'
+  ...
+# Subtest: admin role metrics and exports use assigned roles, not navigation role
+ok 81 - admin role metrics and exports use assigned roles, not navigation role
+  ---
+  duration_ms: 1.114833
+  type: 'test'
+  ...
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@electric-sql/pglite' imported from /mnt/data/vc_enterprise_work/scripts/managed-clinic-records.test.mjs
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: scripts/managed-clinic-records.test.mjs
+not ok 20 - scripts/managed-clinic-records.test.mjs
+  ---
+  duration_ms: 39.713281
+  type: 'test'
+  location: '/mnt/data/vc_enterprise_work/scripts/managed-clinic-records.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# (node:9340) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:9340) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/vc_enterprise_work/lib/master-data-normalization.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/vc_enterprise_work/package.json.
+# Subtest: folds case and Unicode spacing without guessing aliases
+ok 83 - folds case and Unicode spacing without guessing aliases
+  ---
+  duration_ms: 1.133656
+  type: 'test'
+  ...
+# Subtest: only explicit approved aliases surface existing options
+ok 84 - only explicit approved aliases surface existing options
+  ---
+  duration_ms: 0.274603
+  type: 'test'
+  ...
+# Subtest: CSV cells escape quotes and neutralize spreadsheet formulas
+ok 85 - CSV cells escape quotes and neutralize spreadsheet formulas
+  ---
+  duration_ms: 0.220812
+  type: 'test'
+  ...
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@electric-sql/pglite' imported from /mnt/data/vc_enterprise_work/scripts/nonclinical-exception.test.mjs
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: scripts/nonclinical-exception.test.mjs
+not ok 22 - scripts/nonclinical-exception.test.mjs
+  ---
+  duration_ms: 39.395331
+  type: 'test'
+  location: '/mnt/data/vc_enterprise_work/scripts/nonclinical-exception.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: every admin review action enforces effective per-user permission
+ok 87 - every admin review action enforces effective per-user permission
+  ---
+  duration_ms: 1.165645
+  type: 'test'
+  ...
+# Subtest: permission lookup fails closed and override revocation takes precedence
+ok 88 - permission lookup fails closed and override revocation takes precedence
+  ---
+  duration_ms: 2.137937
+  type: 'test'
+  ...
+# Subtest: PVMC number never auto-approves assisted veterinarian
+ok 89 - PVMC number never auto-approves assisted veterinarian
+  ---
+  duration_ms: 0.376346
+  type: 'test'
+  ...
+# (node:9368) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:9368) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/vc_enterprise_work/lib/practice-access.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/vc_enterprise_work/package.json.
+# Subtest: credential eligibility requires all independent gates
+ok 90 - credential eligibility requires all independent gates
+  ---
+  duration_ms: 0.945824
+  type: 'test'
+  ...
+# Subtest: reviewed pet scope excludes poultry and livestock
+ok 91 - reviewed pet scope excludes poultry and livestock
+  ---
+  duration_ms: 0.743438
+  type: 'test'
+  ...
+# Subtest: unknown and nonclinical areas fail closed
+ok 92 - unknown and nonclinical areas fail closed
+  ---
+  duration_ms: 0.17263
+  type: 'test'
+  ...
+# Subtest: multiple reviewed areas deduplicate species
+ok 93 - multiple reviewed areas deduplicate species
+  ---
+  duration_ms: 0.145589
+  type: 'test'
+  ...
+# (node:9384) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:9384) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/vc_enterprise_work/lib/public-clinic-compat.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/vc_enterprise_work/package.json.
+# Subtest: fallback asks the same public view for the same approved-safe projection, minus optional service cities
+ok 94 - fallback asks the same public view for the same approved-safe projection, minus optional service cities
+  ---
+  duration_ms: 1.908543
+  type: 'test'
+  ...
+# Subtest: does not retry permission, connectivity or a different missing field
+ok 95 - does not retry permission, connectivity or a different missing field
+  ---
+  duration_ms: 0.29934
+  type: 'test'
+  ...
+# Subtest: successful empty result is not a failure; draft and sample records are excluded
+ok 96 - successful empty result is not a failure; draft and sample records are excluded
+  ---
+  duration_ms: 0.260492
+  type: 'test'
+  ...
+# Subtest: list and detail remain on the public view and keep the list and slug boundaries
+ok 97 - list and detail remain on the public view and keep the list and slug boundaries
+  ---
+  duration_ms: 0.954286
+  type: 'test'
+  ...
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@electric-sql/pglite' imported from /mnt/data/vc_enterprise_work/scripts/public-clinic-vet-affiliations.test.mjs
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: scripts/public-clinic-vet-affiliations.test.mjs
+not ok 26 - scripts/public-clinic-vet-affiliations.test.mjs
+  ---
+  duration_ms: 36.222436
+  type: 'test'
+  location: '/mnt/data/vc_enterprise_work/scripts/public-clinic-vet-affiliations.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@electric-sql/pglite' imported from /mnt/data/vc_enterprise_work/scripts/public-clinic-view-privacy.test.mjs
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: scripts/public-clinic-view-privacy.test.mjs
+not ok 27 - scripts/public-clinic-view-privacy.test.mjs
+  ---
+  duration_ms: 43.652329
+  type: 'test'
+  location: '/mnt/data/vc_enterprise_work/scripts/public-clinic-view-privacy.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: Registration selection renders category-specific forms without default veterinarian
+ok 100 - Registration selection renders category-specific forms without default veterinarian
+  ---
+  duration_ms: 1.743665
+  type: 'test'
+  ...
+# Subtest: Category-sensitive required fields validated before both OTP and signup
+ok 101 - Category-sensitive required fields validated before both OTP and signup
+  ---
+  duration_ms: 0.834315
+  type: 'test'
+  ...
+# Subtest: Assisted registration matches chosen profile type and veterinarian needs PVMC
+ok 102 - Assisted registration matches chosen profile type and veterinarian needs PVMC
+  ---
+  duration_ms: 0.99616
+  type: 'test'
+  ...
+# Subtest: Member profile keeps multiple practice areas and requires licence number
+ok 103 - Member profile keeps multiple practice areas and requires licence number
+  ---
+  duration_ms: 0.216166
+  type: 'test'
+  ...
+# Subtest: Veterinarian degree and institution survive OTP metadata persistence
+ok 104 - Veterinarian degree and institution survive OTP metadata persistence
+  ---
+  duration_ms: 0.163205
+  type: 'test'
+  ...
+# Subtest: Clinic onboarding persists a clinic record and reviewer evidence
+ok 105 - Clinic onboarding persists a clinic record and reviewer evidence
+  ---
+  duration_ms: 0.543878
+  type: 'test'
+  ...
+# Subtest: Employer job posting keeps existing multi-city coverage workflow
+ok 106 - Employer job posting keeps existing multi-city coverage workflow
+  ---
+  duration_ms: 0.238058
+  type: 'test'
+  ...
+# Subtest: Pending registration details stay private and reviewed company accounts get workspaces
+ok 107 - Pending registration details stay private and reviewed company accounts get workspaces
+  ---
+  duration_ms: 0.66424
+  type: 'test'
+  ...
+# Subtest: Allied professional registration accepts the category qualification selector
+ok 108 - Allied professional registration accepts the category qualification selector
+  ---
+  duration_ms: 0.39212
+  type: 'test'
+  ...
+# Subtest: Experience is validated and retained privately through registration
+ok 109 - Experience is validated and retained privately through registration
+  ---
+  duration_ms: 0.480873
+  type: 'test'
+  ...
+# Subtest: First registration migration declares the role variable and review status before policies need them
+ok 110 - First registration migration declares the role variable and review status before policies need them
+  ---
+  duration_ms: 0.602156
+  type: 'test'
+  ...
+# Subtest: Province and city validator rejects mismatches and accepts every listed pairing
+ok 111 - Province and city validator rejects mismatches and accepts every listed pairing
+  ---
+  duration_ms: 757.930185
+  type: 'test'
+  ...
+# Subtest: DVM academic degree does not impose a PVMC practitioner requirement on allied or job seekers
+ok 112 - DVM academic degree does not impose a PVMC practitioner requirement on allied or job seekers
+  ---
+  duration_ms: 142.122844
+  type: 'test'
+  ...
+# Subtest: MPhil and PhD without a veterinary degree need no practitioner number
+ok 113 - MPhil and PhD without a veterinary degree need no practitioner number
+  ---
+  duration_ms: 79.041128
+  type: 'test'
+  ...
+# Subtest: Current DVM and non-veterinary students do not need a PVMC practitioner number
+ok 114 - Current DVM and non-veterinary students do not need a PVMC practitioner number
+  ---
+  duration_ms: 113.065982
+  type: 'test'
+  ...
+# Subtest: Additional DVM qualifications retain paired institutions without granting practice
+ok 115 - Additional DVM qualifications retain paired institutions without granting practice
+  ---
+  duration_ms: 88.354814
+  type: 'test'
+  ...
+# Subtest: Invalid additional degree submissions cannot bypass bounds or institution checks
+ok 116 - Invalid additional degree submissions cannot bypass bounds or institution checks
+  ---
+  duration_ms: 73.674136
+  type: 'test'
+  ...
+# Subtest: Veterinarian persistence retains DVM, additional degrees and private details
+ok 117 - Veterinarian persistence retains DVM, additional degrees and private details
+  ---
+  duration_ms: 64.38422
+  type: 'test'
+  ...
+# Subtest: Saved additional degrees preserve repeated institution and degree positions
+ok 118 - Saved additional degrees preserve repeated institution and degree positions
+  ---
+  duration_ms: 62.876277
+  type: 'test'
+  ...
+# Subtest: OTP resume and submission preserve the database draft over stale account metadata
+ok 119 - OTP resume and submission preserve the database draft over stale account metadata
+  ---
+  duration_ms: 112.121456
+  type: 'test'
+  ...
+# Subtest: An explicit draft edit can replace saved values without losing other saved category data
+ok 120 - An explicit draft edit can replace saved values without losing other saved category data
+  ---
+  duration_ms: 68.936366
+  type: 'test'
+  ...
+# Subtest: A saved-draft read failure stops persistence before any overwrite
+ok 121 - A saved-draft read failure stops persistence before any overwrite
+  ---
+  duration_ms: 70.321505
+  type: 'test'
+  ...
+# Subtest: File preflight rejects unsupported, empty or oversized evidence
+ok 122 - File preflight rejects unsupported, empty or oversized evidence
+  ---
+  duration_ms: 7.985889
+  type: 'test'
+  ...
+# Subtest: Invalid saved geography and unpaired degree arrays cause no writes
+ok 123 - Invalid saved geography and unpaired degree arrays cause no writes
+  ---
+  duration_ms: 80.744164
+  type: 'test'
+  ...
+# Subtest: DVM institution reference keeps all 20 PVMC entries and conditional admission notes
+ok 124 - DVM institution reference keeps all 20 PVMC entries and conditional admission notes
+  ---
+  duration_ms: 60.98241
+  type: 'test'
+  ...
+# Subtest: DVM requires a listed selection or an explicit Other / International institution
+ok 125 - DVM requires a listed selection or an explicit Other / International institution
+  ---
+  duration_ms: 67.430015
+  type: 'test'
+  ...
+# Subtest: Non-DVM qualifications retain open institutions without imposing the DVM dropdown
+ok 126 - Non-DVM qualifications retain open institutions without imposing the DVM dropdown
+  ---
+  duration_ms: 75.170046
+  type: 'test'
+  ...
+# Subtest: A DVM applicant can explicitly save a pending-number draft without gaining approval
+ok 127 - A DVM applicant can explicitly save a pending-number draft without gaining approval
+  ---
+  duration_ms: 68.934268
+  type: 'test'
+  ...
+# Subtest: Additional DVM institutions normalize alongside open PhD institutions in row order
+ok 128 - Additional DVM institutions normalize alongside open PhD institutions in row order
+  ---
+  duration_ms: 64.948474
+  type: 'test'
+  ...
+# Subtest: Pending-number veterinarian drafts cannot invoke final submission
+ok 129 - Pending-number veterinarian drafts cannot invoke final submission
+  ---
+  duration_ms: 10.079418
+  type: 'test'
+  ...
+# Subtest: registration evidence follows one veterinarian-only PVMC policy without requiring CNIC
+ok 130 - registration evidence follows one veterinarian-only PVMC policy without requiring CNIC
+  ---
+  duration_ms: 0.566201
+  type: 'test'
+  ...
+# Subtest: Company classification is wired through registration validation and private persistence
+ok 131 - Company classification is wired through registration validation and private persistence
+  ---
+  duration_ms: 0.185039
+  type: 'test'
+  ...
+# Subtest: Veterinary service choice remains explicit, private, and veterinarian-only
+ok 132 - Veterinary service choice remains explicit, private, and veterinarian-only
+  ---
+  duration_ms: 58.2098
+  type: 'test'
+  ...
+# Subtest: PVMC number is required for the veterinarian track, not a professional or candidate degree
+ok 133 - PVMC number is required for the veterinarian track, not a professional or candidate degree
+  ---
+  duration_ms: 0.242135
+  type: 'test'
+  ...
+# Subtest: Customer appointments and calendar are scoped to the signed-in requester
+ok 134 - Customer appointments and calendar are scoped to the signed-in requester
+  ---
+  duration_ms: 0.635606
+  type: 'test'
+  ...
+# (node:9417) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:9417) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/vc_enterprise_work/lib/company-registration-segments.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/vc_enterprise_work/package.json.
+# Subtest: company offerings retain their specific sector, subsector and activities
+ok 135 - company offerings retain their specific sector, subsector and activities
+  ---
+  duration_ms: 70.564139
+  type: 'test'
+  ...
+# Subtest: company registration accepts ordered sectors and subsectors without optional offerings
+ok 136 - company registration accepts ordered sectors and subsectors without optional offerings
+  ---
+  duration_ms: 82.299824
+  type: 'test'
+  ...
+# Subtest: company registration accepts basic business types and ordered sectors without subsectors
+ok 137 - company registration accepts basic business types and ordered sectors without subsectors
+  ---
+  duration_ms: 65.492452
+  type: 'test'
+  ...
+# Subtest: approved dynamic city is accepted only through trusted server validation
+ok 138 - approved dynamic city is accepted only through trusted server validation
+  ---
+  duration_ms: 57.779543
+  type: 'test'
+  ...
+# Subtest: registration reuses an existing canonical/legacy alias with no update or visibility change
+ok 139 - registration reuses an existing canonical/legacy alias with no update or visibility change
+  ---
+  duration_ms: 2.703776
+  type: 'test'
+  ...
+# Subtest: sync is owner scoped, private, canonical, and retry-safe even after a concurrent empty read
+ok 140 - sync is owner scoped, private, canonical, and retry-safe even after a concurrent empty read
+  ---
+  duration_ms: 1.361959
+  type: 'test'
+  ...
+# Subtest: input authority, foreign owner and failures cannot create misleading education
+ok 141 - input authority, foreign owner and failures cannot create misleading education
+  ---
+  duration_ms: 0.553802
+  type: 'test'
+  ...
+# Subtest: known names, stable IDs and curated aliases match without casing, space or punctuation differences
+ok 142 - known names, stable IDs and curated aliases match without casing, space or punctuation differences
+  ---
+  duration_ms: 5.034442
+  type: 'test'
+  ...
+# Subtest: ambiguous or unknown names are not merged
+ok 143 - ambiguous or unknown names are not merged
+  ---
+  duration_ms: 20.405056
+  type: 'test'
+  ...
+# Subtest: listed, unlisted, international, and legacy institution input remain supported
+ok 144 - listed, unlisted, international, and legacy institution input remain supported
+  ---
+  duration_ms: 0.965723
+  type: 'test'
+  ...
+# Subtest: All current pages round-trip with sections and source links preserved
+ok 145 - All current pages round-trip with sections and source links preserved
+  ---
+  duration_ms: 5.3989
+  type: 'test'
+  ...
+# Subtest: Editor rejects invalid dates, wrong slugs, executable HTML and unexpected metadata
+ok 146 - Editor rejects invalid dates, wrong slugs, executable HTML and unexpected metadata
+  ---
+  duration_ms: 0.577899
+  type: 'test'
+  ...
+# Subtest: Public links reject executable schemes, protocol-relative paths, credentials and signed tokens
+ok 147 - Public links reject executable schemes, protocol-relative paths, credentials and signed tokens
+  ---
+  duration_ms: 0.178588
+  type: 'test'
+  ...
+# Subtest: History conversion does not mutate the original and preserves paragraph ordering
+ok 148 - History conversion does not mutate the original and preserves paragraph ordering
+  ---
+  duration_ms: 0.19894
+  type: 'test'
+  ...
+# Subtest: Unauthenticated, revoked and database-denied callers cannot save drafts
+ok 149 - Unauthenticated, revoked and database-denied callers cannot save drafts
+  ---
+  duration_ms: 76.68928
+  type: 'test'
+  ...
+# Subtest: Draft-only editors can save but cannot publish
+ok 150 - Draft-only editors can save but cannot publish
+  ---
+  duration_ms: 39.241684
+  type: 'test'
+  ...
+# Subtest: Publishing requires explicit review, validates saved revision and refuses stale drafts
+ok 151 - Publishing requires explicit review, validates saved revision and refuses stale drafts
+  ---
+  duration_ms: 51.42087
+  type: 'test'
+  ...
+# Subtest: Phase 1 and Phase 2 migrations remain byte-for-byte unchanged
+ok 152 - Phase 1 and Phase 2 migrations remain byte-for-byte unchanged
+  ---
+  duration_ms: 6.553736
+  type: 'test'
+  ...
+# Subtest: every Phase 3 migration has an explicit transaction boundary
+ok 153 - every Phase 3 migration has an explicit transaction boundary
+  ---
+  duration_ms: 1.388288
+  type: 'test'
+  ...
+# Subtest: Phase 3 migrations do not delete existing schema or data
+ok 154 - Phase 3 migrations do not delete existing schema or data
+  ---
+  duration_ms: 0.469857
+  type: 'test'
+  ...
+# Subtest: all additive Phase 3 policies can be retried
+ok 155 - all additive Phase 3 policies can be retried
+  ---
+  duration_ms: 0.682437
+  type: 'test'
+  ...
+# Subtest: legacy public-table access is revoked only after frontend cutover
+ok 156 - legacy public-table access is revoked only after frontend cutover
+  ---
+  duration_ms: 1.226234
+  type: 'test'
+  ...
+# Subtest: public company view preserves its original first nine columns
+ok 157 - public company view preserves its original first nine columns
+  ---
+  duration_ms: 0.215303
+  type: 'test'
+  ...
+# Subtest: approved profile images flow from privacy-safe views to public pages
+ok 158 - approved profile images flow from privacy-safe views to public pages
+  ---
+  duration_ms: 0.700284
+  type: 'test'
+  ...
+# Subtest: mobile navigation remains accessible at compact widths
+ok 159 - mobile navigation remains accessible at compact widths
+  ---
+  duration_ms: 0.841765
+  type: 'test'
+  ...
+# Subtest: Phase 4 migration is transactional and preserves existing data
+ok 160 - Phase 4 migration is transactional and preserves existing data
+  ---
+  duration_ms: 0.470768
+  type: 'test'
+  ...
+# Subtest: administrator hierarchy narrows legacy access and protects role management
+ok 161 - administrator hierarchy narrows legacy access and protects role management
+  ---
+  duration_ms: 0.83795
+  type: 'test'
+  ...
+# Subtest: product administration implements the complete controlled lifecycle
+ok 162 - product administration implements the complete controlled lifecycle
+  ---
+  duration_ms: 0.667984
+  type: 'test'
+  ...
+# Subtest: new administrator mutations verify permissions inside server actions
+ok 163 - new administrator mutations verify permissions inside server actions
+  ---
+  duration_ms: 0.237457
+  type: 'test'
+  ...
+# Subtest: veterinarian profile uses standardized sector, specialization and service selectors
+ok 164 - veterinarian profile uses standardized sector, specialization and service selectors
+  ---
+  duration_ms: 0.209836
+  type: 'test'
+  ...
+# Subtest: account location uses dependent Pakistan administrative selectors
+ok 165 - account location uses dependent Pakistan administrative selectors
+  ---
+  duration_ms: 3.771712
+  type: 'test'
+  ...
+# Subtest: career workspace and veterinarian job application flow are active
+ok 166 - career workspace and veterinarian job application flow are active
+  ---
+  duration_ms: 0.684309
+  type: 'test'
+  ...
+# Subtest: admin directory supports standardized filters and CSV export
+ok 167 - admin directory supports standardized filters and CSV export
+  ---
+  duration_ms: 0.16664
+  type: 'test'
+  ...
+# Subtest: professional workspace supports rich profile, photo, education, experience and CV records
+ok 168 - professional workspace supports rich profile, photo, education, experience and CV records
+  ---
+  duration_ms: 0.540322
+  type: 'test'
+  ...
+# Subtest: core profile progress is consistent and independent from practitioner verification
+ok 169 - core profile progress is consistent and independent from practitioner verification
+  ---
+  duration_ms: 0.395444
+  type: 'test'
+  ...
+# Subtest: clinic workspace activates facility profile, media, services and affiliation request
+ok 170 - clinic workspace activates facility profile, media, services and affiliation request
+  ---
+  duration_ms: 0.981406
+  type: 'test'
+  ...
+# Subtest: career workspace supports saved jobs and calculated job matches
+ok 171 - career workspace supports saved jobs and calculated job matches
+  ---
+  duration_ms: 0.343376
+  type: 'test'
+  ...
+# Subtest: new 30 August migrations are additive and transactional
+ok 172 - new 30 August migrations are additive and transactional
+  ---
+  duration_ms: 0.167622
+  type: 'test'
+  ...
+# Subtest: admin home provides operational pulse and eight-entry recent update summary
+ok 173 - admin home provides operational pulse and eight-entry recent update summary
+  ---
+  duration_ms: 0.198629
+  type: 'test'
+  ...
+# Subtest: release closure preserves assisted-entry data and adds media/document uploads
+ok 174 - release closure preserves assisted-entry data and adds media/document uploads
+  ---
+  duration_ms: 0.348394
+  type: 'test'
+  ...
+# Subtest: release closure provides guarded CSV and XLSX assisted imports
+ok 175 - release closure provides guarded CSV and XLSX assisted imports
+  ---
+  duration_ms: 4.583834
+  type: 'test'
+  ...
+# Subtest: release closure publishes approved professional records through controlled review
+ok 176 - release closure publishes approved professional records through controlled review
+  ---
+  duration_ms: 1.211632
+  type: 'test'
+  ...
+# Subtest: release closure migration is transactional and adds private evidence storage
+ok 177 - release closure migration is transactional and adds private evidence storage
+  ---
+  duration_ms: 0.438799
+  type: 'test'
+  ...
+# Subtest: marketplace and review queues resolve canonical companies
+ok 178 - marketplace and review queues resolve canonical companies
+  ---
+  duration_ms: 0.675166
+  type: 'test'
+  ...
+# Subtest: master closure migration can build canonical public jobs before release closure
+ok 179 - master closure migration can build canonical public jobs before release closure
+  ---
+  duration_ms: 0.38542
+  type: 'test'
+  ...
+# Subtest: job coverage matching honors province-wide, selected districts, cities and optional tehsil
+ok 180 - job coverage matching honors province-wide, selected districts, cities and optional tehsil
+  ---
+  duration_ms: 681.209866
+  type: 'test'
+  ...
+# Subtest: staff and employer job forms share optional multi-location territory data
+ok 181 - staff and employer job forms share optional multi-location territory data
+  ---
+  duration_ms: 1.19053
+  type: 'test'
+  ...
+# Subtest: job submission is pending with a full receipt and admin review links
+ok 182 - job submission is pending with a full receipt and admin review links
+  ---
+  duration_ms: 0.515676
+  type: 'test'
+  ...
+# Subtest: approved master options include Other suggestions but are not auto-published
+ok 183 - approved master options include Other suggestions but are not auto-published
+  ---
+  duration_ms: 0.455515
+  type: 'test'
+  ...
+# Subtest: CV applications require an owned saved CV or a builder snapshot
+ok 184 - CV applications require an owned saved CV or a builder snapshot
+  ---
+  duration_ms: 0.75097
+  type: 'test'
+  ...
+# Subtest: job advertisement is an approved-only image, never the private support file
+ok 185 - job advertisement is an approved-only image, never the private support file
+  ---
+  duration_ms: 0.628575
+  type: 'test'
+  ...
+# Subtest: homepage job slider never displays mock expired or unapproved-sector jobs
+ok 186 - homepage job slider never displays mock expired or unapproved-sector jobs
+  ---
+  duration_ms: 1.148958
+  type: 'test'
+  ...
+# Subtest: applicant eligibility permits direct CV submission without profile approval while retaining role restrictions
+ok 187 - applicant eligibility permits direct CV submission without profile approval while retaining role restrictions
+  ---
+  duration_ms: 0.437488
+  type: 'test'
+  ...
+# Subtest: all CV uploads and job applications require an authenticated verified account email
+ok 188 - all CV uploads and job applications require an authenticated verified account email
+  ---
+  duration_ms: 0.366031
+  type: 'test'
+  ...
+# Subtest: CSV import removes incomplete jobs after region-area failures
+ok 189 - CSV import removes incomplete jobs after region-area failures
+  ---
+  duration_ms: 10.089213
+  type: 'test'
+  ...
+# Subtest: Phase 2 dashboard links to actionable administration, reports and records
+ok 190 - Phase 2 dashboard links to actionable administration, reports and records
+  ---
+  duration_ms: 4.483873
+  type: 'test'
+  ...
+# Subtest: organization connections distinguish clinic ownership, affiliations and company roles
+ok 191 - organization connections distinguish clinic ownership, affiliations and company roles
+  ---
+  duration_ms: 0.385369
+  type: 'test'
+  ...
+# Subtest: clinic onboarding stays linked to the personal dashboard and never self-publishes
+ok 192 - clinic onboarding stays linked to the personal dashboard and never self-publishes
+  ---
+  duration_ms: 0.704169
+  type: 'test'
+  ...
+# Subtest: registration approval never publishes clinical practice without separate PVMC review
+ok 193 - registration approval never publishes clinical practice without separate PVMC review
+  ---
+  duration_ms: 0.475585
+  type: 'test'
+  ...
+# Subtest: account, professional, clinic and company use one navigation shell with separate review states
+ok 194 - account, professional, clinic and company use one navigation shell with separate review states
+  ---
+  duration_ms: 0.921926
+  type: 'test'
+  ...
+# Subtest: clinic practice types, Other options and specialty labels reuse both clinic forms
+ok 195 - clinic practice types, Other options and specialty labels reuse both clinic forms
+  ---
+  duration_ms: 0.683578
+  type: 'test'
+  ...
+# Subtest: admin home visibly shows status counts across real sectors and permission-gated queues
+ok 196 - admin home visibly shows status counts across real sectors and permission-gated queues
+  ---
+  duration_ms: 0.882657
+  type: 'test'
+  ...
+# Subtest: profile step navigation and visible form stay in sync without an extra scroll bar
+ok 197 - profile step navigation and visible form stay in sync without an extra scroll bar
+  ---
+  duration_ms: 1.010289
+  type: 'test'
+  ...
+# Subtest: CV and applications avoid repeat navigation and CV-library overload
+ok 198 - CV and applications avoid repeat navigation and CV-library overload
+  ---
+  duration_ms: 0.384729
+  type: 'test'
+  ...
+# Subtest: clinic booking degrades safely only when the optional date-exception table is missing
+ok 199 - clinic booking degrades safely only when the optional date-exception table is missing
+  ---
+  duration_ms: 0.168614
+  type: 'test'
+  ...
+# Subtest: clinic booking rejects impossible calendar dates and expired same-day appointments
+ok 200 - clinic booking rejects impossible calendar dates and expired same-day appointments
+  ---
+  duration_ms: 0.156936
+  type: 'test'
+  ...
+# node:internal/modules/package_json_reader:256
+#   throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+#         ^
+# Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@electric-sql/pglite' imported from /mnt/data/vc_enterprise_work/scripts/vet-appointment-engine.test.mjs
+#     at Object.getPackageJSONURL (node:internal/modules/package_json_reader:256:9)
+#     at packageResolve (node:internal/modules/esm/resolve:768:81)
+#     at moduleResolve (node:internal/modules/esm/resolve:854:18)
+#     at defaultResolve (node:internal/modules/esm/resolve:984:11)
+#     at ModuleLoader.defaultResolve (node:internal/modules/esm/loader:780:12)
+#     at \#cachedDefaultResolve (node:internal/modules/esm/loader:704:25)
+#     at ModuleLoader.resolve (node:internal/modules/esm/loader:687:38)
+#     at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:305:38)
+#     at ModuleJob._link (node:internal/modules/esm/module_job:137:49) {
+#   code: 'ERR_MODULE_NOT_FOUND'
+# }
+# Node.js v22.16.0
+# Subtest: scripts/vet-appointment-engine.test.mjs
+not ok 33 - scripts/vet-appointment-engine.test.mjs
+  ---
+  duration_ms: 60.149376
+  type: 'test'
+  location: '/mnt/data/vc_enterprise_work/scripts/vet-appointment-engine.test.mjs:1:1'
+  failureType: 'testCodeFailure'
+  exitCode: 1
+  signal: ~
+  error: 'test failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# (node:9483) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:9483) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/vc_enterprise_work/lib/vet-practice-services.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/vc_enterprise_work/package.json.
+# Subtest: every canonical category validates under its parent sector
+ok 202 - every canonical category validates under its parent sector
+  ---
+  duration_ms: 41.95167
+  type: 'test'
+  ...
+# Subtest: pets and livestock can have separate services with multiple selections
+ok 203 - pets and livestock can have separate services with multiple selections
+  ---
+  duration_ms: 0.271899
+  type: 'test'
+  ...
+# Subtest: empty, duplicate, cross-sector and mismatched Other selections are rejected
+ok 204 - empty, duplicate, cross-sector and mismatched Other selections are rejected
+  ---
+  duration_ms: 0.320281
+  type: 'test'
+  ...
+# Subtest: exact fees require a valid amount; a quote is not a zero fee
+ok 205 - exact fees require a valid amount; a quote is not a zero fee
+  ---
+  duration_ms: 0.43914
+  type: 'test'
+  ...
+# Subtest: home and farm offerings retain independently listed rates
+ok 206 - home and farm offerings retain independently listed rates
+  ---
+  duration_ms: 0.307693
+  type: 'test'
+  ...
+# (node:9490) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cross-device draft validator permits partial drafts, strips status and never restores unknown fields
+ok 207 - cross-device draft validator permits partial drafts, strips status and never restores unknown fields
+  ---
+  duration_ms: 2.132367
+  type: 'test'
+  ...
+# Subtest: cross-device writes, clears and browser storage remain owner and revision scoped
+ok 208 - cross-device writes, clears and browser storage remain owner and revision scoped
+  ---
+  duration_ms: 1.235237
+  type: 'test'
+  ...
+# Subtest: customer total and doctor payable are separate from Vet-Connect revenue
+ok 209 - customer total and doctor payable are separate from Vet-Connect revenue
+  ---
+  duration_ms: 1.686085
+  type: 'test'
+  ...
+# Subtest: 10% example cannot fund the reward at the minimum margin; 20% can
+ok 210 - 10% example cannot fund the reward at the minimum margin; 20% can
+  ---
+  duration_ms: 0.255705
+  type: 'test'
+  ...
+# Subtest: accepts a fixed platform fee or a published maximum without reducing provider pay
+ok 211 - accepts a fixed platform fee or a published maximum without reducing provider pay
+  ---
+  duration_ms: 0.208173
+  type: 'test'
+  ...
+# Subtest: credit reduces only platform fee; tax remains separate; no stacking
+ok 212 - credit reduces only platform fee; tax remains separate; no stacking
+  ---
+  duration_ms: 0.397708
+  type: 'test'
+  ...
+# Subtest: manual costs and physical appointments do not inherit video charges
+ok 213 - manual costs and physical appointments do not inherit video charges
+  ---
+  duration_ms: 0.164728
+  type: 'test'
+  ...
+# Subtest: campaign cap and measured costs both govern reward eligibility
+ok 214 - campaign cap and measured costs both govern reward eligibility
+  ---
+  duration_ms: 0.124607
+  type: 'test'
+  ...
+# Subtest: no default commercial terms, unsupported funding, negative costs or floating money
+ok 215 - no default commercial terms, unsupported funding, negative costs or floating money
+  ---
+  duration_ms: 0.201633
+  type: 'test'
+  ...
+# Subtest: rounds gateway and fee calculation once in integer paisa
+ok 216 - rounds gateway and fee calculation once in integer paisa
+  ---
+  duration_ms: 0.497197
+  type: 'test'
+  ...
+# Subtest: 10% inclusive pilot never raises the customer's total
+ok 217 - 10% inclusive pilot never raises the customer's total
+  ---
+  duration_ms: 0.86429
+  type: 'test'
+  ...
+# Subtest: no split without explicit provider acceptance
+ok 218 - no split without explicit provider acceptance
+  ---
+  duration_ms: 0.375265
+  type: 'test'
+  ...
+# Subtest: Veterinary practitioner enrolment is explicitly selected, not auto-assigned
+ok 219 - Veterinary practitioner enrolment is explicitly selected, not auto-assigned
+  ---
+  duration_ms: 1.277471
+  type: 'test'
+  ...
+# Subtest: PVMC reviewer cannot approve credentials without source evidence
+ok 220 - PVMC reviewer cannot approve credentials without source evidence
+  ---
+  duration_ms: 1.259024
+  type: 'test'
+  ...
+# Subtest: Old approvals with missing documentation remain flagged until manual recheck
+ok 221 - Old approvals with missing documentation remain flagged until manual recheck
+  ---
+  duration_ms: 0.543417
+  type: 'test'
+  ...
+# Subtest: Staged clinic publication remains separate from account registration
+ok 222 - Staged clinic publication remains separate from account registration
+  ---
+  duration_ms: 0.55157
+  type: 'test'
+  ...
+# Subtest: Public clinic labels distinguish facility review from a PVMC credential check
+ok 223 - Public clinic labels distinguish facility review from a PVMC credential check
+  ---
+  duration_ms: 0.357317
+  type: 'test'
+  ...
+# (node:9527) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:9527) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/data/vc_enterprise_work/lib/appointment-input.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /mnt/data/vc_enterprise_work/package.json.
+# Subtest: appointment input rejects impossible dates, invalid times and IDs
+ok 224 - appointment input rejects impossible dates, invalid times and IDs
+  ---
+  duration_ms: 1.245624
+  type: 'test'
+  ...
+# Subtest: company data dependency errors cannot create a dashboard redirect loop or enable unsafe edits
+ok 225 - company data dependency errors cannot create a dashboard redirect loop or enable unsafe edits
+  ---
+  duration_ms: 0.743618
+  type: 'test'
+  ...
+# Subtest: customer preference and animal saving are linked to authenticated owner
+ok 226 - customer preference and animal saving are linked to authenticated owner
+  ---
+  duration_ms: 0.26624
+  type: 'test'
+  ...
+# Subtest: veterinary draft recovery uses existing validators and does not grant verification
+ok 227 - veterinary draft recovery uses existing validators and does not grant verification
+  ---
+  duration_ms: 0.522626
+  type: 'test'
+  ...
+# Subtest: private stock tracking requires canonical product identity and revision checks
+ok 228 - private stock tracking requires canonical product identity and revision checks
+  ---
+  duration_ms: 0.427383
+  type: 'test'
+  ...
+# Subtest: product create and edit preserve all structured packaging fields
+ok 229 - product create and edit preserve all structured packaging fields
+  ---
+  duration_ms: 1.407216
+  type: 'test'
+  ...
+# Subtest: staff and customers are not assigned a professional career by default
+ok 230 - staff and customers are not assigned a professional career by default
+  ---
+  duration_ms: 1.188538
+  type: 'test'
+  ...
+# Subtest: a veterinarian can hold career, clinic and delegated company activities together
+ok 231 - a veterinarian can hold career, clinic and delegated company activities together
+  ---
+  duration_ms: 0.154252
+  type: 'test'
+  ...
+# Subtest: company and laboratory identities do not imply veterinary credentials or personal CV access
+ok 232 - company and laboratory identities do not imply veterinary credentials or personal CV access
+  ---
+  duration_ms: 0.235193
+  type: 'test'
+  ...
+# Subtest: multi-company actions cannot silently default to the first employer
+ok 233 - multi-company actions cannot silently default to the first employer
+  ---
+  duration_ms: 0.876298
+  type: 'test'
+  ...
+# Subtest: multiple laboratory ownership requires an explicit selected facility
+ok 234 - multiple laboratory ownership requires an explicit selected facility
+  ---
+  duration_ms: 0.172349
+  type: 'test'
+  ...
+# Subtest: company editor tasks restrict edits to the active assignee and draft states
+ok 235 - company editor tasks restrict edits to the active assignee and draft states
+  ---
+  duration_ms: 0.966604
+  type: 'test'
+  ...
+# Subtest: service offers remain private and independently reviewed
+ok 236 - service offers remain private and independently reviewed
+  ---
+  duration_ms: 0.276876
+  type: 'test'
+  ...
+# Subtest: company and admin use common portfolio and assignment panels
+ok 237 - company and admin use common portfolio and assignment panels
+  ---
+  duration_ms: 1.943598
+  type: 'test'
+  ...
+# Subtest: assignment selection uses stable scoped user and catalogue references
+ok 238 - assignment selection uses stable scoped user and catalogue references
+  ---
+  duration_ms: 0.383576
+  type: 'test'
+  ...
+# Subtest: master references are private, typed and shared by both product editors
+ok 239 - master references are private, typed and shared by both product editors
+  ---
+  duration_ms: 0.471539
+  type: 'test'
+  ...
+# Subtest: company workspace sections preserve explicit access gates
+ok 240 - company workspace sections preserve explicit access gates
+  ---
+  duration_ms: 1.027155
+  type: 'test'
+  ...
+# Subtest: profile sections remain mounted and one save submits all fields
+ok 241 - profile sections remain mounted and one save submits all fields
+  ---
+  duration_ms: 0.169115
+  type: 'test'
+  ...
+# Subtest: workspace actions retain company and section after submit
+ok 242 - workspace actions retain company and section after submit
+  ---
+  duration_ms: 0.2463
+  type: 'test'
+  ...
+# Subtest: responsive dashboard figures are database-linked and accessible
+ok 243 - responsive dashboard figures are database-linked and accessible
+  ---
+  duration_ms: 0.951762
+  type: 'test'
+  ...
+# Subtest: failed company profile save retains live form controls and opens business tab
+ok 244 - failed company profile save retains live form controls and opens business tab
+  ---
+  duration_ms: 0.808051
+  type: 'test'
+  ...
+1..244
+# tests 244
+# suites 0
+# pass 232
+# fail 12
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3890.325524

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import {createClient} from "@supabase/supabase-js";
 import {getSupabaseConfig} from "@/lib/supabase/config";
+import {pakistanDate,publicIndexPath} from "@/lib/public-indexing";
 import {absoluteUrl} from "@/lib/seo";
 import {PUBLIC_INFORMATION_LINKS} from "@/lib/public-information";
 export const revalidate=3600;
@@ -17,18 +18,22 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
    ["public_professionals","slug","/professionals/",true],
    ["public_managed_professionals","slug","/professionals/",true],
    ["public_clinics","slug","/clinics/",true],
+   ["public_laboratories","slug","/labs/",true],
+   ["public_company_directory","id","/companies/",false],
    ["public_jobs","slug","/jobs/",false],
    ["products","slug","/marketplace/",false],
   ] as const;
+  const today=pakistanDate();
   const results=await Promise.all(sources.map(async ([table,key,prefix,verified])=>{
    const paths:string[]=[];
    for(let offset=0;offset<5000;offset+=500){
     let q=db.from(table).select(key).order(key).range(offset,offset+499);
     if(verified)q=q.eq("profile_verified",true);
+    if(table==="public_jobs")q=q.or(`deadline.is.null,deadline.gte.${today}`);
     if(table==="products")q=q.eq("verification_status","approved").eq("is_published",true);
     const {data,error}=await q;
-    if(error)return [];
-    for(const row of data??[]){const value=(row as unknown as Record<string,unknown>)[key];if(typeof value==="string"&&/^[a-zA-Z0-9_-]{1,200}$/.test(value))paths.push(prefix+encodeURIComponent(value));}
+    if(error){ console.warn("Sitemap public source unavailable",table,error.code); return paths; }
+    for(const row of data??[]){const value=(row as unknown as Record<string,unknown>)[key];const path=publicIndexPath(prefix,value);if(path)paths.push(path);}
     if(!data||data.length<500)break;
    }
    return paths;

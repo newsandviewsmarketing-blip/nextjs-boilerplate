@@ -184,7 +184,10 @@ export default async function ProfessionalWorkspacePage({
       ]}
       title="Build your professional profile."
       description="Your education, credentials, skills and work history, organized one section at a time.">
-      {profile?.slug && profile.profile_visibility==="public"&&<p><Link href={`/professionals/${profile.slug}`}>View your public profile</Link></p>}
+      {profile?.slug && profile.profile_visibility==="public"&&<div className="card-actions">
+        <Link href={`/professionals/${encodeURIComponent(profile.slug)}`}>View your public profile</Link>
+        {profile.verification_status === "approved" && <Link href={`/professionals/${encodeURIComponent(profile.slug)}/cv`} target="_blank" rel="noopener noreferrer">Open shareable CV ↗</Link>}
+      </div>}
           <FormMessage {...messages} />
           {errors.length > 0 && (
             <div className="form-message form-message-error">

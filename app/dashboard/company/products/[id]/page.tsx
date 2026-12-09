@@ -1,11 +1,12 @@
+import ProductMasterReferences from "@/app/components/ProductMasterReferences";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import SiteHeader from "../../../../components/SiteHeader";
 import SiteFooter from "../../../../components/SiteFooter";
 import FormMessage from "../../../../components/FormMessage";
 import FormSubmitButton from "../../../../components/FormSubmitButton";
-import { productCategories } from "@/lib/marketplace";
-import { updateProductAction } from "../../actions";
+import ProductEditorFields from "../../../../components/ProductEditorFields";
+import { updateProductAction, saveCompanyInventoryAction } from "../../actions";
 import {
   getCurrentCompanyWorkspace,
   workspaceHasPermission,
@@ -38,6 +39,14 @@ type ProductEditRow = {
   description: string | null;
   dosage_form: string | null;
   strength: string | null;
+  presentation: string | null;
+  packaging_type: string | null;
+  pack_size_value: string | null;
+  pack_size_unit: string | null;
+  vaccine_type: string | null;
+  concentration_value: string | null;
+  concentration_unit: string | null;
+  administration_route: string | null;
   pack_sizes: string[] | null;
   storage_instructions: string | null;
   temperature_range: string | null;
@@ -49,10 +58,6 @@ type ProductEditRow = {
   verification_status: string;
   rejection_reason: string | null;
 };
-
-function csv(items: string[] | null) {
-  return (items ?? []).join(", ");
-}
 
 export default async function CompanyProductEditPage({
   params,
@@ -77,27 +82,32 @@ export default async function CompanyProductEditPage({
       supabase
         .from("products")
         .select(
-          "id, product_name, brand_name, generic_name, category, product_code, subclass, therapeutic_class, sectors, species, production_systems, use_areas, routes, composition, indications, precautions, contraindications, warnings, meat_withdrawal, milk_withdrawal, egg_withdrawal, description, dosage_form, strength, pack_sizes, storage_instructions, temperature_range, shelf_life, country_of_origin, cold_chain, availability, image_url, verification_status, rejection_reason",
+          "id, product_name, brand_name, generic_name, category, product_code, subclass, therapeutic_class, sectors, species, production_systems, use_areas, routes, composition, indications, precautions, contraindications, warnings, meat_withdrawal, milk_withdrawal, egg_withdrawal, description, dosage_form, strength, presentation, packaging_type, pack_size_value, pack_size_unit, vaccine_type, concentration_value, concentration_unit, administration_route, pack_sizes, storage_instructions, temperature_range, shelf_life, country_of_origin, cold_chain, availability, image_url, verification_status, rejection_reason",
         )
         .eq("id", id)
-        .eq("company_user_id", workspace.legacy_company_user_id)
+        .eq("company_id", workspace.company_id)
         .maybeSingle(),
       supabase
         .from("product_regulatory")
         .select("registration_number")
         .eq("product_id", id)
+        .eq("company_id", workspace.company_id)
         .maybeSingle(),
     ]);
 
   if (productError) {
-    redirect(`/dashboard/company?error=${encodeURIComponent(productError.message)}`);
+    redirect(`/dashboard/company?company=${encodeURIComponent(workspace.company_id)}&tab=products&error=${encodeURIComponent("Product could not be loaded. Please retry.")}`);
   }
   if (regulatoryError) {
-    redirect(`/dashboard/company?error=${encodeURIComponent(regulatoryError.message)}`);
+    redirect(`/dashboard/company?company=${encodeURIComponent(workspace.company_id)}&tab=products&error=${encodeURIComponent("Product regulatory data is unavailable. Editing is paused to protect the saved record.")}`);
   }
   if (!product) notFound();
 
   const row = product as ProductEditRow;
+  const [{data:inventory,error:inventoryError},{data:history,error:historyError}]=await Promise.all([
+    supabase.from("company_product_inventory").select("quantity,stock_unit,revision,updated_at").eq("company_id",workspace.company_id).eq("product_id",row.id).maybeSingle(),
+    supabase.from("company_inventory_count_history").select("id,event_type,previous_quantity,quantity,previous_unit,stock_unit,revision,occurred_at").eq("company_id",workspace.company_id).eq("product_id",row.id).order("occurred_at",{ascending:false}).order("id").limit(20)
+  ]);
 
   return (
     <main>
@@ -134,44 +144,22 @@ export default async function CompanyProductEditPage({
               <h2>Edit product information.</h2>
               <p>Material changes may return an approved record to review.</p>
             </div>
-            <div className="form-grid">
-              <div><label htmlFor="product_name">Product name</label><input id="product_name" name="product_name" required defaultValue={row.product_name} /></div>
-              <div><label htmlFor="category">Category</label><select id="category" name="category" required defaultValue={row.category}>{productCategories.map((category) => <option key={category}>{category}</option>)}</select></div>
-              <div><label htmlFor="brand_name">Brand</label><input id="brand_name" name="brand_name" defaultValue={row.brand_name ?? ""} /></div>
-              <div><label htmlFor="generic_name">Generic name</label><input id="generic_name" name="generic_name" defaultValue={row.generic_name ?? ""} /></div>
-              <div><label htmlFor="product_code">Product code / SKU</label><input id="product_code" name="product_code" defaultValue={row.product_code ?? ""} /></div>
-              <div><label htmlFor="subclass">Product subclass</label><input id="subclass" name="subclass" defaultValue={row.subclass ?? ""} /></div>
-              <div><label htmlFor="therapeutic_class">Therapeutic / functional class</label><input id="therapeutic_class" name="therapeutic_class" defaultValue={row.therapeutic_class ?? ""} /></div>
-              <div><label htmlFor="sectors">Sectors</label><input id="sectors" name="sectors" defaultValue={csv(row.sectors)} /></div>
-              <div><label htmlFor="species">Species</label><input id="species" name="species" defaultValue={csv(row.species)} /></div>
-              <div><label htmlFor="production_systems">Production systems</label><input id="production_systems" name="production_systems" defaultValue={csv(row.production_systems)} /></div>
-              <div><label htmlFor="use_areas">Disease / use areas</label><input id="use_areas" name="use_areas" defaultValue={csv(row.use_areas)} /></div>
-              <div><label htmlFor="routes">Routes</label><input id="routes" name="routes" defaultValue={csv(row.routes)} /></div>
-              <div><label htmlFor="dosage_form">Dosage / product form</label><input id="dosage_form" name="dosage_form" defaultValue={row.dosage_form ?? ""} /></div>
-              <div><label htmlFor="strength">Strength</label><input id="strength" name="strength" defaultValue={row.strength ?? ""} /></div>
-              <div><label htmlFor="pack_sizes">Pack sizes</label><input id="pack_sizes" name="pack_sizes" defaultValue={csv(row.pack_sizes)} /></div>
-              <div className="form-span-2"><label htmlFor="composition">Composition</label><textarea id="composition" name="composition" defaultValue={row.composition ?? ""} /></div>
-              <div className="form-span-2"><label htmlFor="indications">Indications / intended use</label><textarea id="indications" name="indications" defaultValue={row.indications ?? ""} /></div>
-              <div className="form-span-2"><label htmlFor="precautions">Precautions</label><textarea id="precautions" name="precautions" defaultValue={row.precautions ?? ""} /></div>
-              <div><label htmlFor="contraindications">Contraindications</label><textarea id="contraindications" name="contraindications" defaultValue={row.contraindications ?? ""} /></div>
-              <div><label htmlFor="warnings">Warnings</label><textarea id="warnings" name="warnings" defaultValue={row.warnings ?? ""} /></div>
-              <div><label htmlFor="meat_withdrawal">Meat withdrawal</label><input id="meat_withdrawal" name="meat_withdrawal" defaultValue={row.meat_withdrawal ?? ""} /></div>
-              <div><label htmlFor="milk_withdrawal">Milk withdrawal</label><input id="milk_withdrawal" name="milk_withdrawal" defaultValue={row.milk_withdrawal ?? ""} /></div>
-              <div><label htmlFor="egg_withdrawal">Egg withdrawal</label><input id="egg_withdrawal" name="egg_withdrawal" defaultValue={row.egg_withdrawal ?? ""} /></div>
-              <div className="form-span-2"><label htmlFor="description">Public description</label><textarea id="description" name="description" required defaultValue={row.description ?? ""} /></div>
-              <div className="form-span-2"><label htmlFor="storage_instructions">Storage instructions</label><input id="storage_instructions" name="storage_instructions" defaultValue={row.storage_instructions ?? ""} /></div>
-              <div><label htmlFor="temperature_range">Temperature range</label><input id="temperature_range" name="temperature_range" defaultValue={row.temperature_range ?? ""} /></div>
-              <div><label htmlFor="shelf_life">Shelf life</label><input id="shelf_life" name="shelf_life" defaultValue={row.shelf_life ?? ""} /></div>
-              <div><label htmlFor="country_of_origin">Country of origin</label><input id="country_of_origin" name="country_of_origin" defaultValue={row.country_of_origin ?? ""} /></div>
-              <label className="checkbox-line"><input type="checkbox" name="cold_chain" defaultChecked={row.cold_chain} /> Cold chain required</label>
-              <div><label htmlFor="regulatory_number">Regulatory reference</label><input id="regulatory_number" name="regulatory_number" defaultValue={regulatory?.registration_number ?? ""} /></div>
-              <div><label htmlFor="availability">Availability</label><input id="availability" name="availability" defaultValue={row.availability ?? ""} /></div>
-              <div className="form-span-2"><label htmlFor="image_url">Public image URL</label><input id="image_url" name="image_url" type="url" defaultValue={row.image_url ?? ""} /></div>
-            </div>
+            <ProductEditorFields product={{...row,regulatory_number:regulatory?.registration_number??null}}/>
             <FormSubmitButton pendingLabel="Saving and submitting changes...">
               Save and submit changes
             </FormSubmitButton>
           </form>
+          <section className="backend-form-card"><h2>Private product inventory</h2><p>Track stock for this company and product. Customer inquiries do not automatically reserve or deduct stock. Counts are not published.</p>
+          {inventoryError?<p role="alert">Inventory is unavailable. Check the database migration before editing.</p>:<form className="backend-form" action={saveCompanyInventoryAction}>
+            <input type="hidden" name="company_id" value={workspace.company_id}/><input type="hidden" name="product_id" value={row.id}/><input type="hidden" name="revision" value={inventory?.revision??0}/>
+            <div className="form-grid"><label>Stock quantity<input name="quantity" type="number" min={0} max={1000000000} step={1} required defaultValue={inventory?.quantity??""}/></label><label>Stock unit<select name="stock_unit" defaultValue={inventory?.stock_unit??"unit"}>{["unit","pack","box","bottle","bag","carton"].map(unit=><option key={unit}>{unit}</option>)}</select></label></div>
+            {inventory?.updated_at&&<p>Last recorded: {new Date(inventory.updated_at).toLocaleString("en-PK",{timeZone:"Asia/Karachi"})} PKT</p>}
+            <FormSubmitButton pendingLabel="Saving inventory…">Save private stock count</FormSubmitButton>
+          </form>}
+          <h3>Recent stock count history</h3>
+          {historyError?<p role="alert">Stock history is unavailable. Check the database migration.</p>:!history?.length?<p>No recorded stock history yet.</p>:<ul className="workspace-record-list">{history.map(event=><li key={event.id}><strong>{event.event_type} · revision {event.revision}</strong><p>{event.previous_quantity===null?"Not recorded":`${event.previous_quantity} ${event.previous_unit??""}`} → {event.quantity===null?"Removed":`${event.quantity} ${event.stock_unit??""}`}</p><small>{new Date(event.occurred_at).toLocaleString("en-PK",{timeZone:"Asia/Karachi"})} PKT</small></li>)}</ul>}
+          </section>
+          <ProductMasterReferences productId={row.id}/>
         </div>
       </section>
       <SiteFooter />

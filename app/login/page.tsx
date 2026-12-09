@@ -67,8 +67,8 @@ export default async function LoginPage({
               Authentication emails are sent by VetConnect Pakistan. Check your
               spam folder if the message is delayed.
             </div>
-            <FormSubmitButton pendingLabel="Sending code...">
-              Send verification code
+            <FormSubmitButton pendingLabel="Requesting email...">
+              Send verification email
             </FormSubmitButton>
             <p className="auth-bottom">
               Don&apos;t have an account?{" "}

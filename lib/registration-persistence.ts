@@ -1,6 +1,9 @@
+import { parseCompanyBusinessBasics, parseRegistrationSegments, parseRegistrationSectorSelection } from "@/lib/company-registration-segments";
 import {parseCompanyClassification} from "@/lib/company-classification";
+import {isApprovedPakistanCity} from "@/lib/approved-city";
 import {isPakistanLocationInProvince} from "@/lib/pakistan-locations";
 import {createClient} from "@/lib/supabase/server";
+import {syncOwnedRegistrationEducation} from "@/lib/registration-education";
 import {PRACTICE_AREAS,SPECIALIZATIONS,PROFESSIONAL_CATEGORIES} from "@/lib/registration-categories";
 
 type Db=Awaited<ReturnType<typeof createClient>>;
@@ -26,7 +29,7 @@ export async function persistRegisteredCategoryDetails(supabase:Db,userId:string
   if(savedError)return "Unable to load your saved registration details. Please try again.";
   if(!replaceSavedDetails)meta=registrationDraftMetadata(meta,saved?.category_details);
   const province=str(meta,"province",120), city=str(meta,"city",120);
-  if(province && city && !isPakistanLocationInProvince(city,province))
+  if(province && city && !isPakistanLocationInProvince(city,province) && !(role==="company" && await isApprovedPakistanCity(supabase,city,province)))
     return "Saved province and city do not match. Contact support to correct your registration.";
   const degrees=meta.additional_qualifications??[],institutions=meta.additional_institutions??[];
   if(!Array.isArray(degrees)||!Array.isArray(institutions)||degrees.length>10||degrees.length!==institutions.length||
@@ -51,8 +54,26 @@ export async function persistRegisteredCategoryDetails(supabase:Db,userId:string
         ? value.map((item:string)=>item.trim())
         : [...new Set(value.map((item:string)=>item.trim()).filter(Boolean))];
   }
+  // This is an owner preference only. It never confers public visibility, a role or PVMC approval.
+  // Omit absent/malformed legacy metadata instead of silently opting existing accounts in or out.
+  if(role==="veterinarian" && typeof meta.offer_veterinary_services==="boolean")
+    categoryDetails.offer_veterinary_services=meta.offer_veterinary_services;
   // Preserve validated classification in the private pending registration only.
   // Canonical company assignment must occur through the approved company workflow.
+  if (role === "company" && meta.company_segments !== undefined) {
+    const segments = typeof meta.company_segments === "string" ? parseRegistrationSegments(meta.company_segments) : null;
+    if (!segments) return "Please check your company products and services before saving.";
+    categoryDetails.company_segments = JSON.stringify(segments);
+    categoryDetails.industry_sectors = [...new Set(segments.map(row => row.sector))];
+    categoryDetails.industry_sector = (categoryDetails.industry_sectors as string[])[0];
+  }
+  if (role === "company" && meta.company_sector_selection !== undefined) {
+    const selection = typeof meta.company_sector_selection === "string" ? parseRegistrationSectorSelection(meta.company_sector_selection) : null;
+    if (!selection) return "Please check your company sectors and subsectors before saving.";
+    categoryDetails.company_sector_selection = JSON.stringify(selection);
+    categoryDetails.industry_sectors = selection.map(row => row.sector);
+    categoryDetails.industry_sector = selection[0].sector;
+  }
   if(role==="company" && meta.company_classification !== undefined && meta.company_classification !== ""){
     const raw=meta.company_classification;
     const classification=typeof raw==="string" ? parseCompanyClassification(raw) : null;
@@ -60,6 +81,13 @@ export async function persistRegisteredCategoryDetails(supabase:Db,userId:string
     categoryDetails.company_classification=JSON.stringify(classification);
     categoryDetails.industry_sector=classification[0].sector;
     categoryDetails.industry_sectors=classification.map(row=>row.sector);
+  }
+  if (role === "company" && meta.company_business_basics !== undefined) {
+    const basics = typeof meta.company_business_basics === "string" ? parseCompanyBusinessBasics(meta.company_business_basics) : null;
+    if (!basics) return "Please check your business sectors and categories before saving.";
+    categoryDetails.company_business_basics = JSON.stringify(basics);
+    categoryDetails.industry_sectors = basics.map(row => row.sector);
+    categoryDetails.industry_sector = basics[0].sector;
   }
   // Resolve sector/specialization canonical IDs using trusted active master data.
   // Names are retained for backward compatibility; no user-supplied ID is trusted.
@@ -107,6 +135,16 @@ export async function persistRegisteredCategoryDetails(supabase:Db,userId:string
       services:areas.map(x=>"Practice area: "+x),
     }).eq("user_id",userId);
     if(error)return "Unable to save veterinary profile details: "+error.message;
+    const extraSources=Array.isArray(meta.additional_institution_sources)?meta.additional_institution_sources:[];
+    const educationError=await syncOwnedRegistrationEducation(supabase,userId,[
+      {degree:qualification,institution,institutionSource:str(meta,"institution_source",120)},
+      ...degrees.map((degree,index)=>({
+        degree:String(degree),
+        institution:String(institutions[index]),
+        institutionSource:typeof extraSources[index]==="string"?extraSources[index]:undefined,
+      })),
+    ]);
+    if(educationError)return educationError;
   }else if(role==="professional"||role==="candidate"){
     const track=str(meta,"student_track",36);
     const student=role==="candidate"&&track&&track!=="job_seeker";

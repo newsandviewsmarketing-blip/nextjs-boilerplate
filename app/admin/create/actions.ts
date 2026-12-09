@@ -9,7 +9,7 @@ import { redirect } from "next/navigation";
 import { requireAdminPermission } from "@/lib/admin";
 import {registrationExtraFields,PRACTICE_AREAS,SPECIALIZATIONS} from "@/lib/registration-categories";
 import { createClient } from "@/lib/supabase/server";
-import { saveCompanySupplement, companyDescriptionFromForm, companyContactsFromForm, companyPresentationFromForm, safeWebsite } from "@/lib/company-profile-editor";
+import { companyBusinessBasicsFromForm, saveCompleteCompanyProfile, saveCompanySupplement, companyDescriptionFromForm, companyContactsFromForm, companyPresentationFromForm, safeWebsite } from "@/lib/company-profile-editor";
 import {
   recordUploadedDocument,
   uploadPrivateDocument,
@@ -121,6 +121,7 @@ export async function createCompanyAction(formData: FormData) {
   if (!name) createError("company", "Company name is required.");
   let description: string, website: string | null, maps: string | null, logoFallback: string | null, cover: string | null;
   try {
+    companyBusinessBasicsFromForm(formData);
     description = companyDescriptionFromForm(formData);
     companyPresentationFromForm(formData);
     companyContactsFromForm(formData);
@@ -146,7 +147,8 @@ export async function createCompanyAction(formData: FormData) {
   }).select("id").single();
   if (error || !data) createError("company", error?.message ?? "Could not create company.");
   try {
-    await saveCompanySupplement(supabase,String(data.id),formData);
+    if (companyBusinessBasicsFromForm(formData)) await saveCompleteCompanyProfile(supabase,String(data.id),formData,"canonical_name");
+    else await saveCompanySupplement(supabase,String(data.id),formData);
     const logoUrl = await uploadPublicImage(supabase, uploadedFile(formData, "logo_file"), identity.userId, "company");
     if (logoUrl) {
       const {error:logoError}=await supabase.from("companies").update({logo_url:logoUrl}).eq("id",data.id);

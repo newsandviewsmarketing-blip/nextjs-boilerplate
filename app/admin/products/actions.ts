@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdminPermission } from "@/lib/admin";
+import { requireAdminPermission, hasAdminPermission } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
   formField,
@@ -35,15 +35,15 @@ export async function createAdminProductAction(formData: FormData) {
   const identity = await requireAdminPermission("products.manage", "/admin/products/new");
   const input = readProductInput(formData);
   if (input.error) redirect(result("error", input.error, "/admin/products/new"));
-  if (!isUuid(input.companyUserId)) {
+  if (!isUuid(input.companyId)) {
     redirect(result("error", "Select an approved company.", "/admin/products/new"));
   }
 
   const supabase = await createClient();
   const { data: company } = await supabase
-    .from("public_companies")
-    .select("user_id, company_name")
-    .eq("user_id", input.companyUserId)
+    .from("public_company_directory")
+    .select("id,user_id,company_name")
+    .eq("id", input.companyId)
     .maybeSingle();
   if (!company) {
     redirect(result("error", "The selected company is not approved or no longer available.", "/admin/products/new"));
@@ -54,7 +54,8 @@ export async function createAdminProductAction(formData: FormData) {
     .from("products")
     .insert({
       ...input.data,
-      company_user_id: input.companyUserId,
+      company_id: company.id,
+      company_user_id: company.user_id,
       slug,
       last_edited_by: identity.userId,
     })
@@ -64,10 +65,11 @@ export async function createAdminProductAction(formData: FormData) {
     redirect(result("error", error?.message || "The product could not be created.", "/admin/products/new"));
   }
 
-  if (input.regulatoryNumber) {
+  if (input.regulatoryNumber && hasAdminPermission(identity,"regulatory.review")) {
     const { error: regulatoryError } = await supabase.from("product_regulatory").insert({
       product_id: product.id,
-      company_user_id: input.companyUserId,
+      company_id: company.id,
+      company_user_id: company.user_id,
       registration_number: input.regulatoryNumber,
       verification_status: "pending",
     });
@@ -79,7 +81,8 @@ export async function createAdminProductAction(formData: FormData) {
 
   await writeAudit(identity.userId, "product.admin_created", product.id, {
     product_name: input.data.product_name,
-    company_user_id: input.companyUserId,
+    company_id: company.id,
+      company_user_id: company.user_id,
   });
   revalidatePath("/admin");
   revalidatePath("/admin/products");
@@ -96,7 +99,7 @@ export async function updateAdminProductAction(productId: string, formData: Form
   const supabase = await createClient();
   const { data: current } = await supabase
     .from("products")
-    .select("id, company_user_id, product_name, slug")
+    .select("id, company_id, company_user_id, product_name, slug")
     .eq("id", productId)
     .maybeSingle();
   if (!current) redirect(result("error", "Product record not found.", "/admin/products"));
@@ -107,18 +110,21 @@ export async function updateAdminProductAction(productId: string, formData: Form
     .eq("id", productId);
   if (error) redirect(result("error", error.message, returnPath));
 
-  const { data: regulatory } = await supabase
+  const canReviewRegulatory=hasAdminPermission(identity,"regulatory.review");
+  const { data: regulatory,error:regulatoryReadError } = canReviewRegulatory && formData.has("regulatory_number") ? await supabase
     .from("product_regulatory")
     .select("registration_number")
     .eq("product_id", productId)
-    .maybeSingle();
+    .maybeSingle() : {data:null,error:null};
+  if(regulatoryReadError)redirect(result("error","Product details were saved, but the regulatory record could not be loaded.",returnPath));
   const oldRegulatoryNumber = regulatory?.registration_number ?? "";
-  if (input.regulatoryNumber !== oldRegulatoryNumber) {
+  if (canReviewRegulatory && formData.has("regulatory_number") && input.regulatoryNumber !== oldRegulatoryNumber) {
     const { error: regulatoryError } = await supabase
       .from("product_regulatory")
       .upsert(
         {
           product_id: productId,
+          company_id: current.company_id,
           company_user_id: current.company_user_id,
           registration_number: input.regulatoryNumber || null,
           verification_status: "pending",

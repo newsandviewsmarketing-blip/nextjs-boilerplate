@@ -1,9 +1,12 @@
+import DemoBooking from "../DemoBooking";
+import { isApprovedPublicClinic, loadCompatibleClinicQuery } from "@/lib/public-clinic-compat";
 /* eslint-disable @next/next/no-img-element -- Approved Supabase Storage clinic media is displayed directly. */
 
 import type { Metadata } from "next";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { demoClinics, demoClinicIsOnline } from "../demo-clinic";
 import SiteHeader from "../../components/SiteHeader";
 import SiteFooter from "../../components/SiteFooter";
 import FormMessage from "../../components/FormMessage";
@@ -82,7 +85,14 @@ type PublicProfessionalBrief = {
   image_url: string | null;
 };
 
+type PublicVetAffiliation = {
+  veterinarian_user_id: string;
+  veterinarian_name: string;
+  is_primary: boolean;
+};
+
 type PublicTeamMember = PublicMemberRow & {
+  vet_id?: string;
   slug?: string;
   full_name?: string;
   professional_type?: string;
@@ -139,23 +149,67 @@ function pakistanToday() {
   return `${values.get("year")}-${values.get("month")}-${values.get("day")}`;
 }
 
+function loadDemoClinic(clinic: PublicClinic): ClinicPageData {
+  const sampleServices = [
+    { name: "General consultation", description: "Initial examination and a discussion of the animal’s history.", fee: 1500, minutes: 30, category: "Consultation" },
+    { name: "Vaccination visit", description: "Wellness check and review of the animal’s vaccination record.", fee: 2000, minutes: 25, category: "Preventive care" },
+    { name: "Diagnostic ultrasound", description: "Illustrative imaging appointment and report discussion.", fee: 3500, minutes: 40, category: "Diagnostics" },
+    { name: "Follow-up consultation", description: "Progress check after an earlier visit.", fee: 1000, minutes: 20, category: "Consultation" },
+  ];
+  return {
+    clinic,
+    services: clinic.services.map((name, index) => {
+      const service = sampleServices.find(item => item.name === name) ?? { name, description: "Illustrative consultation for this demo service.", fee: 1500, minutes: 30, category: "Consultation" };
+      return {
+      id: "demo-service-" + index,
+      service_id: "demo-service-" + index,
+      service_name: service.name,
+      description: service.description,
+      category: service.category,
+      fee_min: service.fee,
+      fee_max: service.fee,
+      currency: "PKR",
+      duration_minutes: service.minutes,
+      booking_enabled: false,
+      };
+    }),
+    availability: dayNames.map((_, day_of_week) => ({
+      day_of_week,
+      is_open: day_of_week !== 0,
+      is_24_hours: false,
+      opens_at: day_of_week === 0 ? null : "09:00",
+      closes_at: day_of_week === 0 ? null : "18:00",
+      break_start: day_of_week === 0 ? null : "13:00",
+      break_end: day_of_week === 0 ? null : "14:00",
+      appointment_enabled: false,
+      slot_minutes: 30,
+    })),
+    exceptions: [],
+    team: [
+      { professional_user_id: "demo-lead", full_name: "Dr. Ayesha Demo", slug: "demo-veterinarian", designation: "Lead veterinarian (fictional)", is_primary: true },
+      { professional_user_id: "demo-assistant", full_name: "Ali Demo", designation: "Clinic coordinator (fictional)", is_primary: false },
+    ],
+  };
+}
+
 async function loadClinic(
   slug: string,
 ): Promise<ClinicPageData | null> {
+  const demo = demoClinics.find(item => item.slug === slug);
+  if (demo) return loadDemoClinic(demo);
   if (!isSupabaseConfigured()) return null;
 
   const supabase = await createClient();
-  const { data } = await supabase
+  const runQuery = (fields: string) => supabase
     .from("public_clinics")
-    .select(
-      "id, slug, clinic_name, facility_type, description, city, province, district, tehsil, logo_url, cover_image_url, address, public_phone, public_email, website, working_hours, emergency_service, services, species, profile_verified, other_cities",
-    )
+    .select(fields)
     .eq("slug", slug)
     .maybeSingle();
+  const result = await loadCompatibleClinicQuery(runQuery);
+  if (result.error) throw new Error("The public clinic profile could not be loaded.");
 
-  const clinic =
-    (data as PublicClinic | null) ?? null;
-  if (!clinic?.profile_verified || clinic.is_sample) return null;
+  const clinic = (result.data as unknown as PublicClinic | null) ?? null;
+  if (!clinic || !isApprovedPublicClinic(clinic)) return null;
 
   if (!clinic.id || clinic.is_sample) {
     return {
@@ -172,6 +226,7 @@ async function loadClinic(
     { data: catalogRows },
     { data: availabilityRows },
     { data: memberRows },
+    { data: veterinarianRows },
     {data:exceptionRows},
   ] = await Promise.all([
     supabase
@@ -202,6 +257,11 @@ async function loadClinic(
       .eq("membership_status", "active")
       .eq("is_public", true)
       .order("is_primary", { ascending: false }),
+    supabase.from("public_clinic_veterinarian_affiliations")
+      .select("veterinarian_user_id,veterinarian_name,is_primary")
+      .eq("clinic_id", clinic.id)
+      .order("is_primary", { ascending: false })
+      .limit(100),
     supabase.from("clinic_schedule_exceptions")
       .select("exception_date,repeat_monthly,repeat_until,is_closed,opens_at,closes_at,reason,appointment_enabled")
       .eq("clinic_id",clinic.id)
@@ -247,14 +307,31 @@ async function loadClinic(
       .map((row) => [row.user_id as string, row]),
   );
 
-  const team: PublicTeamMember[] = publicMembers.map(
-    (membership) => ({
+  const publicVets = (veterinarianRows ?? []) as PublicVetAffiliation[];
+  const publicVetMap = new Map(publicVets.map((vet) => [vet.veterinarian_user_id, vet]));
+  const team: PublicTeamMember[] = publicMembers.map((membership) => {
+    const professional = professionalMap.get(membership.professional_user_id);
+    const veterinarian = publicVetMap.get(membership.professional_user_id);
+    return {
       ...membership,
-      ...professionalMap.get(
-        membership.professional_user_id,
-      ),
-    }),
-  );
+      ...professional,
+      full_name: veterinarian?.veterinarian_name ?? professional?.full_name,
+      vet_id: veterinarian?.veterinarian_user_id,
+    };
+  });
+  const visibleTeamIds = new Set(team.map((member) => member.professional_user_id));
+  for (const veterinarian of publicVets) {
+    if (!visibleTeamIds.has(veterinarian.veterinarian_user_id)) {
+      team.push({
+        professional_user_id: veterinarian.veterinarian_user_id,
+        designation: null,
+        is_primary: veterinarian.is_primary,
+        full_name: veterinarian.veterinarian_name,
+        vet_id: veterinarian.veterinarian_user_id,
+      });
+    }
+  }
+  team.sort((a, b) => Number(b.is_primary) - Number(a.is_primary));
 
   return {
     clinic,
@@ -306,6 +383,9 @@ export default async function ClinicDetailPage({
 
   const { clinic, services, availability, exceptions, team } =
     pageData;
+  const primaryVeterinarian = team.find(member => member.vet_id && member.is_primary && member.full_name)
+    ?? team.find(member => member.vet_id && member.full_name);
+  const demoVeterinarian = clinic.is_sample ? team.find(member => member.is_primary && member.slug) : undefined;
   const identity = await getCurrentIdentity();
 
   const canClaim = Boolean(
@@ -365,11 +445,18 @@ export default async function ClinicDetailPage({
           <div>
             <span className="section-kicker">
               {clinic.is_sample
-                ? "SAMPLE FACILITY"
+                ? "DEMO CLINIC · FICTIONAL PROFILE"
                 : "VETCONNECT-REVIEWED FACILITY"}
             </span>
 
             <h1>{clinic.clinic_name}</h1>
+            {primaryVeterinarian && <p><strong>{primaryVeterinarian.is_primary ? "Lead veterinarian:" : "Affiliated veterinarian:"}</strong>{" "}
+              <Link href={"/vets/" + encodeURIComponent(primaryVeterinarian.vet_id ?? "")}>{primaryVeterinarian.full_name}</Link>
+            </p>}
+            {demoVeterinarian && <p><strong>Demo veterinarian:</strong>{" "}
+              <Link href={"/professionals/" + demoVeterinarian.slug}>{demoVeterinarian.full_name}</Link>
+            </p>}
+            {clinic.is_sample && <p role="status"><strong>Demo data only.</strong> Staff, fees and hours are examples. Booking is disabled.</p>}
             <p>
               {clinic.description ||
                 clinic.facility_type}
@@ -446,7 +533,7 @@ export default async function ClinicDetailPage({
                     {service.description&&<p>{service.description}</p>}
                     <div className="status-cluster">
                       {service.duration_minutes&&<span className="status-pill">{service.duration_minutes} minutes</span>}
-                      <span className="status-pill">{service.booking_enabled && appointmentEnabled?"Request appointment":"Contact clinic"}</span>
+                      <span className="status-pill">{clinic.is_sample?"Example service":service.booking_enabled && appointmentEnabled?"Request appointment":"Contact clinic"}</span>
                     </div>
                   </article>
                 ))}
@@ -483,7 +570,8 @@ export default async function ClinicDetailPage({
             <p>
               {appointmentEnabled
                 ? "This clinic accepts appointment requests on selected published days and times."
-                : "Online appointment requests are not currently enabled. Use the published contact details."}
+                : clinic.is_sample ? "Example booking: choose a service, check the published hours, then request a time. This demo does not submit appointments."
+                  : "Online appointment requests are not currently enabled. Use the published contact details."}
             </p>
           </div>
         </div>
@@ -601,6 +689,15 @@ export default async function ClinicDetailPage({
                       "Professional affiliation"}
                   </p>
 
+                  {member.vet_id && (
+                    <Link
+                      className="button button-secondary button-full"
+                      href={`/vets/${encodeURIComponent(member.vet_id)}`}
+                      aria-label={`Find a Vet profile for ${member.full_name ?? "clinic veterinarian"}`}
+                    >
+                      View Find a Vet profile
+                    </Link>
+                  )}
                   {member.slug && (
                     <Link
                       className="button button-secondary button-full"
@@ -616,6 +713,11 @@ export default async function ClinicDetailPage({
         </section>
       )}
 
+      {clinic.is_sample && <section className="section compact-section"><div className="shell">
+        <h2>Try a demo appointment</h2>
+        <p>Choose a service, visit type and example slot to preview the booking.</p>
+        <DemoBooking services={clinic.services} visitType={demoClinicIsOnline(clinic) ? "Online consultation" : "Clinic visit"} />
+      </div></section>}
       {appointmentEnabled && clinic.id && (
         <section id="appointment" className="section compact-section">
           <div className="shell two-col">

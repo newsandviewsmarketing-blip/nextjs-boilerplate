@@ -60,3 +60,6 @@ const validLocationNames = new Set(
 export function isPakistanLocation(value: string): boolean {
   return validLocationNames.has(value.trim().toLowerCase());
 }
+
+export function provinceReferenceKey(value:string){return value.toLowerCase().replace(/[^a-z]/g,"").replace("capitalterritory","").replace("jammuand","");}
+export function masterCityMatches(city:string,province:string,row:{label:string;metadata?:{province?:string}}){return row.label.trim().toLowerCase()===city.trim().toLowerCase()&&typeof row.metadata?.province==="string"&&provinceReferenceKey(row.metadata.province)===provinceReferenceKey(province);}

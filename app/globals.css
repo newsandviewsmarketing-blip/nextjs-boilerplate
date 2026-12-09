@@ -97,6 +97,13 @@ img {
 .main-nav a:hover {
   color: var(--orange);
 }
+.header-account-button > span {
+  max-inline-size: clamp(64px, 22vw, 150px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .header-actions {
   display: flex;
   align-items: center;

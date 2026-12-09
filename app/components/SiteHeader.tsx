@@ -16,7 +16,7 @@ const navItems = [
 
 export default async function SiteHeader() {
   const identity = await getCurrentIdentity();
-  const isAuthenticated = Boolean(identity);
+  const accountLabel = identity ? identity.profile?.full_name?.trim() || "My account" : null;
 
   return (
     <header className="site-header">
@@ -49,12 +49,14 @@ export default async function SiteHeader() {
         </nav>
 
         <div className="header-actions">
-          {isAuthenticated ? (
+          {accountLabel ? (
             <Link
-              className="button button-small button-primary"
+              className="button button-small button-primary header-account-button"
               href="/dashboard"
+              aria-label={`${accountLabel}, signed in. Open dashboard`}
+              title={accountLabel}
             >
-              My VetConnect
+              <span dir="auto">{accountLabel}</span>
             </Link>
           ) : (
             <>
@@ -72,7 +74,7 @@ export default async function SiteHeader() {
           )}
         </div>
 
-       <MobileNav items={navItems} isAuthenticated={isAuthenticated} />
+       <MobileNav items={navItems} accountLabel={accountLabel} />
       </div>
     </header>
   );
