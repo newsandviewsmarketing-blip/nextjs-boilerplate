@@ -5,10 +5,11 @@ import SiteFooter from "../../../components/SiteFooter";
 import AdminNav from "../../components/AdminNav";
 import FormMessage from "../../../components/FormMessage";
 import FormSubmitButton from "../../../components/FormSubmitButton";
+import CompanyCatalogueTable,{type CatalogueRow} from "@/app/components/CompanyCatalogueTable";
 import CompanyServiceOffers,{type ServiceOffer} from "@/app/components/CompanyServiceOffers";
 import CompanyEditorAssignments,{type EditorTask} from "@/app/components/CompanyEditorAssignments";
 import CompanyProfileFields from "../../../components/CompanyProfileFields";
-import { requireAdminPermission } from "@/lib/admin";
+import { getEffectiveAdminPermission, requireAdminPermission } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { ManagementContact } from "@/lib/company-profile-editor";
 import { saveBoundAdminCompanyProfileAction } from "../actions";
@@ -52,6 +53,9 @@ export default async function AdminCompanyProfilePage({
   const canAssign=assignmentAccess.data===true;
   const assignments=canAssign?await supabase.from("company_editor_assignments").select("id,company_id,assignee_id,section,title,draft,status,review_note,updated_at").eq("company_id",id).order("updated_at",{ascending:false}).limit(100):null;
   const services=canAssign?await supabase.from("company_service_offers").select("id,name,category_label,description,coverage,status,review_note").eq("company_id",id).order("updated_at",{ascending:false}).limit(100):null;
+  const canManageProducts=await getEffectiveAdminPermission(identity,"products.manage");
+  const productQuery=supabase.from("products").select("id,slug,product_name,category,verification_status,is_published,rejection_reason").order("created_at",{ascending:false}).limit(100);
+  const products=canManageProducts?await (legacyId?productQuery.or(`company_id.eq.${id},and(company_id.is.null,company_user_id.eq.${legacyId})`):productQuery.eq("company_id",id)):null;
   const published=company.data.is_published&&company.data.verification_status==="approved";
   return <main><SiteHeader/>
     <section className="dashboard-hero"><div className="shell">
@@ -82,6 +86,7 @@ export default async function AdminCompanyProfilePage({
           </div>}
           <FormSubmitButton className="button button-primary form-span-2" pendingLabel="Saving company...">Save Complete Company Profile</FormSubmitButton>
         </form>}
+        {canManageProducts&&(products?.error?<p role="alert">Product catalogue unavailable.</p>:<div className="backend-form-card"><CompanyCatalogueTable rows={(products?.data??[]) as CatalogueRow[]} companyId={id} mode="admin"/></div>)}
         {canAssign&&(services?.error?<p role="alert">Services unavailable. Please retry.</p>:<CompanyServiceOffers companyId={id} rows={(services?.data??[]) as ServiceOffer[]} canReview/>)}
         {canAssign&&(assignments?.error?<p role="alert">Assignments unavailable. Please retry.</p>:<CompanyEditorAssignments tasks={(assignments?.data??[]) as EditorTask[]} companyId={id} userId={identity.userId} canAssign/>)}
       </div>
