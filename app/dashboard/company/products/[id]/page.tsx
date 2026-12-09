@@ -1,3 +1,4 @@
+import ProductMasterReferences from "@/app/components/ProductMasterReferences";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import SiteHeader from "../../../../components/SiteHeader";
@@ -135,6 +136,7 @@ export default async function CompanyProductEditPage({
               Save and submit changes
             </FormSubmitButton>
           </form>
+          <ProductMasterReferences productId={row.id}/>
         </div>
       </section>
       <SiteFooter />

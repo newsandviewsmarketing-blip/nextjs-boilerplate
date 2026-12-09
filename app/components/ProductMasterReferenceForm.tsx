@@ -1,0 +1,15 @@
+"use client";
+import {useState,useRef,type FormEvent} from "react";
+import {useRouter} from "next/navigation";
+import {saveProductMasterReferences} from "@/app/dashboard/company-editor/master-reference-actions";
+type Option={id:string;label:string};
+export type MasterReferenceData={links?:{category_id?:string|null;brand_id?:string|null;generic_id?:string|null};categories:Option[];brands:Option[];generics:Option[];ingredients:{id:string;label:string;generic_id:string;variant_id:string|null;status:string}[];variants:Option[]};
+function SelectReference({name,label,items,value}:{name:string;label:string;items:Option[];value?:string|null}){
+ return <label>{label}<select name={name} defaultValue={value??""}><option value="">Not linked</option>{value&&!items.some(item=>item.id===value)&&<option value={value}>Saved reference (requires review)</option>}{items.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select>{!items.length&&<small>No approved options available. Ask the master-data administrator.</small>}</label>;
+}
+export default function ProductMasterReferenceForm({productId,data}:{productId:string;data:MasterReferenceData}){
+ const router=useRouter(),[pending,setPending]=useState(false),[feedback,setFeedback]=useState<{ok:boolean;message:string}|null>(null);
+ const lock=useRef(false);
+ async function save(e:FormEvent<HTMLFormElement>){e.preventDefault();if(lock.current)return;const form=new FormData(e.currentTarget);lock.current=true;setPending(true);try{const r=await saveProductMasterReferences(form);setFeedback(r);if(r.ok)router.refresh();}catch{setFeedback({ok:false,message:"Save could not be confirmed. Your selections remain."});}finally{lock.current=false;setPending(false);}}
+ return <section className="backend-form-card vc-editor-assignments"><h2>Central master references</h2><p>Private editorial links. These do not modify the published product or indicate regulatory approval.</p><form onSubmit={save}><input type="hidden" name="product_id" value={productId}/>{feedback&&<p role={feedback.ok?"status":"alert"}>{feedback.message}</p>}<fieldset disabled={pending}><div className="form-grid"><SelectReference name="category_id" label="Category reference" items={data.categories} value={data.links?.category_id}/><SelectReference name="brand_id" label="Brand reference" items={data.brands} value={data.links?.brand_id}/><SelectReference name="generic_id" label="Generic reference" items={data.generics} value={data.links?.generic_id}/></div><button type="submit" className="button button-primary" disabled={pending}>{pending?"Saving...":"Save master references"}</button></fieldset></form><h3>Existing ingredient references</h3>{data.ingredients.length?<ul>{data.ingredients.map(i=><li key={i.id}>{i.label} · {i.status} <small>Record ID: {i.id}</small></li>)}</ul>:<p>No linked ingredient records.</p>}<h3>Existing variant references</h3>{data.variants.length?<ul>{data.variants.map(v=><li key={v.id}>{v.label} <small>Record ID: {v.id}</small></li>)}</ul>:<p>No linked variant records.</p>}</section>;
+}

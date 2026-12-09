@@ -12,7 +12,9 @@ export async function companyEditorTaskAction(form:FormData):Promise<{ok:boolean
  if(operation==="assign"){
   const assignee=v(form,"assignee_id"),section=v(form,"section"),title=v(form,"title");
   if(!uuid.test(company)||!uuid.test(assignee)||!sections.includes(section)||!title||title.length>180)return {ok:false,message:"Select a valid company, user, section and title."};
-  ({error}=await db.rpc("assign_company_editor_task",{p_company:company,p_assignee:assignee,p_section:section,p_title:title}));
+  const target=v(form,"target_id");
+  if(target&&(!uuid.test(target)||!["products","services"].includes(section)))return {ok:false,message:"Select a valid record."};
+  ({error}=await db.rpc("assign_company_editor_record",{p_company:company,p_assignee:assignee,p_section:section,p_title:title,p_target:target||null}));
  }else if(operation==="save"||operation==="submit"){
   if(!uuid.test(id))return {ok:false,message:"Invalid assignment."};
   const draft=Object.fromEntries(["name","category","description","source_reference"].map(k=>[k,v(form,k)]));
@@ -42,4 +44,11 @@ export async function companyServiceOfferAction(form:FormData):Promise<{ok:boole
  if(error)return {ok:false,message:"The service was not saved. Check permissions, fields and review status."};
  revalidatePath("/dashboard/company");revalidatePath("/admin/company-profile/[id]","page");
  return {ok:true,message:"Service record saved. Public publication is separate."};
+}
+
+export async function searchCompanyEditorUsers(company:string,query:string):Promise<{ok:boolean;users:{user_id:string;display_name:string}[]}>{
+ if(!uuid.test(company)||typeof query!=="string"||query.trim().length<3||query.length>100)return {ok:false,users:[]};
+ const db=await createClient();const {data:{user}}=await db.auth.getUser();if(!user)return {ok:false,users:[]};
+ const {data,error}=await db.rpc("search_company_editor_users",{p_company:company,p_search:query.trim()});
+ return {ok:!error,users:error?[]:(data??[]) as {user_id:string;display_name:string}[]};
 }
