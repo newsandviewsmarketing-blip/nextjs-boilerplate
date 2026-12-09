@@ -5,7 +5,7 @@ import {proposeJobMasterTerms,emailJobReviewNotice} from "@/lib/job-review-helpe
 import {jobAdvertFile,saveJobAdvertImage} from "@/lib/job-advert-image";
 
 import { randomUUID } from "node:crypto";
-import { companyContactsFromForm, companyPresentationFromForm, companyCoreFromForm, saveCompleteCompanyProfile } from "@/lib/company-profile-editor";
+import { companyBusinessBasicsFromForm, companyContactsFromForm, companyPresentationFromForm, companyCoreFromForm, saveCompleteCompanyProfile } from "@/lib/company-profile-editor";
 import { uploadPublicImage, uploadedFile } from "@/lib/admin-uploads";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -94,6 +94,7 @@ export async function updateCompanyProfileAction(formData: FormData) {
   // Validate first; no database writes on invalid public or private form fields.
   try {
     companyCoreFromForm(formData,"company_name");
+    companyBusinessBasicsFromForm(formData);
     companyPresentationFromForm(formData);
     companyContactsFromForm(formData);
   } catch(error) {
