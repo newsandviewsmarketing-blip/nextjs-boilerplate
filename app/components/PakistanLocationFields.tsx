@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
-import { PAKISTAN_LOCATION_OPTIONS } from "@/lib/pakistan-locations";
+import { useMasterCities } from "./useMasterCities";
+import { PAKISTAN_LOCATION_OPTIONS, provinceReferenceKey } from "@/lib/pakistan-locations";
 import hierarchy from "@/public/data/pakistan-administrative-hierarchy.json";
 
 const provinces = hierarchy.data;
@@ -26,13 +27,7 @@ export default function PakistanLocationFields({
   const [district, setDistrict] = useState(defaultDistrict);
   const [tehsil, setTehsil] = useState(defaultTehsil);
   const [city, setCity] = useState(defaultCity);
-  const [masterCities,setMasterCities] = useState<Array<{label:string;metadata?:{province?:string}}>>([]);
-  useEffect(()=>{
-    if(!strictCity) return;
-    let active=true;
-    fetch("/api/master-data?category=city",{cache:"no-store"}).then(r=>r.ok?r.json():{items:[]}).then(r=>{if(active&&Array.isArray(r.items))setMasterCities(r.items);}).catch(()=>{});
-    return ()=>{active=false;};
-  },[strictCity]);
+  const masterCities=useMasterCities(strictCity);
 
   const provinceField = `${fieldPrefix}province`;
   const districtField = `${fieldPrefix}district`;
@@ -51,8 +46,7 @@ export default function PakistanLocationFields({
     [districts, district],
   );
 
-  const provinceKey=(value:string)=>value.toLowerCase().replace(/[^a-z]/g,"").replace("capitalterritory","").replace("jammuand","");
-  const cityOptions = Array.from(new Set([...PAKISTAN_LOCATION_OPTIONS.filter(item=>item.province===province).map(item=>item.value),...masterCities.filter(item=>typeof item.label==="string" && typeof item.metadata?.province==="string" && provinceKey(item.metadata.province)===provinceKey(province)).map(item=>item.label)])).sort();
+  const cityOptions = Array.from(new Set([...PAKISTAN_LOCATION_OPTIONS.filter(item=>item.province===province).map(item=>item.value),...masterCities.filter(item=>typeof item.label==="string" && typeof item.metadata?.province==="string" && provinceReferenceKey(item.metadata.province)===provinceReferenceKey(province)).map(item=>item.label)])).sort();
   const displayedCityOptions = city && !cityOptions.includes(city) ? [city, ...cityOptions] : cityOptions;
 
   return (
