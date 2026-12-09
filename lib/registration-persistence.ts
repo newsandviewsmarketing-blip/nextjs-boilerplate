@@ -1,5 +1,6 @@
 import { parseCompanyBusinessBasics, parseRegistrationSegments, parseRegistrationSectorSelection } from "@/lib/company-registration-segments";
 import {parseCompanyClassification} from "@/lib/company-classification";
+import {isApprovedPakistanCity} from "@/lib/approved-city";
 import {isPakistanLocationInProvince} from "@/lib/pakistan-locations";
 import {createClient} from "@/lib/supabase/server";
 import {syncOwnedRegistrationEducation} from "@/lib/registration-education";
@@ -28,7 +29,7 @@ export async function persistRegisteredCategoryDetails(supabase:Db,userId:string
   if(savedError)return "Unable to load your saved registration details. Please try again.";
   if(!replaceSavedDetails)meta=registrationDraftMetadata(meta,saved?.category_details);
   const province=str(meta,"province",120), city=str(meta,"city",120);
-  if(province && city && !isPakistanLocationInProvince(city,province))
+  if(province && city && !isPakistanLocationInProvince(city,province) && !(role==="company" && await isApprovedPakistanCity(supabase,city,province)))
     return "Saved province and city do not match. Contact support to correct your registration.";
   const degrees=meta.additional_qualifications??[],institutions=meta.additional_institutions??[];
   if(!Array.isArray(degrees)||!Array.isArray(institutions)||degrees.length>10||degrees.length!==institutions.length||
