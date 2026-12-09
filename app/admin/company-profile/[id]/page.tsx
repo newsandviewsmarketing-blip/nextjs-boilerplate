@@ -41,6 +41,11 @@ export default async function AdminCompanyProfilePage({
     </div></section><SiteFooter/></main>;
   }
   if(!company.data) notFound();
+  const legacyId=company.data.legacy_company_user_id;
+  const registration=legacyId ? await supabase.from("registration_profile_details").select("category_details").eq("user_id",legacyId).maybeSingle() : null;
+  const details=(registration?.data?.category_details ?? {}) as Record<string,unknown>;
+  const saved=presentation.data?.business_classification;
+  const businessBasics={business_type:company.data.business_type,company_types:details.company_types,company_business_basics:details.company_business_basics,industry_sectors:details.industry_sectors,...(saved&&typeof saved==="object"&&!Array.isArray(saved)?saved:{})};
   const published=company.data.is_published&&company.data.verification_status==="approved";
   return <main><SiteHeader/>
     <section className="dashboard-hero"><div className="shell">
@@ -63,6 +68,7 @@ export default async function AdminCompanyProfilePage({
           <CompanyProfileFields mode="admin-edit"
             initial={company.data}
             presentation={presentation.data}
+            businessBasics={businessBasics}
             contacts={(contacts.data??[]) as ManagementContact[]}/>
           {published&&<div className="form-span-2">
             <label htmlFor="acknowledge_live_edit">This public company is approved. Type ACKNOWLEDGE to confirm public-facing changes.</label>
