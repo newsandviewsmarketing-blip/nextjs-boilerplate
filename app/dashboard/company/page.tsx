@@ -312,8 +312,8 @@ export default async function CompanyDashboardPage({
 
   const assignmentAccess=canManageCompany&&canManageMembers ? await supabase.rpc("can_assign_company_editor",{p_company:workspace.company_id}) : null;
   const canAssign=assignmentAccess?.data===true;
-  const assignments=canAssign&&params.tab==="editor" ? await supabase.from("company_editor_assignments").select("id,company_id,assignee_id,section,title,draft,status,review_note,updated_at").eq("company_id",workspace.company_id).order("updated_at",{ascending:false}).limit(100) : null;
-  const services=canAssign&&params.tab==="services"?await supabase.from("company_service_offers").select("id,name,category_label,description,coverage,status,review_note").eq("company_id",workspace.company_id).order("updated_at",{ascending:false}).limit(100):null;
+  const assignments=canAssign&&params.tab==="editor" ? await supabase.from("company_editor_assignments").select("id,company_id,assignee_id,section,title,draft,status,review_note,updated_at,target_product_id,target_service_id").eq("company_id",workspace.company_id).order("updated_at",{ascending:false}).limit(100) : null;
+  const services=canAssign&&["services","editor"].includes(params.tab??"")?await supabase.from("company_service_offers").select("id,name,category_label,description,coverage,status,review_note").eq("company_id",workspace.company_id).order("updated_at",{ascending:false}).limit(100):null;
   const tabs = [{id:"overview",label:"Overview",allowed:true},{id:"profile",label:"Company profile",allowed:canManageCompany},{id:"products",label:"Products",allowed:canManageProducts},{id:"jobs",label:"Jobs",allowed:canManageJobs},{id:"inquiries",label:"Inquiries",allowed:canManageProducts},{id:"applications",label:"Applicants",allowed:canManageApplicants},{id:"services",label:"Services",allowed:canAssign},{id:"editor",label:"Editorial assignments",allowed:canAssign},{id:"team",label:"Team & access",allowed:canManageMembers}].filter(t=>t.allowed);
   const activeTab = tabs.some(t=>t.id===params.tab) ? params.tab : "overview";
   const tabHref=(tab:string,view?:string)=>`/dashboard/company?${new URLSearchParams({company:workspace.company_id,tab,...(view?{view}:{})}).toString()}`;
@@ -651,7 +651,7 @@ export default async function CompanyDashboardPage({
 
 
           {activeTab==="services"&&canAssign&&(services?.error?<p role="alert">Services unavailable. Please retry.</p>:<CompanyServiceOffers companyId={workspace.company_id} rows={(services?.data??[]) as ServiceOffer[]}/>)}
-          {activeTab==="editor"&&canAssign&&(assignments?.error?<p role="alert">Assignments unavailable. Please retry.</p>:<CompanyEditorAssignments tasks={(assignments?.data??[]) as EditorTask[]} companyId={workspace.company_id} userId={identity.userId} canAssign/>)}
+          {activeTab==="editor"&&canAssign&&(assignments?.error?<p role="alert">Assignments unavailable. Please retry.</p>:<CompanyEditorAssignments tasks={(assignments?.data??[]) as EditorTask[]} companyId={workspace.company_id} userId={identity.userId} canAssign products={productRows.map(p=>({id:p.id,label:p.product_name}))} services={(services?.data??[]).map(s=>({id:s.id,label:s.name}))}/>)}
           <div className="management-links"><Link href="/dashboard/company-editor">My assigned editorial work</Link></div>
           {activeTab==="team" && canManageMembers && (
             <div className="backend-form-card">
