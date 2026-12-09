@@ -35,9 +35,9 @@ create policy register_animal on public.clinical_animals for insert to authentic
 create index if not exists clinical_animals_owner_idx on public.clinical_animals(owner_id);
 
 alter table public.product_inquiries
-  add column requested_quantity integer check (requested_quantity between 1 and 100000),
-  add column delivery_city text check (char_length(delivery_city) <= 120),
-  add column delivery_address text check (char_length(delivery_address) <= 300);
+  add column if not exists requested_quantity integer check (requested_quantity between 1 and 100000),
+  add column if not exists delivery_city text check (char_length(delivery_city) <= 120),
+  add column if not exists delivery_address text check (char_length(delivery_address) <= 300);
 
 alter table public.vet_appointments
   add column customer_animal_id uuid references public.clinical_animals(id) on delete set null;
