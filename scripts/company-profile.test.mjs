@@ -76,3 +76,30 @@ test("company management empty state and missing payload protection",()=>{
   assert.match(print,/findIndex\(item=>item\.toLowerCase\(\)===value\.toLowerCase\(\)\)/);
   assert.doesNotMatch(print,/text\(company,"public_email"\)\|\|text\(company,"contact_email"\)/);
 });
+
+test("management upgrade preserves row identities and publishes only opt-in fields",()=>{
+ const sql=read("supabase/migrations/20261209143000_company_management_branding.sql");
+ assert.match(sql,/on conflict\(id\) do update/);
+ assert.doesNotMatch(sql,/delete from public\.company_private_contacts/);
+ assert.match(sql,/new\.id is distinct from old\.id/);
+ assert.match(sql,/where m\.is_active and m\.is_public and c\.is_published/);
+ assert.match(sql,/case when m\.public_email then m\.email end/);
+ assert.match(sql,/revoke delete on public\.company_private_contacts from authenticated/);
+ assert.match(sql,/company_management_audit_trigger/);
+ const page=read("app/companies/[id]/page.tsx");
+ assert.match(page,/public_company_leadership/);
+ assert.doesNotMatch(page,/company_private_contacts/);
+});
+test("management editor supports permanent IDs and opt-in publishing",()=>{
+ const editor=read("app/components/CompanyProfileFields.tsx");
+ assert.match(editor,/crypto\.randomUUID/);
+ assert.match(editor,/Publish leadership member/);
+ assert.match(editor,/Move up/);
+ assert.doesNotMatch(editor,/contacts\.length>=30/);
+ assert.match(editor,/brand_primary/);
+ assert.match(editor,/Reset brand colours/);
+ const print=read("app/components/CompanyPrintBody.tsx");
+ assert.match(print,/showManagement/);
+ assert.match(print,/showContacts/);
+ assert.match(print,/Products &amp; services/);
+});
