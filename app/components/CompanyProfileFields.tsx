@@ -107,6 +107,7 @@ export default function CompanyProfileFields({mode,initial,presentation,contacts
       <div className="vc-company-section-heading"><span className="vc-company-heading-icon" aria-hidden="true">♙</span><div><h3>Private management hierarchy</h3><p>Owner, CEO, directors, managers and internal contacts. These cards are never included in public profiles.</p></div><span className="vc-company-private-badge">INTERNAL ONLY</span></div>
       <p className="vc-company-privacy-note">Private contact cards do not grant account access or change company membership permissions. Internal PDF exports require authorized access.</p>
       <input type="hidden" name="private_contacts_json" value={JSON.stringify(contacts)}/>
+      {contacts.length===0&&<p role="status">No management members saved or added yet. Add a management member below, then save the company profile.</p>}
       {contacts.map((person,index)=><div className="vc-management-card" key={index}>
         <div className="vc-management-card-head"><strong>{index+1}. {person.full_name || "New contact"}</strong><span>{person.designation || (index===0?"Owner / primary contact":"Team member")}</span><button type="button" aria-label={"Remove contact "+(index+1)} onClick={()=>setContacts(old=>old.filter((_,i)=>i!==index))}>Remove</button></div>
         <div className="vc-company-editor-grid">{contactFields.map(({key,label,placeholder})=><div key={key} className={key==="notes"?"vc-company-wide":undefined}>
@@ -115,7 +116,7 @@ export default function CompanyProfileFields({mode,initial,presentation,contacts
            <input id={"vc-contact-"+index+"-"+key} type={key==="email"?"email":key==="mobile_phone"||key==="office_phone"?"tel":"text"} value={person[key]} maxLength={key==="email"?240:150} onChange={event=>updateContact(index,key,event.target.value)} placeholder={placeholder}/>}
         </div>)}</div>
       </div>)}
-      <button className="button button-secondary vc-add-contact" type="button" disabled={contacts.length>=30} onClick={()=>setContacts(old=>[...old,{...emptyContact}])}>+ Add an internal contact</button>
+      <button className="button button-secondary vc-add-contact" type="button" disabled={contacts.length>=30} onClick={()=>setContacts(old=>[...old,{...emptyContact}])}>+ Add Management Member</button>
     </section></div>
     {tabbed&&<p className="vc-profile-save-note">Your edits stay in the form when switching profile sections or if saving fails. Save the company profile to store all sections together.</p>}
   </div>;
