@@ -1,1 +1,39 @@
 .vc-company-tabs,.vc-profile-tabs{display:flex;flex-wrap:wrap;gap:.5rem;padding:.5rem 0;margin:0 0 1rem;border-bottom:1px solid #dce3eb}.vc-company-tabs a,.vc-profile-tabs button{display:inline-flex;align-items:center;padding:.7rem .95rem;border:1px solid #dce3eb;border-radius:.55rem;background:transparent;color:inherit;text-decoration:none;font:inherit;font-weight:600;cursor:pointer}.vc-company-tabs a[aria-current="page"],.vc-profile-tabs button[aria-pressed="true"]{background:#16365b;color:white;border-color:#16365b}.vc-company-tabs a:focus-visible,.vc-profile-tabs button:focus-visible{outline:2px solid #e67e22;outline-offset:2px}.vc-company-overview,.vc-company-tab-stack{display:grid;gap:1rem;min-width:0}.vc-profile-panel[hidden]{display:none!important}.vc-profile-panel{min-width:0}.vc-profile-save-note{font-size:.875rem;color:inherit}.vc-company-overview .management-list article{min-width:0}@media(max-width:640px){.vc-company-tabs,.vc-profile-tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.75rem}.vc-company-tabs a,.vc-profile-tabs button{white-space:nowrap;flex:none}.vc-company-tab-stack .management-links{flex-wrap:wrap}}
+
+/* Company dashboard: responsive layout without shrinking the page or clipping content. */
+.vcx-app[data-module="company"] .vcx-content{max-width:1440px;padding-inline:clamp(12px,2.8vw,36px)}
+.vcx-app[data-module="company"] .vcx-topbar{min-height:66px;height:auto;padding-block:12px;flex-wrap:wrap}
+.vcx-app[data-module="company"] .vcx-top-actions{min-width:0;max-width:100%}
+.vcx-company-body .vc-company-tabs,.vcx-company-body .vc-profile-tabs{display:flex;flex-wrap:wrap;overflow:visible;gap:8px;align-items:stretch}
+.vcx-company-body .vc-company-tabs a,.vcx-company-body .vc-profile-tabs button{min-height:44px;white-space:normal;justify-content:center;text-align:center;line-height:1.35;overflow-wrap:anywhere;font-size:14px}
+.vcx-company-body .vc-company-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
+.vcx-company-body .vc-company-kpi{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px;border:1px solid #dce5ef;border-radius:12px;background:#fff;color:#14264c;min-width:0;text-decoration:none}
+.vcx-company-body .vc-company-kpi:hover{border-color:#db8b43}
+.vcx-company-body .vc-company-kpi>span{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.vcx-company-body .vc-company-kpi strong{font-size:clamp(22px,3vw,32px);font-weight:800;line-height:1.15;max-width:100%;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.vcx-company-body .vc-company-kpi strong.vc-company-kpi-status{font-size:clamp(17px,2vw,22px)}
+.vcx-company-body .vc-company-kpi small{font-size:12px;line-height:1.45;color:#53647b;overflow-wrap:anywhere}
+.vcx-company-body .vc-company-approval-summary{display:grid;gap:8px}
+.vcx-company-body .vc-company-approval-summary h2,.vcx-company-body .vc-company-approval-summary p{margin:0}
+.vcx-company-body .vc-company-approval-summary progress{display:block;width:100%;height:14px;accent-color:#1d6b4f}
+.vcx-company-body .backend-form-card,.vcx-company-body form,.vcx-company-body fieldset,.vcx-company-body .form-grid,.vcx-company-body .management-list article,.vcx-company-body .management-list article>div,.vcx-company-body .inquiry-grid article{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.vcx-company-body .management-links{display:flex;flex-wrap:wrap;gap:10px}
+.vcx-company-body .management-links .button,.vcx-company-body .vc-company-export-actions .button,.vcx-company-body .inline-status-form button{min-height:44px;white-space:normal;text-align:center}
+.vcx-company-body input:not([type=checkbox]):not([type=radio]):not([type=hidden]),.vcx-company-body select,.vcx-company-body textarea{min-width:0;max-width:100%;font-size:16px}
+.vcx-company-body .management-list article,.vcx-company-body .inline-status-form{flex-wrap:wrap}
+.vcx-company-body .vc-company-export-actions{flex-wrap:wrap}
+@media(max-width:1180px){.vcx-company-body .vc-company-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){.vcx-company-body .vc-company-tabs a,.vcx-company-body .vc-profile-tabs button{flex:1 1 calc(33.333% - 8px)}.vcx-company-body .inquiry-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .vcx-company-body .vc-company-tabs a,.vcx-company-body .vc-profile-tabs button{flex:1 1 calc(50% - 8px);padding:9px 8px}
+ .vcx-company-body .vc-company-kpi{padding:12px;gap:6px}
+ .vcx-company-body .vc-company-kpi>span{font-size:13px}
+ .vcx-company-body .vc-company-kpi strong{font-size:26px}
+ .vcx-company-body .vc-company-kpi small{font-size:12px}
+ .vcx-company-body .form-grid,.vcx-company-body .vc-company-editor-grid,.vcx-company-body .vc-company-social-grid{grid-template-columns:minmax(0,1fr)}
+ .vcx-company-body .backend-form-card{padding:14px}
+ .vcx-company-body .management-list article{display:grid;grid-template-columns:minmax(0,1fr)}
+ .vcx-company-body .management-links .button,.vcx-company-body .vc-company-export-actions .button{flex:1 1 100%}
+ .vcx-company-body .inline-status-form{display:flex;flex-direction:column;align-items:stretch}
+}
+@media(max-width:350px){.vcx-company-body .vc-company-metrics{grid-template-columns:minmax(0,1fr)}}
