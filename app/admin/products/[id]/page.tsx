@@ -34,7 +34,7 @@ export default async function EditAdminProductPage({
     canReviewRegulatory
       ? supabase.from("product_regulatory").select("registration_number").eq("product_id", id).maybeSingle()
       : Promise.resolve({ data: null }),
-    supabase.from("public_companies").select("user_id, company_name").order("company_name"),
+    supabase.from("public_company_directory").select("id, company_name").order("company_name"),
   ]);
   if (!product) notFound();
   const editorProduct = {
