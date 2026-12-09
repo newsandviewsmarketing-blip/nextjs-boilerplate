@@ -35,3 +35,15 @@ test("assignment selection uses stable scoped user and catalogue references",()=
  assert.match(read("app/components/CompanyEditorAssignments.tsx"),/searchCompanyEditorUsers\(companyId,query\)/);
  assert.match(read("app/dashboard/company-editor/actions.ts"),/assign_company_editor_record/);
 });
+
+test("master references are private, typed and shared by both product editors",()=>{
+ const sql=read("supabase/migrations/20261209085000_product_editor_master_references.sql");
+ assert.match(sql,/category_id uuid references public.master_data_items\(id\)/);
+ assert.match(sql,/brand_id uuid references public.master_data_items\(id\)/);
+ assert.match(sql,/generic_id uuid references public.generic_substances\(id\)/);
+ assert.match(sql,/revoke all on public.product_editor_master_references from public,anon,authenticated/);
+ assert.match(sql,/where i.product_id=p_product/);
+ assert.match(sql,/where v.product_id=p_product/);
+ assert.doesNotMatch(sql,/update public.products /i);
+ for(const page of ["app/dashboard/company/products/[id]/page.tsx","app/admin/products/[id]/page.tsx"])assert.match(read(page),/<ProductMasterReferences productId=/);
+});
