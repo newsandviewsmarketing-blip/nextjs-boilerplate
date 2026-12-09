@@ -149,6 +149,7 @@ export default async function CompanyDashboardPage({
   let company: CompanyProfileRow | null = null;
   let productRows: ProductRow[] = [];
   let inquiryRows: InquiryRow[] = [];
+  let inventoryByProduct: Record<string,string> | undefined;
   let jobRows: JobRow[] = [];
   let applicationRows: ApplicationRow[] = [];
   // A failed query must not redirect to the same page or make an unavailable count look like zero.
@@ -238,6 +239,11 @@ export default async function CompanyDashboardPage({
     totalInquiries=inquiryCount??inquiries?.length??0;
     productRows = (products ?? []) as ProductRow[];
     inquiryRows = (inquiries ?? []) as InquiryRow[];
+    if(params.tab==="products"&&!unavailableSections.has("products")){
+      const {data:stockRows,error:stockError}=await supabase.from("company_product_inventory").select("product_id,quantity,stock_unit").eq("company_id",workspace.company_id);
+      if(stockError)unavailableSections.add("inventory");
+      else inventoryByProduct=Object.fromEntries((stockRows??[]).map(row=>[row.product_id,`${row.quantity} ${row.stock_unit}`]));
+    }
   }
 
   if (canManageJobs) {
@@ -493,7 +499,7 @@ export default async function CompanyDashboardPage({
                   <span id="company-products" className="section-kicker vc-review-target">MY PRODUCTS</span>
                   <h2>Approval status.</h2>
                 </div>
-                <CompanyCatalogueTable rows={productRows} companyId={workspace.company_id} mode="company" extraActions={Object.fromEntries(productRows.filter(product=>product.verification_status!=="approved").map(product=>[product.id,<form key={product.id} action={deletePendingProductAction}><input type="hidden" name="company_id" value={workspace.company_id} /><input type="hidden" name="product_id" value={product.id}/><button className="text-button" type="submit">Remove</button></form>]))}/>
+                <CompanyCatalogueTable rows={productRows} companyId={workspace.company_id} mode="company" inventory={inventoryByProduct} extraActions={Object.fromEntries(productRows.filter(product=>product.verification_status!=="approved").map(product=>[product.id,<form key={product.id} action={deletePendingProductAction}><input type="hidden" name="company_id" value={workspace.company_id} /><input type="hidden" name="product_id" value={product.id}/><button className="text-button" type="submit">Remove</button></form>]))}/>
               </div>}
             </div>
           )}

@@ -66,3 +66,10 @@
   .search > div { display: grid; }
   .shortcuts { grid-template-columns: 1fr; }
 }
+
+/* Accessible keyboard focus and layout resilience for long account/animal labels. */
+.workspace :is(a,button,input,select,summary):focus-visible { outline: 3px solid #1760be; outline-offset: 3px; }
+.hero :is(a,button,input):focus-visible { outline-color: #fbbf24; }
+.shortcuts a { min-height: 76px; overflow-wrap: anywhere; }
+.accountBody { min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .workspace * { scroll-behavior: auto; } }
