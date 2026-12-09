@@ -37,3 +37,5 @@
  .vcx-company-body .inline-status-form{display:flex;flex-direction:column;align-items:stretch}
 }
 @media(max-width:350px){.vcx-company-body .vc-company-metrics{grid-template-columns:minmax(0,1fr)}}
+
+.vc-profile-save-fieldset{border:0;padding:0;margin:0;min-width:0}.vc-profile-feedback{padding:12px 15px;border:1px solid;border-radius:9px;margin-bottom:14px;overflow-wrap:anywhere}.vc-profile-feedback.error{background:#fff2f2;color:#991b1b;border-color:#fecaca}.vc-profile-feedback.success{background:#f0fdf4;color:#166534;border-color:#bbf7d0}.vc-profile-feedback p{margin:6px 0 0}
