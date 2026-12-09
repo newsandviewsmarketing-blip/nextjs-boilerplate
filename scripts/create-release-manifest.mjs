@@ -27,7 +27,7 @@ walk(root);
 files.sort((a,b)=>a.path.localeCompare(b.path));
 const payload = {
   product: "VetConnect Pakistan",
-  release: "Consolidated source candidate 2026-11-30",
+  release: "VC-MASTER-013-A direct GitHub integration candidate",
   generated_at_utc: new Date().toISOString(),
   file_count: files.length,
   files,
