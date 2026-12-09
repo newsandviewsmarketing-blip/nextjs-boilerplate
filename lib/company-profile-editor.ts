@@ -64,6 +64,7 @@ export function companyPresentationFromForm(form: FormData): CompanyPresentation
 }
 
 export function companyContactsFromForm(form: FormData): ManagementContact[] {
+  if (!form.has("private_contacts_json")) throw new Error("Management contacts were not submitted. Reload the company editor and retry without losing your existing records.");
   const raw = field(form,"private_contacts_json",35000) || "[]";
   let parsed: unknown;
   try { parsed = JSON.parse(raw); } catch { throw new Error("Internal contacts could not be read."); }
