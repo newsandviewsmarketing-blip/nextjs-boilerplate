@@ -155,7 +155,7 @@ export default async function CompanyDashboardPage({
   let totalProducts=0, approvedProducts=0, totalInquiries=0, totalJobs=0, totalApplications=0;
 
 
-  if (canManageCompany || canViewPrivateCompany) {
+  if ((canManageCompany || canViewPrivateCompany) && workspace.legacy_company_user_id) {
     const { data, error } = await supabase
       .from("company_profiles")
       .select(
@@ -190,7 +190,7 @@ export default async function CompanyDashboardPage({
     canonicalCompany = canonicalResult.data;
     publicPresentation = presentationResult.data;
     internalContacts = (contactResult.data ?? []) as ManagementContact[];
-    if (canManageCompany) {
+    if (canManageCompany && workspace.legacy_company_user_id && !publicPresentation?.business_classification) {
       const [registration, sectors, legacyRoles] = await Promise.all([
         supabase.from("registration_profile_details").select("category_details").eq("user_id",workspace.legacy_company_user_id).maybeSingle(),
         supabase.from("company_sectors").select("sector").eq("company_user_id",workspace.legacy_company_user_id),
@@ -203,6 +203,9 @@ export default async function CompanyDashboardPage({
       const matchedTypes=companyBusinessNatures.filter(type=>oldTypes.some(old=>normalize(old)===normalize(type)));
       const registrationTypes=Array.isArray(detail.company_types)?detail.company_types.filter(type=>typeof type==="string"&&companyBusinessNatures.some(nature=>nature===type)):[];
       businessBasics = {business_type:canonicalCompany?.business_type ?? "",industry_sectors:detail.industry_sectors ?? (sectors.data??[]).map(row=>row.sector),company_types:registrationTypes.length?registrationTypes:matchedTypes,company_business_basics:detail.company_business_basics,...(saved && typeof saved==="object" && !Array.isArray(saved) ? saved : {})};
+    } else if (canManageCompany) {
+      const saved=publicPresentation?.business_classification;
+      businessBasics={business_type:canonicalCompany?.business_type??"",...(saved && typeof saved==="object" && !Array.isArray(saved)?saved:{})};
     }
   }
 
@@ -219,16 +222,16 @@ export default async function CompanyDashboardPage({
           .select(
             "id, slug, product_name, category, verification_status, rejection_reason, is_published, created_at", {count:"exact"},
           )
-          .eq("company_user_id", workspace.legacy_company_user_id)
+          .eq("company_id", workspace.company_id)
           .order("created_at", { ascending: false }),
         supabase
           .from("product_inquiries")
           .select(
             "id, product_id, inquiry_type, contact_name, contact_email, contact_phone, organization, message, status, created_at, requested_quantity, delivery_city, delivery_address", {count:"exact"},
           )
-          .eq("company_user_id", workspace.legacy_company_user_id)
+          .eq("company_id", workspace.company_id)
           .order("created_at", { ascending: false }),
-        supabase.from("products").select("id",{count:"exact",head:true}).eq("company_user_id",workspace.legacy_company_user_id).eq("verification_status","approved"),
+        supabase.from("products").select("id",{count:"exact",head:true}).eq("company_id", workspace.company_id).eq("verification_status","approved"),
       ]);
 
     if (productsError) {
@@ -330,6 +333,7 @@ export default async function CompanyDashboardPage({
       description="An approved organization has its own profile, jobs, products and team permissions. Your personal account stays separate.">
        <div className="vcx-company-body">
           <FormMessage {...params} />
+          {assignmentAccess?.error&&<div role="alert" className="setup-notice"><h2>Services and editorial assignments unavailable</h2><p>The database dependency could not be verified. Other company sections remain available. Contact VetConnect support.</p></div>}
            {workspaces.length>1&&<div className="management-links"><strong>Current company: {workspace.canonical_name}</strong><Link className="button button-secondary" href="/dashboard/company/select">Switch company</Link></div>}
           {submittedJob && <JobSubmissionReceipt closeHref={tabHref("jobs")}
             job={{id:submittedJob.id,title:submittedJob.title,sector:submittedJob.sector,

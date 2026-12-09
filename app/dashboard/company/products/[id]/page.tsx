@@ -77,12 +77,13 @@ export default async function CompanyProductEditPage({
           "id, product_name, brand_name, generic_name, category, product_code, subclass, therapeutic_class, sectors, species, production_systems, use_areas, routes, composition, indications, precautions, contraindications, warnings, meat_withdrawal, milk_withdrawal, egg_withdrawal, description, dosage_form, strength, pack_sizes, storage_instructions, temperature_range, shelf_life, country_of_origin, cold_chain, availability, image_url, verification_status, rejection_reason",
         )
         .eq("id", id)
-        .eq("company_user_id", workspace.legacy_company_user_id)
+        .eq("company_id", workspace.company_id)
         .maybeSingle(),
       supabase
         .from("product_regulatory")
         .select("registration_number")
         .eq("product_id", id)
+        .eq("company_id", workspace.company_id)
         .maybeSingle(),
     ]);
 
