@@ -20,7 +20,7 @@ export default async function AdminCompanyPrintPage({
   const [company,presentation,contacts]=await Promise.all([
     supabase.from("companies").select("*").eq("id",id).maybeSingle(),
     supabase.from("company_profile_content").select("*").eq("company_id",id).maybeSingle(),
-    includePrivate ? supabase.from("company_private_contacts").select("full_name,designation,department,office_phone,mobile_phone,email,reports_to,notes")
+    includePrivate ? supabase.from("company_private_contacts").select("id,full_name,designation,department,office_phone,mobile_phone,email,reports_to,notes,is_active,is_public,public_email,public_office_phone,public_mobile_phone")
       .eq("company_id",id).order("sort_order") : Promise.resolve({data:[],error:null}),
   ]);
   if(company.error||!company.data||presentation.error||contacts.error)notFound();
