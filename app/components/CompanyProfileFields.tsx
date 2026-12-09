@@ -56,7 +56,7 @@ export default function CompanyProfileFields({mode,initial,presentation,contacts
         <p>One company identity for VetConnect, with polished public details, social links and protected internal management records. Your company profile can also be prepared for print or PDF.</p>
       </div>
     </header>
-    {tabbed&&<nav className="vc-profile-tabs" aria-label="Profile sections">{sections.map(([id,label])=><button key={id} type="button" aria-pressed={profileTab===id} onClick={()=>setProfileTab(id)}>{label}</button>)}</nav>}
+    {tabbed&&<nav className="vc-profile-tabs" aria-label="Profile sections">{sections.map(([id,label])=><button key={id} data-profile-tab={id} type="button" aria-pressed={profileTab===id} onClick={()=>setProfileTab(id)}>{label}</button>)}</nav>}
 
     <div className="vc-profile-panel" data-profile-section="identity" hidden={tabbed&&profileTab!=="identity"}><section className="vc-company-section">
       <div className="vc-company-section-heading"><span className="vc-company-heading-icon" aria-hidden="true">▦</span>
@@ -66,12 +66,12 @@ export default function CompanyProfileFields({mode,initial,presentation,contacts
       </div>
       <div className="vc-company-editor-grid">
         <div><label htmlFor="vc-company-name">Company name *</label><input id="vc-company-name" name={isCreate?"canonical_name":mode==="company-edit"?"company_name":"canonical_name"} required maxLength={180} defaultValue={get("canonical_name") || get("company_name")}/></div>
-        <div><label htmlFor="vc-business-type">Business type</label><input id="vc-business-type" data-draft="allow" name="business_type" maxLength={150} defaultValue={get("business_type")} placeholder="Veterinary pharmaceuticals, Feed, Dairy..."/></div>
+        <div><label htmlFor="vc-business-type">Business description (optional)</label><input id="vc-business-type" data-draft="allow" name="business_type" maxLength={150} defaultValue={get("business_type")} placeholder="Veterinary pharmaceuticals, Feed, Dairy..."/><small>Choose the structured Nature of Business and Industry Sectors in the Business &amp; sectors tab.</small></div>
         <div><label htmlFor="vc-legal-name">Legal name</label><input id="vc-legal-name" name="legal_name" maxLength={180} defaultValue={get("legal_name")}/></div>
         <div><label htmlFor="vc-trade-name">Trade name / brand</label><input id="vc-trade-name" name="trade_name" maxLength={180} defaultValue={get("trade_name")}/></div>
         <div><label htmlFor="vc-reg-number">Company registration / NTN number</label><input id="vc-reg-number" name="registration_number" maxLength={100} defaultValue={get("registration_number")}/></div>
         <div><label htmlFor="vc-founded">Year established</label><input id="vc-founded" data-draft="allow" name="year_established" type="number" min="1800" max={new Date().getFullYear()} defaultValue={getExtra("year_established") || get("year_established")}/></div>
-        <div><label htmlFor="vc-public-email">Public email</label><input id="vc-public-email" name={mode==="company-edit"?"contact_email":"public_email"} type="email" maxLength={240} defaultValue={get("public_email") || get("contact_email")}/></div>
+        <div><label htmlFor="vc-public-email">Public email</label><input id="vc-public-email" name={mode==="company-edit"?"contact_email":"public_email"} type="email" maxLength={240} defaultValue={String(data.public_email ?? data.contact_email ?? "")}/><small>Public company contact only. Your membership or sign-in email is separate; enter the official email you want displayed.</small></div>
         <div><label htmlFor="vc-public-phone">Public telephone</label><input id="vc-public-phone" name="public_phone" type="tel" maxLength={60} defaultValue={get("public_phone")}/></div>
         <PakistanLocationFields defaultProvince={get("province")} defaultDistrict={get("district")} defaultTehsil={get("tehsil")} defaultCity={get("city")} strictCity/>
         <div className="vc-company-wide"><label htmlFor="vc-address">Registered / office address</label><input id="vc-address" name="address" maxLength={600} defaultValue={get("address")}/></div>
@@ -117,6 +117,6 @@ export default function CompanyProfileFields({mode,initial,presentation,contacts
       </div>)}
       <button className="button button-secondary vc-add-contact" type="button" disabled={contacts.length>=30} onClick={()=>setContacts(old=>[...old,{...emptyContact}])}>+ Add an internal contact</button>
     </section></div>
-    {tabbed&&<p className="vc-profile-save-note">Your edits stay in the form when switching profile sections. Save the company profile to store all sections together.</p>}
+    {tabbed&&<p className="vc-profile-save-note">Your edits stay in the form when switching profile sections or if saving fails. Save the company profile to store all sections together.</p>}
   </div>;
 }
