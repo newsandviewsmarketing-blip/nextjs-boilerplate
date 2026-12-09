@@ -38,7 +38,8 @@ test('multi-company actions cannot silently default to the first employer',()=>{
  assert.equal((actions.match(/requireWorkspace\("[a-z.]+", formData\)/g)||[]).length,7);
  assert.match(page,/getCurrentCompanyWorkspace\(params\.company\)/);
  // Company profile now uses the same shared editor as administrative creation.
- assert.match(page,/<form action=\{updateCompanyProfileAction\}>\s*<input type="hidden" name="company_id"/);
+ assert.match(page,/<CompanyProfileSaveForm key=\{workspace\.company_id\} action=\{updateCompanyProfileAction\} companyId=\{workspace\.company_id\}/);
+ assert.match(readFileSync("app/dashboard/company/CompanyProfileSaveForm.tsx","utf8"),/<input type="hidden" name="company_id" value=\{companyId\}/);
  for(const action of ['createProductAction','deletePendingProductAction','createJobAction','deletePendingJobAction','updateInquiryStatusAction'])
   assert.match(page,new RegExp('action=\\{'+action+'\\}\\><input type="hidden" name="company_id"'));
  assert.match(editor,/getCurrentCompanyWorkspace\(formParams\.company\)/);

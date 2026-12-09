@@ -94,7 +94,7 @@ async function requireWorkspace(permission: CompanyPermission, formData: FormDat
 
 export async function updateCompanyProfileAction(formData: FormData) {
   const { identity, supabase, workspace } = await requireWorkspace("company.manage", formData);
-  const target = COMPANY_PATH+"?company="+encodeURIComponent(workspace.company_id)+"&tab=profile";
+  // Return validation results without navigating away from the edited form.
   // Validate first; no database writes on invalid public or private form fields.
   try {
     companyCoreFromForm(formData,"company_name");
@@ -102,19 +102,19 @@ export async function updateCompanyProfileAction(formData: FormData) {
     companyPresentationFromForm(formData);
     companyContactsFromForm(formData);
   } catch(error) {
-    redirect(target+"&error="+encodeURIComponent(error instanceof Error ? error.message : "Invalid company profile."));
+    return {ok:false,message:error instanceof Error ? error.message : "Invalid company profile."};
   }
   let uploadedLogo: string | null = null;
   try {
     uploadedLogo = await uploadPublicImage(supabase,uploadedFile(formData,"logo_file"),identity.userId,"company");
     await saveCompleteCompanyProfile(supabase,workspace.company_id,formData,"company_name",uploadedLogo);
   } catch(error) {
-    redirect(target+"&error="+encodeURIComponent(error instanceof Error ? error.message : "Company update failed."));
+    return {ok:false,message:error instanceof Error ? error.message : "Company update failed."};
   }
   revalidatePath(COMPANY_PATH);
   revalidatePath("/companies");
   revalidatePath("/companies/"+workspace.company_id);
-  redirect(target+"&message="+encodeURIComponent("Company profile and private management records saved."));
+  return {ok:true,message:"Company profile and private management records saved."};
 }
 
 export async function createProductAction(formData: FormData) {

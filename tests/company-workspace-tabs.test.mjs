@@ -17,7 +17,10 @@ test("profile sections remain mounted and one save submits all fields",()=>{
 });
 test("workspace actions retain company and section after submit",()=>{
  for(const tab of ["products","jobs","inquiries"])assert.ok(actions.includes("workspaceMessage(workspace.company_id,\""+tab+"\""));
- assert.ok(actions.includes("&tab=profile"));
+ const save=actions.slice(actions.indexOf("export async function updateCompanyProfileAction"),actions.indexOf("export async function createProductAction"));
+ assert.doesNotMatch(save,/redirect\(/);
+ assert.match(save,/return \{ok:false,message:/);
+ assert.match(save,/return \{ok:true,message:/);
 });
 
 test("responsive dashboard figures are database-linked and accessible",()=>{
@@ -29,4 +32,15 @@ test("responsive dashboard figures are database-linked and accessible",()=>{
  assert.match(css,/@media\(max-width:600px\)/);
  assert.match(css,/min-height:44px/);
  assert.match(css,/grid-template-columns:minmax\(0,1fr\)/);
+});
+
+test("failed company profile save retains live form controls and opens business tab",()=>{
+ const form=readFileSync("app/dashboard/company/CompanyProfileSaveForm.tsx","utf8");
+ assert.match(form,/event.preventDefault\(\)/);
+ assert.match(form,/new FormData\(form\)/);
+ assert.match(form,/if\(response.ok\)\{router.refresh\(\);\}/);
+ assert.match(form,/data-profile-tab="business"/);
+ assert.doesNotMatch(form,/\.reset\(|localStorage|sessionStorage/);
+ assert.match(page,/legacyRoles/);
+ assert.match(page,/contact_email:canonicalCompany\?\.public_email \?\? company\?\.contact_email/);
 });

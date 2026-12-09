@@ -1,5 +1,6 @@
 import "./company-workspace-tabs.css";
-import { parseCompanyBusinessBasics } from "@/lib/company-registration-segments";
+import CompanyProfileSaveForm from "./CompanyProfileSaveForm";
+import { companyBusinessNatures, parseCompanyBusinessBasics } from "@/lib/company-registration-segments";
 import JobCompensationFields from "@/app/components/JobCompensationFields";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -186,13 +187,18 @@ export default async function CompanyDashboardPage({
     publicPresentation = presentationResult.data;
     internalContacts = (contactResult.data ?? []) as ManagementContact[];
     if (canManageCompany) {
-      const [registration, sectors] = await Promise.all([
+      const [registration, sectors, legacyRoles] = await Promise.all([
         supabase.from("registration_profile_details").select("category_details").eq("user_id",workspace.legacy_company_user_id).maybeSingle(),
         supabase.from("company_sectors").select("sector").eq("company_user_id",workspace.legacy_company_user_id),
+        supabase.from("company_roles").select("role_type").eq("company_user_id",workspace.legacy_company_user_id).eq("is_active",true),
       ]);
       const detail = (registration.data?.category_details ?? {}) as Record<string,unknown>;
       const saved = publicPresentation?.business_classification;
-      businessBasics = {business_type:canonicalCompany?.business_type ?? company?.business_type ?? "",industry_sectors:detail.industry_sectors ?? (sectors.data??[]).map(row=>row.sector),company_types:detail.company_types,company_business_basics:detail.company_business_basics,...(saved && typeof saved==="object" && !Array.isArray(saved) ? saved : {})};
+      const normalize=(value:string)=>value.toLowerCase().replace(/[^a-z0-9]/g,"");
+      const oldTypes=[...(legacyRoles.data??[]).map(row=>String(row.role_type)),...(typeof detail.company_type==="string"?[detail.company_type]:[])];
+      const matchedTypes=companyBusinessNatures.filter(type=>oldTypes.some(old=>normalize(old)===normalize(type)));
+      const registrationTypes=Array.isArray(detail.company_types)?detail.company_types.filter(type=>typeof type==="string"&&companyBusinessNatures.some(nature=>nature===type)):[];
+      businessBasics = {business_type:canonicalCompany?.business_type ?? company?.business_type ?? "",industry_sectors:detail.industry_sectors ?? (sectors.data??[]).map(row=>row.sector),company_types:registrationTypes.length?registrationTypes:matchedTypes,company_business_basics:detail.company_business_basics,...(saved && typeof saved==="object" && !Array.isArray(saved) ? saved : {})};
     }
   }
 
@@ -410,8 +416,7 @@ export default async function CompanyDashboardPage({
           </div>}
           {activeTab==="profile" && canManageCompany && (
             <div id="company-details" className="backend-form-card vc-review-target">
-              <form action={updateCompanyProfileAction}>
-                <input type="hidden" name="company_id" value={workspace.company_id}/>
+              <CompanyProfileSaveForm key={workspace.company_id} action={updateCompanyProfileAction} companyId={workspace.company_id}>
                 <CompanyProfileFields mode="company-edit"
                   initial={{...(company ?? {}),...(canonicalCompany ?? {}),
                     company_name:company?.company_name ?? workspace.canonical_name,
@@ -419,17 +424,16 @@ export default async function CompanyDashboardPage({
                     district:canonicalCompany?.district || company?.district || "",
                     tehsil:canonicalCompany?.tehsil || company?.tehsil || "",
                     city:canonicalCompany?.city || company?.city || "",
-                    contact_email:company?.contact_email ?? canonicalCompany?.public_email ?? "",
+                    contact_email:canonicalCompany?.public_email ?? company?.contact_email ?? "",
                     description:canonicalCompany?.description ?? company?.description ?? "",
                     year_established:company?.year_established ?? ""}}
                   presentation={publicPresentation}
                   businessBasics={businessBasics}
                   contacts={internalContacts}/>
                 <div className="vc-company-export-actions">
-                  <FormSubmitButton pendingLabel="Saving company...">Save company profile</FormSubmitButton>
                   <Link className="button button-secondary" href={"/dashboard/company/export?company="+encodeURIComponent(workspace.company_id)}>Internal PDF / print profile</Link>
                 </div>
-              </form>
+              </CompanyProfileSaveForm>
             </div>
           )}
 
