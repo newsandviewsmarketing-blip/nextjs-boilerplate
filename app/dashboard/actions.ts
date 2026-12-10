@@ -29,7 +29,7 @@ export async function updateProfileAction(formData: FormData) {
   const labId=value(formData,"laboratory_id");
   const labDestination=(kind:"error"|"message",text:string)=>message(kind,text)+(labId?"&lab="+encodeURIComponent(labId):"");
   if(labId||formData.has("laboratory_name")){
-    if(identity.profile.primary_role!=="laboratory"||!isAppointmentId(labId)||!value(formData,"laboratory_name"))redirect(message("error","Select an owned laboratory and enter its name before saving."));
+    if(identity.profile.primary_role!=="laboratory"||!isAppointmentId(labId)||!value(formData,"laboratory_name")||!value(formData,"lab_city")||!value(formData,"lab_province"))redirect(message("error","Select an owned laboratory and enter its name and location before saving."));
     const {data:owned,error:ownershipError}=await supabase.from("laboratories").select("id").eq("id",labId).eq("owner_id",identity.userId).maybeSingle();
     if(ownershipError||owned?.id!==labId)redirect(message("error","The selected laboratory could not be verified. No changes were saved."));
   }
@@ -86,7 +86,7 @@ export async function updateProfileAction(formData: FormData) {
     const otherSpecs=formData.getAll("specializations_extra").map(String).filter(x=>(SPECIALIZATIONS as readonly string[]).includes(x));
     const specializations=[...new Set([baseSpec,...otherSpecs].filter(Boolean))].join(", ");
 
-    const { error } = await supabase
+    const { data: savedVet,error } = await supabase
       .from("veterinarian_profiles")
       .update({
         pvmc_number:
@@ -114,24 +114,14 @@ export async function updateProfileAction(formData: FormData) {
 
         services,
       })
-      .eq(
-        "user_id",
-        identity.userId,
-      );
+      .eq("user_id",identity.userId).select("user_id").maybeSingle();
 
-    if (error) {
-      redirect(
-        message(
-          "error",
-          error.message,
-        ),
-      );
-    }
+    if(error||savedVet?.user_id!==identity.userId) redirect(message("error","Personal details saved, but the veterinary record could not be updated. Check your existing registration."));
 
     // Every veterinarian also has a canonical professional identity.
     // Keep shared location and experience fields synchronized without
     // overwriting the richer LinkedIn-style professional summary.
-    const { error: professionalSyncError } = await supabase
+    const { data: syncedProfessional,error: professionalSyncError } = await supabase
       .from("professional_profiles")
       .update({
         professional_type: "Veterinarian",
@@ -141,10 +131,10 @@ export async function updateProfileAction(formData: FormData) {
         tehsil: tehsil || null,
         years_experience: Number(value(formData, "years_experience") || 0),
       })
-      .eq("user_id", identity.userId);
+      .eq("user_id", identity.userId).select("user_id").maybeSingle();
 
-    if (professionalSyncError) {
-      redirect(message("error", professionalSyncError.message));
+    if (professionalSyncError||syncedProfessional?.user_id!==identity.userId) {
+      redirect(message("error","Personal and veterinary details saved, but the linked professional record could not be synchronized. Please contact support."));
     }
   }
 
@@ -168,7 +158,7 @@ export async function updateProfileAction(formData: FormData) {
       .map((item) => item.trim())
       .filter(Boolean);
 
-    const { error } = await supabase
+    const { data:savedProfessional,error } = await supabase
       .from(
         "professional_profiles",
       )
@@ -226,19 +216,9 @@ export async function updateProfileAction(formData: FormData) {
           ) ||
           "owner_only",
       })
-      .eq(
-        "user_id",
-        identity.userId,
-      );
+      .eq("user_id",identity.userId).select("user_id").maybeSingle();
 
-    if (error) {
-      redirect(
-        message(
-          "error",
-          error.message,
-        ),
-      );
-    }
+    if(error||savedProfessional?.user_id!==identity.userId)redirect(message("error","Personal details saved, but the professional record could not be updated. Check your existing registration."));
   }
 
   if (

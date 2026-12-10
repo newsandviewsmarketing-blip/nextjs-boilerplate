@@ -27,3 +27,8 @@ test('profile saves require active verified identity and an acknowledged update'
  assert.match(a,/identity\.profile\?\.account_status!=="active"/);
  assert.match(a,/savedProfile\?\.id!==identity\.userId/);
 });
+test('specialist saves cannot report success for missing or inaccessible rows',()=>{
+ const a=read('app/dashboard/actions.ts');
+ for(const name of ['savedVet','syncedProfessional','savedProfessional'])assert.ok(a.includes(name+'?.user_id!==identity.userId'));
+ assert.ok(read('app/dashboard/page.tsx').includes('section=account&lab="'));
+});
