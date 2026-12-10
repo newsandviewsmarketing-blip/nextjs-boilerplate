@@ -29,12 +29,12 @@ export default async function CompleteRegistrationPage({
     redirect("/dashboard/customer");
   }
   const { data: gate, error: gateError } = await supabase.from("registration_completion_gate")
-    .select("registration_intent, student_track, completed_at, review_status").eq("user_id", auth.user.id).maybeSingle();
+    .select("registration_intent, student_track, completed_at, submitted_at, review_status").eq("user_id", auth.user.id).maybeSingle();
   const requirements = registrationEvidenceRequirements(role, gate?.registration_intent ?? "", gate?.student_track ?? "");
   const existing = await supabase.from("registration_evidence")
     .select("document_type,original_filename,verification_status,created_at").eq("user_id", auth.user.id).order("created_at", { ascending: false });
-  if (!profileError && !gateError && gate?.review_status === "approved") redirect(role === "company" ? (gate?.registration_intent === "clinic" ? "/dashboard/clinics" : "/dashboard/company") : "/dashboard");
-  if (!profileError && !gateError && gate?.completed_at && gate?.review_status === "pending") redirect("/register/status");
+  if (!profileError && !gateError && gate?.review_status === "approved") redirect(role === "company" ? (gate?.registration_intent === "clinic" ? "/dashboard/clinics" : "/dashboard/company") : role==="laboratory"?"/dashboard/laboratory":"/dashboard");
+  if (!profileError && !gateError && gate?.completed_at && gate?.submitted_at && gate?.review_status === "pending") redirect("/register/status");
 
   const details = await supabase.from("registration_profile_details").select("category_details").eq("user_id",auth.user.id).maybeSingle();
   const savedMetadata = registrationDraftMetadata(auth.user.user_metadata,details.data?.category_details);
