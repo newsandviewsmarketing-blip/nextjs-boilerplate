@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentIdentity } from "@/lib/auth";
-import { hasAdminPermission } from "@/lib/admin";
+import { getEffectiveAdminPermission } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 
 function csv(value: unknown) {
@@ -33,8 +33,8 @@ type VetExportRow = {
 
 export async function GET(request: Request) {
   const identity = await getCurrentIdentity();
-  if (!identity || !hasAdminPermission(identity, "users.manage")) {
-    return new NextResponse("Forbidden", { status: 403 });
+  if (!identity || !(await getEffectiveAdminPermission(identity, "users.manage"))) {
+    return new NextResponse("Forbidden", { status: 403, headers:{"Cache-Control":"private, no-store"} });
   }
 
   const params = new URL(request.url).searchParams;
@@ -63,13 +63,13 @@ export async function GET(request: Request) {
     from += pageSize;
   }
 
-  const { data: vets, error: vetsError } = await supabase
-    .from("veterinarian_profiles")
-    .select("user_id,pvmc_number,veterinary_sector,specialization,verification_status");
-  if (vetsError) return new NextResponse("Export data unavailable", { status: 500 });
-
   const vetMap = new Map<string, VetExportRow>();
-  for (const row of (vets ?? []) as VetExportRow[]) vetMap.set(row.user_id, row);
+  for(let offset=0;;offset+=pageSize){
+    const {data,error}=await supabase.from("veterinarian_profiles").select("user_id,pvmc_number,veterinary_sector,specialization,verification_status").order("user_id").range(offset,offset+pageSize-1);
+    if(error)return new NextResponse("Export data unavailable",{status:500,headers:{"Cache-Control":"private, no-store"}});
+    for(const row of (data??[]) as VetExportRow[])vetMap.set(row.user_id,row);
+    if((data??[]).length<pageSize)break;
+  }
 
   const roleMap = new Map<string, string[]>();
   for (let offset=0;;offset+=pageSize) {

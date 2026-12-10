@@ -35,3 +35,9 @@
     background: var(--vc-workspace-surface);
   }
 }
+
+/* Keep sign out accessible without opening a dropdown. */
+.vcx-visible-signout,.vc-admin-visible-signout{margin:0;flex:0 0 auto}
+.vcx-visible-signout button,.vc-admin-visible-signout button{white-space:nowrap;min-height:38px}
+.vcx-visible-signout button:focus-visible,.vc-admin-visible-signout button:focus-visible{outline:2px solid #1760be;outline-offset:3px}
+@media(max-width:560px){.vcx-topbar{flex-wrap:wrap;height:auto;min-height:60px}.vcx-top-actions{min-width:0;flex-wrap:wrap;justify-content:flex-end}.vcx-visible-signout button{padding:7px 10px}}

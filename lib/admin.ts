@@ -87,6 +87,7 @@ export async function getEffectiveAdminPermission(identity: CurrentIdentity, per
 // Snapshot role grants plus per-user overrides once for each admin page.
 // Default-deny when overrides cannot be loaded, rather than guessing from roles.
 export async function getEffectiveAdminPermissions(identity: CurrentIdentity): Promise<Set<AdminPermission>> {
+  if(identity.profile?.account_status!=="active") return new Set<AdminPermission>();
   try {
     const supabase = await createClient();
     const { data, error } = await supabase
