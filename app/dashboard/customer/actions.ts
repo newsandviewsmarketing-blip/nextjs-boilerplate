@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { speciesOptions } from "@/lib/clinical-fields";
+import { validAnimalIdentityText } from "@/lib/animal-identity-input";
 
 async function customerAccount(next: string) {
   const db = await createClient();
@@ -44,7 +45,7 @@ export async function addCustomerAnimal(form: FormData) {
   const name = String(form.get("name") ?? "").trim();
   const species = String(form.get("species") ?? "");
   const breed = String(form.get("breed") ?? "").trim();
-  if (!name || name.length > 160 || breed.length > 160 || !speciesOptions.some(option => option === species)) {
+  if (!validAnimalIdentityText(name,true) || !validAnimalIdentityText(breed,false) || !speciesOptions.some(option => option === species)) {
     redirect(`${animalsPath}?result=invalid`);
   }
   const { data, error } = await db.from("clinical_animals").insert({ owner_id: user.id, name, species, breed }).select("id").maybeSingle();
