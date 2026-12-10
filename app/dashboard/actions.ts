@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentIdentity } from "@/lib/auth";
+import { isAppointmentId } from "@/lib/appointment-input";
 import { profileNameProblem } from "@/lib/profile-name";
 import {PRACTICE_AREAS,SPECIALIZATIONS} from "@/lib/registration-categories";
 
@@ -23,6 +24,15 @@ export async function updateProfileAction(formData: FormData) {
   }
 
   const supabase = await createClient();
+  const {data:auth,error:authError}=await supabase.auth.getUser();
+  if(authError||auth.user?.id!==identity.userId||!auth.user.email_confirmed_at||identity.profile?.account_status!=="active")redirect("/login?next=/dashboard");
+  const labId=value(formData,"laboratory_id");
+  const labDestination=(kind:"error"|"message",text:string)=>message(kind,text)+(labId?"&lab="+encodeURIComponent(labId):"");
+  if(labId||formData.has("laboratory_name")){
+    if(identity.profile.primary_role!=="laboratory"||!isAppointmentId(labId)||!value(formData,"laboratory_name"))redirect(message("error","Select an owned laboratory and enter its name before saving."));
+    const {data:owned,error:ownershipError}=await supabase.from("laboratories").select("id").eq("id",labId).eq("owner_id",identity.userId).maybeSingle();
+    if(ownershipError||owned?.id!==labId)redirect(message("error","The selected laboratory could not be verified. No changes were saved."));
+  }
   const fullName = value(formData, "full_name");
   const nameProblem = profileNameProblem(fullName);
   if (nameProblem) redirect(message("error", nameProblem));
@@ -41,7 +51,7 @@ export async function updateProfileAction(formData: FormData) {
     );
   }
 
-  const { error: profileError } = await supabase
+  const { data: savedProfile,error: profileError } = await supabase
     .from("profiles")
     .update({
       full_name: fullName,
@@ -51,13 +61,13 @@ export async function updateProfileAction(formData: FormData) {
       district: district || null,
       tehsil: tehsil || null,
     })
-    .eq("id", identity.userId);
+    .eq("id", identity.userId).select("id").maybeSingle();
 
-  if (profileError) {
+  if (profileError || savedProfile?.id!==identity.userId) {
     redirect(
       message(
         "error",
-        profileError.message,
+        "Personal profile could not be saved. Please refresh and try again.",
       ),
     );
   }
@@ -233,7 +243,7 @@ export async function updateProfileAction(formData: FormData) {
 
   if (
     identity.profile?.primary_role ===
-    "laboratory"
+    "laboratory" && labId
   ) {
     const testsOffered = value(
       formData,
@@ -251,7 +261,7 @@ export async function updateProfileAction(formData: FormData) {
       .map((item) => item.trim())
       .filter(Boolean);
 
-    const { error } = await supabase
+    const { data: savedLab,error } = await supabase
       .from("laboratories")
       .update({
         laboratory_name:
@@ -279,11 +289,10 @@ export async function updateProfileAction(formData: FormData) {
             "technical_head",
           ) || null,
 
-        city: city || null,
-
-        province: province || null,
-        district: district || null,
-        tehsil: tehsil || null,
+        city: value(formData,"lab_city") || null,
+        province: value(formData,"lab_province") || null,
+        district: value(formData,"lab_district") || null,
+        tehsil: value(formData,"lab_tehsil") || null,
 
         address:
           value(
@@ -326,19 +335,13 @@ export async function updateProfileAction(formData: FormData) {
         species_served:
           speciesServed,
       })
-      .eq(
-        "owner_id",
-        identity.userId,
-      );
+      .eq("id",labId).eq("owner_id",identity.userId).select("id").maybeSingle();
 
-    if (error) {
-      redirect(
-        message(
-          "error",
-          error.message,
-        ),
-      );
+    if (error||savedLab?.id!==labId) {
+      revalidatePath("/dashboard");
+      redirect(labDestination("error","Personal contact details saved, but the selected laboratory could not be saved. Check your facility access and retry."));
     }
+    revalidatePath("/dashboard/laboratory");
   }
 
   revalidatePath(
@@ -346,9 +349,6 @@ export async function updateProfileAction(formData: FormData) {
   );
 
   redirect(
-    message(
-      "message",
-      "Profile saved successfully.",
-    ),
+    labDestination("message",labId?"Personal and selected laboratory details saved.":"Profile saved successfully."),
   );
 }

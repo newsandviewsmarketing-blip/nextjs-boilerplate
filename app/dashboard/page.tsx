@@ -15,13 +15,14 @@ import { shouldOpenCustomerHome } from "@/lib/customer-workspace";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { registrationRecoveryLink } from "@/lib/account-recovery-link";
 import { workspaceHasPermission, type CompanyWorkspace } from "./company/workspace";
+import { selectOwnedLaboratory } from "@/lib/laboratory-selection";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; message?: string; section?: string }>;
+  searchParams: Promise<{ error?: string; message?: string; section?: string; lab?: string }>;
 }) {
   const params = await searchParams;
   if (!isSupabaseConfigured()) {
@@ -55,6 +56,8 @@ export default async function DashboardPage({
   const role = identity.profile?.primary_role ?? identity.roles[0] ?? "user";
   const isAdmin = identity.roles.some(isAdminRole);
   let specialistProfile: Record<string, unknown> | null = null;
+  let labChoices: {id:string;laboratory_name:string}[]=[];
+  let labReadFailed=false;
 
   if (role === "veterinarian") {
     const { data } = await supabase
@@ -71,12 +74,12 @@ export default async function DashboardPage({
       .maybeSingle();
     specialistProfile = data;
   } else if (role === "laboratory") {
-    const { data } = await supabase
-      .from("laboratories")
-      .select("*")
-      .eq("owner_id", identity.userId)
-      .maybeSingle();
-    specialistProfile = data;
+    const { data,error } = await supabase.from("laboratories").select("*").eq("owner_id", identity.userId).order("id");
+    labReadFailed=Boolean(error);
+    if(!error){
+      labChoices=(data??[]).map(row=>({id:row.id,laboratory_name:row.laboratory_name}));
+      specialistProfile=selectOwnedLaboratory(data??[],params.lab);
+    }
   }
 
   const portrait=(["veterinarian","professional","candidate"].includes(role))
@@ -163,7 +166,8 @@ export default async function DashboardPage({
       </section>
       <section className="backend-form-card vcx-account-card">
         <FormMessage {...params} />
-            <form id="account-settings" className="backend-form-card vc-review-target" action={updateProfileAction}>
+        {role==="laboratory"&&<section aria-label="Laboratory profile selection"><h3>Choose facility details to edit</h3>{labReadFailed?<p role="alert">Laboratory information is unavailable. You can still edit your personal contact details.</p>:<><p>Each facility has its own record. Select one laboratory or save only personal details.</p>{params.lab&&!specialistProfile&&<p role="alert">The selected laboratory is not available to this account.</p>}<div className="management-links">{labChoices.map(item=><Link key={item.id} href={`/dashboard?section=account&lab=${encodeURIComponent(item.id)}`} aria-current={specialistProfile?.id===item.id?"page":undefined}>{item.laboratory_name}</Link>)}</div>{labChoices.length===0&&<p>No owned laboratory is linked. Contact support about your existing registration.</p>}</>}</section>}
+            <form key={String(specialistProfile?.id??role)} id="account-settings" className="backend-form-card vc-review-target" action={updateProfileAction}>
               <div className="section-heading">
                 <span className="section-kicker">PROFILE</span>
                 <h2>Manage your account details.</h2>
@@ -201,7 +205,7 @@ export default async function DashboardPage({
                   defaultCity={String(identity.profile?.city ?? "")}
                 />
               </div>
-              {["veterinarian","professional","candidate","laboratory"].includes(role)&&<details className="vcx-account-details" open={role==="laboratory"||(role==="veterinarian"&&!String(specialistProfile?.pvmc_number??"").trim())}>
+              {(["veterinarian","professional","candidate"].includes(role)||(role==="laboratory"&&Boolean(specialistProfile)))&&<details className="vcx-account-details" open={role==="laboratory"||(role==="veterinarian"&&!String(specialistProfile?.pvmc_number??"").trim())}>
                 <summary><strong>{role==="veterinarian"?"Veterinary profession & PVMC":role==="laboratory"?"Laboratory account information":"Professional extras"}</strong><small>Optional and role-specific information · click to expand</small></summary>
                 <div className="form-grid">
                 {role === "veterinarian" && (
@@ -291,8 +295,11 @@ export default async function DashboardPage({
                     </div>
                   </>
                 )}
-                {role === "laboratory" && (
+                {role === "laboratory" && specialistProfile && (
                   <>
+                    <input type="hidden" name="laboratory_id" value={String(specialistProfile.id)} />
+                    <p className="form-span-2">Facility location is separate from your personal address.</p>
+                    <PakistanLocationFields fieldPrefix="lab_" defaultProvince={String(specialistProfile.province??"")} defaultDistrict={String(specialistProfile.district??"")} defaultTehsil={String(specialistProfile.tehsil??"")} defaultCity={String(specialistProfile.city??"")} />
                     <div>
                       <label htmlFor="laboratory_name">Laboratory name</label>
                       <input id="laboratory_name" name="laboratory_name" defaultValue={String(specialistProfile?.laboratory_name ?? "")} required />

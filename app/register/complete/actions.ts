@@ -26,13 +26,13 @@ async function currentRegistration() {
   if (error || !data.user?.email_confirmed_at) redirect("/login?next=/register/complete");
   const [{ data: profile }, { data: gate }, details] = await Promise.all([
     supabase.from("profiles").select("primary_role,account_status").eq("id", data.user.id).maybeSingle(),
-    supabase.from("registration_completion_gate").select("registration_intent,student_track,review_status,completed_at").eq("user_id", data.user.id).maybeSingle(),
+    supabase.from("registration_completion_gate").select("registration_intent,student_track,review_status,completed_at,submitted_at").eq("user_id", data.user.id).maybeSingle(),
     supabase.from("registration_profile_details").select("category_details").eq("user_id", data.user.id).maybeSingle(),
   ]);
   if (profile && profile.account_status !== "active") redirect("/register/complete?error="+encodeURIComponent("This account is not active. Contact support."));
   if (!profile?.primary_role || !gate || details.error) redirect("/register/complete?error=Registration%20record%20not%20found.");
   if (gate.review_status === "approved") redirect("/dashboard");
-  if (gate.completed_at && gate.review_status === "pending") redirect("/register/status");
+  if (gate.completed_at && gate.submitted_at && gate.review_status === "pending") redirect("/register/status");
   return { supabase, user: data.user, role: profile.primary_role, gate, metadata: registrationDraftMetadata(data.user.user_metadata,details.data?.category_details) };
 }
 
