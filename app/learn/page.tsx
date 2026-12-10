@@ -74,7 +74,8 @@ export default function LearnPage() {
         <div className="shell">
           <div className="section-heading">
             <span className="section-kicker">COURSE CATALOGUE</span>
-            <h2>Practical learning by sector.</h2>
+            <h2>Planned learning by sector.</h2>
+            <p>These are proposed course topics. Enrollment, assessment and certificates are not available yet.</p>
           </div>
           <div className="learning-grid">
             {courses.map((course, index) => (
@@ -88,7 +89,7 @@ export default function LearnPage() {
                 <div>
                   <small>{course[3]}</small>
                   <Link href="/coming-soon?feature=Course%20enrolment">
-                    View course →
+                    Enrollment pending →
                   </Link>
                 </div>
               </article>
@@ -96,6 +97,7 @@ export default function LearnPage() {
           </div>
         </div>
       </section>
+      <section id="vets-guide" className="section section-soft"><div className="shell"><div className="section-heading"><span className="section-kicker">VNV VETS GUIDE · DIRECTORY REFERENCE</span><h2>Explore the existing public directories</h2><p>Use the current reviewed directory listings. This reference starting point does not publish private evidence or imply clinical, regulatory or commercial authorization. The separate editorial reference index remains in development.</p></div><div className="card-actions"><Link className="button button-secondary" href="/vets">Veterinarians</Link><Link className="button button-secondary" href="/professionals">Professionals</Link><Link className="button button-secondary" href="/companies">Companies</Link><Link className="button button-secondary" href="/clinics">Clinics</Link><Link className="button button-secondary" href="/labs">Diagnostic laboratories</Link></div></div></section>
       <section className="section section-soft">
         <div className="shell two-col align-center">
           <div>

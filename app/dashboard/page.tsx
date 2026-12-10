@@ -13,6 +13,8 @@ import { getCurrentIdentity, isAdminRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { shouldOpenCustomerHome } from "@/lib/customer-workspace";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { registrationRecoveryLink } from "@/lib/account-recovery-link";
+import { workspaceHasPermission, type CompanyWorkspace } from "./company/workspace";
 
 export const dynamic = "force-dynamic";
 
@@ -85,14 +87,15 @@ export default async function DashboardPage({
   // One identity can hold personal career records, approved company memberships and
   // administrative permissions. Read only the current user's authorized records.
   const canUseCareer=identity.roles.some(item=>["veterinarian","professional","candidate"].includes(item));
-  const [companyWorkspaceResult,personalApplicationsResult]=await Promise.all([
+  const [companyWorkspaceResult,personalApplicationsResult,registrationResult]=await Promise.all([
     supabase.rpc("get_my_company_workspaces"),
     canUseCareer
       ? supabase.from("job_applications").select("id",{count:"exact",head:true}).eq("candidate_user_id",identity.userId)
       : Promise.resolve({count:null,error:null}),
+    supabase.from("registration_completion_gate").select("review_status,submitted_at,completed_at").eq("user_id",identity.userId).maybeSingle(),
   ]);
-  type LinkedCompany={company_id:string;canonical_name:string;member_role:string;designation:string|null;company_verification_status:string};
-  const linkedCompanies=companyWorkspaceResult.error?[]:(companyWorkspaceResult.data??[]) as LinkedCompany[];
+  const recovery=registrationRecoveryLink(role,registrationResult.data,Boolean(registrationResult.error));
+  const linkedCompanies=companyWorkspaceResult.error?[]:(companyWorkspaceResult.data??[]) as CompanyWorkspace[];
   const personalApplicationCount=personalApplicationsResult.error?null:personalApplicationsResult.count;
   const hasOwnWorkspaces=canUseCareer||linkedCompanies.length>0||isAdmin||role==="company";
 
@@ -106,13 +109,14 @@ export default async function DashboardPage({
       title="Manage your account details."
       description="One place for identity and contact information. Your clinics, jobs and company relationships remain connected but separate.">
       <div className="vcx-account-summary">
-        <span>Account: <b>{identity.profile?.account_status??"active"}</b></span>
+        <span>Account: <b>{identity.profile?.account_status??"Unavailable"}</b></span>
         <span>Account role: <b>{String(role).replaceAll("_"," ")}</b></span>
         
         <form action={signOutAction}><button className="vcx-button vcx-button-outline" type="submit">Sign out</button></form>
       </div>
       {process.env.CONSULTATION_CALLS_TEST_MODE==="true"&&<Link href="/dashboard/consultation/history">Consultation requests and history</Link>}
 
+      {recovery && <section className="backend-form-card" aria-labelledby="registration-progress"><h2 id="registration-progress">Registration progress</h2><p>{recovery.message}</p><Link className="button button-secondary" href={recovery.href}>{recovery.label}</Link></section>}
       {hasOwnWorkspaces&&<section className="backend-form-card vcx-account-card" aria-labelledby="my-connected-workspaces">
         <div className="section-heading">
           <span className="section-kicker">MY VETCONNECT</span>
@@ -130,9 +134,9 @@ export default async function DashboardPage({
             <div><h3>{company.canonical_name}</h3>
               <p>{company.designation||company.member_role} · {company.company_verification_status}. Company jobs and applicants remain separate from your personal career activity.</p>
             </div>
-            <Link className="button button-secondary" href={`/dashboard/company?company=${encodeURIComponent(company.company_id)}`}>Manage company</Link>
+            <div className="card-actions"><Link className="button button-secondary" href={`/dashboard/company?company=${encodeURIComponent(company.company_id)}`}>Manage company</Link>{workspaceHasPermission(company,"jobs.manage")&&<Link className="button button-secondary" href={`/dashboard/company?company=${encodeURIComponent(company.company_id)}&tab=jobs`}>HR & jobs</Link>}{workspaceHasPermission(company,"applicants.manage")&&<Link className="button button-secondary" href={`/dashboard/company?company=${encodeURIComponent(company.company_id)}&tab=applications`}>Applicants</Link>}</div>
           </article>)}
-          {role==="company"&&linkedCompanies.length===0&&<article>
+          {role==="company"&&!companyWorkspaceResult.error&&linkedCompanies.length===0&&<article>
             <div><h3>Company registration</h3><p>No approved company workspace is assigned yet. Continue your existing private registration rather than creating a duplicate company.</p></div>
             <Link className="button button-secondary" href="/register/status">Registration status</Link>
           </article>}
@@ -147,7 +151,8 @@ export default async function DashboardPage({
         <h2 id="member-operations">My activities</h2>
         <p>Open your connected workspaces to manage your records. Availability and commercial activity depend on your approved services and permissions.</p>
         <div className="workspace-record-list">
-          {process.env.VETCONNECT_CLINICAL_PILOT === "true" && <article><div><h3>Animal health</h3><p>Register and view your animals.</p></div><Link className="button button-secondary" href="/dashboard/clinical">My animals</Link></article>}
+          <article><div><h3>My animal records</h3><p>Add and view your own animal records in the customer workspace.</p></div><Link className="button button-secondary" href="/dashboard/customer/animals">My animals</Link></article>
+          {identity.roles.includes("laboratory")&&<article><div><h3>Diagnostic laboratory</h3><p>Manage your facility enquiries and directory information.</p></div><Link className="button button-secondary" href="/dashboard/laboratory">Laboratory workspace</Link></article>
           <article><div><h3>Use VetConnect as a customer</h3><p>Find care and view the requests you made, without leaving this account.</p></div><Link className="button button-secondary" href="/dashboard/customer">Open Customer workspace</Link></article>
           {role !== "user" && <article><div><h3>Provider appointments</h3><p>Open your professional appointment workspace.</p></div><Link className="button button-secondary" href="/dashboard/appointments">Open appointments</Link></article>}
           {canUseCareer&&<article><div><h3>My professional profile</h3><p>Photo, expertise, education, credentials and career details.</p></div><Link className="button button-secondary" href="/dashboard/professional">Manage profile</Link></article>}

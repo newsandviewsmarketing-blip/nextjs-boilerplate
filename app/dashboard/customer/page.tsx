@@ -51,6 +51,7 @@ export default async function CustomerWorkspacePage({ searchParams }: {
   const shortcuts = [
     { href: "/dashboard/customer/animals", label: "My animals", detail: "Add and view animal records" },
     { href: "/clinics", label: "Clinics", detail: "Find a clinic or hospital" },
+    { href: "/labs", label: "Diagnostic laboratories", detail: "Find public laboratory information" },
     { href: "/marketplace", label: "Marketplace", detail: "Browse and request products" },
   ];
 
