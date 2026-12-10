@@ -51,8 +51,9 @@ test('multi-company actions cannot silently default to the first employer',()=>{
 test('multiple laboratory ownership requires an explicit selected facility',()=>{
  const lab=readFileSync('app/dashboard/laboratory/page.tsx','utf8');
  const actions=readFileSync('app/dashboard/laboratory/actions.ts','utf8');
- assert.match(lab,/ownedLabs\.length===1\?ownedLabs\[0\]:messages\.lab\?/);
- assert.match(lab,/ownedLabs\.find\(item=>item\.id===messages\.lab\)/);
+ assert.match(lab,/selectOwnedLaboratory\(ownedLabs,messages\.lab\)/);
+ assert.match(lab,/\.eq\("owner_id",identity\.userId\)/);
+ assert.match(lab,/invalidSelection&&/);
  assert.match(lab,/Choose your laboratory/);
  assert.match(lab,/Switch laboratory/);
  assert.match(actions,/\.eq\("id",labId\)\.eq\("owner_id",identity\.userId\)/);
