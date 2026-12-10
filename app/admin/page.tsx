@@ -5,6 +5,7 @@ import { isSuspiciousProfileName } from "@/lib/profile-name";
 import {credentialDataFlags} from "@/lib/veterinary-verification";
 import { requireAdminPermission, getEffectiveAdminPermissions } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
+import { notificationConfigurationChecks } from "@/lib/operations-readiness";
 
 export const dynamic = "force-dynamic";
 type Activity = {id:string;kind:string;name:string;status:string;at:string;href:string;description:string};
@@ -30,12 +31,15 @@ export default async function AdminOverviewPage({searchParams}:{searchParams:Pro
   // eslint-disable-next-line react-hooks/purity
   const since24h=new Date(Date.now()-24*60*60*1000).toISOString();
   const metricCounts=new Map<string,number|null>();
+  const failedMetricSources=new Set<string>();
   async function countOf(key:string, table:string, column:string, conditions:Array<[string,string]>=[],recent=false) {
     let query=supabase.from(table).select(column,{count:"exact",head:true});
     for(const [field,value] of conditions) query=query.eq(field,value);
     if(recent)query=query.gte("created_at",since24h);
+    if(key==="registrationPending")query=query.not("submitted_at","is",null).not("completed_at","is",null);
     const {count,error}=await query;
-    metricCounts.set(key,error ? null : (count??0));
+    if(error||count===null)failedMetricSources.add(table);
+    metricCounts.set(key,error ? null : count);
   }
   const requirements: Array<[string,string,string,Array<[string,string]>,boolean]> = [];
   const requireCount=(key:string,table:string,column:string,conditions:Array<[string,string]>=[],recent=false)=>
@@ -118,6 +122,10 @@ export default async function AdminOverviewPage({searchParams}:{searchParams:Pro
     productsAllowed?supabase.from("products").select("id",{head:true,count:"exact"}).gte("created_at",since24h):Promise.resolve({count:null,error:null}),
     jobsAllowed?supabase.from("jobs").select("id",{head:true,count:"exact"}).gte("created_at",since24h):Promise.resolve({count:null,error:null})
   ]);
+  if(recentRegistrations.error)failedMetricSources.add("profiles");
+  if(recentApplications.error)failedMetricSources.add("job_applications");
+  if(recentProducts.error)failedMetricSources.add("products");
+  if(recentJobs.error)failedMetricSources.add("jobs");
   metricCounts.set("newRegistrations24h",recentRegistrations.error?null:recentRegistrations.count);
   metricCounts.set("newApplications24h",recentApplications.error?null:recentApplications.count);
   metricCounts.set("newProducts24h",recentProducts.error?null:recentProducts.count);
@@ -285,6 +293,13 @@ export default async function AdminOverviewPage({searchParams}:{searchParams:Pro
             <span className="vc-activity-mark" aria-hidden="true"></span><span className="vc-activity-content"><strong>{item.name}</strong><small>{item.description} · {item.kind.replaceAll("_"," ")}</small></span>
             <span className="vc-activity-meta"><em className={`vc-status vc-status-${item.status}`}>{item.status}</em><time dateTime={item.at}>{format(item.at)}</time></span><span aria-hidden="true">↗</span>
           </Link>)}</div>:<p className="empty-state">No matching recent records. Use the full directory or account search to locate older records.</p>}
+        </section>}
+        {panel==="operations" && usersAllowed && auditAllowed && <section className="vc-admin-panel" aria-labelledby="configuration-title">
+          <div className="vc-panel-header"><div><span className="section-kicker">RELEASE READINESS</span><h2 id="configuration-title">Email and automation configuration</h2><p>Read-only checks of this deployment. No secret values or recipient addresses are displayed.</p></div></div>
+          <dl className="form-grid">{notificationConfigurationChecks(process.env).map(check=><div key={check.name}><dt>{check.name}</dt><dd>{check.ready?"Present":"Missing or invalid"}</dd></div>)}</dl>
+          <p className="vc-panel-footnote">Presence is not proof of provider authorization or delivery. Supabase Auth SMTP, OTP delivery, scheduler execution and backup restoration must be verified separately.</p>
+          <h3>Current dashboard query availability</h3>
+          {failedMetricSources.size?<p role="alert">Some permitted data queries could not return a count: {Array.from(failedMetricSources).sort().join(", ")}. Missing counts remain unavailable, not zero.</p>:<p>No count errors detected in the queries executed on this page. This is not a full database health check.</p>}
         </section>}
         {panel==="operations" && (usersAllowed||jobsAllowed) && <section className="vc-admin-panel" aria-labelledby="pulse-title"><div className="vc-panel-header"><div><span className="section-kicker">LAST 24 HOURS</span><h2 id="pulse-title">Operational pulse</h2></div></div>
           <div className="admin-pulse-grid">

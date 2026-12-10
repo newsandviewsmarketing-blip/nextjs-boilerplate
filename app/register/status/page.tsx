@@ -14,10 +14,10 @@ export default async function RegistrationStatusPage({searchParams}:{searchParam
     supabase.from("profiles").select("primary_role").eq("id",auth.user.id).maybeSingle()
   ]);
   const isCompany=profile?.primary_role==="company";
-  const target=isCompany ? gate?.registration_intent==="clinic" ? "/dashboard/clinics" : "/dashboard/company" : "/dashboard";
+  const target=isCompany ? gate?.registration_intent==="clinic" ? "/dashboard/clinics" : "/dashboard/company" : profile?.primary_role==="laboratory" ? "/dashboard/laboratory" : "/dashboard";
   if(error||!gate) return <main><SiteHeader/><section className="auth-section"><div className="shell"><h1>Registration status temporarily unavailable</h1><p>Try again later. Your account will not be registered again by this page.</p><a href="/dashboard">Return to dashboard</a></div></section><SiteFooter/></main>;
-  if(!gate.completed_at) redirect("/register/complete");
   if(gate.review_status==="approved") redirect(target);
+  if(!gate.completed_at||!gate.submitted_at) redirect("/register/complete");
   const rejected=gate.review_status==="rejected";
   return <main><SiteHeader/><section className="auth-section"><div className="shell"><div className="backend-form-card vc-register-specific">
     <div className="section-heading"><span className="section-kicker">REGISTRATION STATUS</span><h1>{rejected?"Action needed on your application":isCompany?"Your company registration is under review":"Your application is under review"}</h1>
