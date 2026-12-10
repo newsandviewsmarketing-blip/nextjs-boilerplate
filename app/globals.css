@@ -4208,3 +4208,10 @@ textarea:focus {
  .vc-admin-page .vc-admin-global-search button{width:100%}
  .vc-admin-page .admin-directory-table td:last-child a{display:inline-flex;align-items:center;min-height:44px;padding:4px}
 }
+
+/* Authenticated navigation: one visible logout action, including narrow screens. */
+.header-signout-form{margin:0;flex:0 0 auto}
+.header-signout-button{white-space:nowrap}
+.mobile-signout-button{display:block;width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--navy);font:inherit;font-size:14px;font-weight:800;text-align:left;cursor:pointer}
+.header-signout-button:focus-visible,.mobile-signout-button:focus-visible{outline:2px solid #1760be;outline-offset:3px}
+@media(max-width:520px){.header-actions{gap:6px}.header-actions .header-account-button{display:none}.header-signout-button{min-height:40px}}

@@ -2,6 +2,8 @@ import Link from "next/link";
 import Image from "next/image";
 import MobileNav from "./MobileNav";
 import { getCurrentIdentity } from "@/lib/auth";
+import { signOutAction } from "@/app/auth/actions";
+import FormSubmitButton from "./FormSubmitButton";
 
 const navItems = [
   ["Find a Vet", "/vets"],
@@ -50,6 +52,7 @@ export default async function SiteHeader() {
 
         <div className="header-actions">
           {accountLabel ? (
+            <>
             <Link
               className="button button-small button-primary header-account-button"
               href="/dashboard"
@@ -58,6 +61,8 @@ export default async function SiteHeader() {
             >
               <span dir="auto">{accountLabel}</span>
             </Link>
+            <form action={signOutAction} className="header-signout-form"><FormSubmitButton className="button button-small button-secondary header-signout-button" pendingLabel="Signing out...">Sign out</FormSubmitButton></form>
+            </>
           ) : (
             <>
               <Link className="text-link" href="/login">

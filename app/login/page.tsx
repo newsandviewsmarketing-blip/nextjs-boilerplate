@@ -5,17 +5,18 @@ import SiteHeader from "../components/SiteHeader";
 import SiteFooter from "../components/SiteFooter";
 import FormMessage from "../components/FormMessage";
 import FormSubmitButton from "../components/FormSubmitButton";
-import { requestLoginOtpAction } from "../auth/actions";
+import { requestLoginOtpAction, signOutAction } from "../auth/actions";
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; message?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; message?: string; next?: string; logout?: string }>;
 }) {
   const params = await searchParams;
   // Reuse an active Supabase session on the current origin.
   // A preview hostname and the production hostname cannot share host-only cookies.
   const identity = await getCurrentIdentity();
+  if(identity && params.logout==="failed") return <main><SiteHeader/><section className="auth-section"><div className="single-form-shell"><div className="backend-form-card"><h1>Sign out could not be confirmed</h1><p role="alert">Your account may still be signed in. Please retry before leaving a shared device.</p><form action={signOutAction}><FormSubmitButton pendingLabel="Signing out...">Retry sign out</FormSubmitButton></form><p><Link href="/dashboard?section=account">Return to your account</Link></p></div></div></section><SiteFooter/></main>;
   if (identity) {
     const requested = params.next || "/dashboard";
     const destination = requested.startsWith("/") &&

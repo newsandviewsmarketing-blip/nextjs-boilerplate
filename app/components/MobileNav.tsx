@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { signOutAction } from "@/app/auth/actions";
+import FormSubmitButton from "./FormSubmitButton";
 
 type NavigationItem = readonly [label: string, href: string];
 
@@ -70,6 +72,7 @@ export default function MobileNav({
         </a>
 
         {accountLabel ? (
+          <>
           <Link
             className="mobile-sign-in"
             href="/dashboard"
@@ -78,6 +81,8 @@ export default function MobileNav({
           >
             <span dir="auto">{accountLabel}</span>
           </Link>
+          <form action={signOutAction}><FormSubmitButton className="mobile-signout-button" pendingLabel="Signing out...">Sign out</FormSubmitButton></form>
+          </>
         ) : (
           <Link
             className="mobile-sign-in"

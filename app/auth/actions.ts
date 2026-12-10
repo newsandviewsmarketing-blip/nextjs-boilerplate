@@ -836,7 +836,11 @@ export async function signOutAction() {
     const supabase =
       await createClient();
 
-    await supabase.auth.signOut();
+    const {error}=await supabase.auth.signOut();
+    if(error){
+      revalidatePath("/", "layout");
+      redirect("/login?logout=failed&error=Sign%20out%20could%20not%20be%20confirmed.%20Please%20retry.");
+    }
   }
 
   revalidatePath("/", "layout");
