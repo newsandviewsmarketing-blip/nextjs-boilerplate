@@ -17,6 +17,9 @@ export async function processCareerAlerts(db:SupabaseClient,send:(mail:CareerMai
    return true;
   };
   try{
+   if(!['job_match','candidate_receipt','admin_candidate'].includes(row.kind)){
+    if(await finish({status:'failed',last_error:'Unsupported career notification kind; review queue record'}))result.retried++;continue;
+   }
    const [account,profile,cv]=await Promise.all([
     db.auth.admin.getUserById(row.user_id),
     db.from('profiles').select('account_status,full_name').eq('id',row.user_id).maybeSingle(),
@@ -58,7 +61,7 @@ export async function processCareerAlerts(db:SupabaseClient,send:(mail:CareerMai
     const admin=row.kind==='admin_candidate';
     mail={to:admin?config.adminEmail:user.email,idempotencyKey:row.event_key,
      subject:admin?'VetConnect: a job seeker has completed core CV details':'Your VetConnect CV details are saved',
-     text:admin?`A verified-email job seeker, ${cv.data?.full_name}, has saved core CV details. Professional review is a separate step. Review securely: ${config.baseUrl}/admin/users/${row.user_id}. CV and identity files are not attached.`:
+     text:admin?`A verified-email job seeker has saved core CV details. Professional review is a separate step. Review securely: ${config.baseUrl}/admin/users/${encodeURIComponent(row.user_id)}. CV and identity files are not attached.`:
       `Hello ${cv.data?.full_name}, your core CV details are saved privately. Add your photograph and choose job interests: ${config.baseUrl}/career. Job alerts need your consent and an approved professional profile. Email confirmation does not mean professional approval.`,
     };
    }

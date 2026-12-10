@@ -40,10 +40,10 @@ test('preference input validates amounts, limits and opt-in without inventing ex
  form.set('salary_min','100');form.set('salary_max','50');assert.throws(()=>parseCareerPreferences(form));
  assert.equal(cvReady({...cv,experience:''}),true);assert.equal(cvReady({...cv,skills:''}),false);
 });
-function workerFixture({preferences=base,listing=job,verified=true,approved=true,failLookup=false,staleAck=false}={}){
+function workerFixture({preferences=base,listing=job,verified=true,approved=true,failLookup=false,staleAck=false,kind='job_match',accountStatus='active',attempts=1}={}){
  const writes=[],sent=[];
- const rows=[{id:'q1',user_id:'user',job_id:'job',kind:'job_match',event_key:'job:job:user',claim_token:'lease',attempts:1}];
- const records={profiles:{account_status:'active',full_name:'Candidate'},career_cv_profiles:cv,candidate_preferences:preferences,jobs:listing,professional_profiles:{verification_status:approved?'approved':'pending'}};
+ const rows=[{id:'q1',user_id:'user',job_id:'job',kind,event_key:'job:job:user',claim_token:'lease',attempts}];
+ const records={profiles:{account_status:accountStatus,full_name:'Candidate'},career_cv_profiles:cv,candidate_preferences:preferences,jobs:listing,professional_profiles:{verification_status:approved?'approved':'pending'}};
  const db={rpc:async()=>({data:rows,error:null}),auth:{admin:{getUserById:async()=>({data:{user:{email:'verified@example.com',email_confirmed_at:verified?'2026-01-01':null}},error:null})}},from(table){
   let mutation;
   const q={select(){return q;},eq(){return q;},maybeSingle:async()=>({data:mutation?(staleAck?null:{id:'q1'}):records[table],error:!mutation&&failLookup?'temporary':null}),update(v){mutation=v;writes.push({table,values:v});return q;},upsert(v){writes.push({table,values:v});return Promise.resolve({error:null});},then(resolve,reject){return Promise.resolve({data:mutation??(table==='job_coverage_areas'?[]:null),error:null}).then(resolve,reject);}};return q;
@@ -97,4 +97,15 @@ test('lost career lease is not counted as accepted or retried',async()=>{
 });
 test('provider success without a receipt remains retryable',async()=>{
  const f=workerFixture();const r=await f.run(async()=>({accepted:true}));assert.equal(r.accepted,0);assert.equal(r.retried,1);
+});
+test('candidate receipt and admin notice use existing recipient and secure dossier link',async()=>{
+ const c=workerFixture({kind:'candidate_receipt',approved:false});assert.equal((await c.run()).accepted,1);assert.equal(c.sent[0].to,'verified@example.com');
+ const a=workerFixture({kind:'admin_candidate'});assert.equal((await a.run()).accepted,1);assert.equal(a.sent[0].to,'admin@example.com');assert.match(a.sent[0].text,/admin\/users\/user/);assert.doesNotMatch(a.sent[0].text,/job seeker, Candidate/);
+});
+test('suspended accounts and unsupported queue kinds send no email',async()=>{
+ const a=workerFixture({accountStatus:'suspended'});assert.equal((await a.run()).skipped,1);assert.equal(a.sent.length,0);
+ const b=workerFixture({kind:'unknown'});await b.run();assert.equal(b.sent.length,0);assert.ok(b.writes.some(w=>w.values.status==='failed'));
+});
+test('exhausted retry budget records failure, not delivery',async()=>{
+ const f=workerFixture({attempts:8});const r=await f.run(async()=>({accepted:false}));assert.equal(r.accepted,0);assert.ok(f.writes.some(w=>w.values.status==='failed'));
 });
