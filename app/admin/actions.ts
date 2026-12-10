@@ -439,10 +439,10 @@ export async function reviewRegistrationSubmissionAction(formData: FormData) {
   const supabase=await createClient();
   const [{data:profile},{data:gate},{data:docs}] = await Promise.all([
     supabase.from("profiles").select("primary_role,full_name,email").eq("id",userId).maybeSingle(),
-    supabase.from("registration_completion_gate").select("registration_intent,student_track,review_status").eq("user_id",userId).maybeSingle(),
+    supabase.from("registration_completion_gate").select("registration_intent,student_track,review_status,submitted_at,completed_at").eq("user_id",userId).maybeSingle(),
     supabase.from("registration_evidence").select("document_type,storage_path,content_type,verification_status").eq("user_id",userId).eq("verification_status","pending").order("created_at",{ascending:false}),
   ]);
-  if(!profile||!gate||gate.review_status!=="pending") redirect("/admin/reviews?error=This%20registration%20is%20not%20waiting%20for%20review.");
+  if(!profile||!gate||gate.review_status!=="pending"||!gate.submitted_at||!gate.completed_at) redirect("/admin/reviews?error=This%20registration%20is%20not%20waiting%20for%20review.");
   // A company account registered as a clinic can otherwise be published
   // by the existing registration RPC. Do the same clinic readiness and
   // human PVMC evidence check here before allowing its approval.
@@ -477,7 +477,7 @@ export async function reviewRegistrationSubmissionAction(formData: FormData) {
     if(publicPath) await supabase.storage.from("profile-media").remove([publicPath]);
     redirect("/admin/reviews?error="+encodeURIComponent(error.message));
   }
-  await supabase.from("audit_logs").insert({actor_id:identity.userId,action:"registration."+decision,entity_type:"registration",entity_id:userId,metadata:{note:reason||null,category:profile.primary_role}});
+  // The review RPC records the authoritative audit event inside its transaction.
   const {data:reviewedGate}=await supabase.from("registration_completion_gate").select("reviewed_at").eq("user_id",userId).maybeSingle();
   const {notifyRegistrationDecision}=await import("@/lib/registration-notifications");
   const notice=await notifyRegistrationDecision({userId,eventRef:reviewedGate?.reviewed_at??"",decision:decision as "approved"|"rejected"});

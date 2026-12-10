@@ -78,9 +78,9 @@ export default async function AdminPage({
 
   const supabase = await createClient();
   const canReviewProfiles = effectivePermissions.has("profiles.review");
-  const { data: registrationRows } = canReviewProfiles
-    ? await supabase.from("registration_completion_gate").select("user_id,registration_intent,student_track,submitted_at,review_status").eq("review_status","pending").order("submitted_at")
-    : { data: [] };
+  const { data: registrationRows, error: registrationQueueError } = canReviewProfiles
+    ? await supabase.from("registration_completion_gate").select("user_id,registration_intent,student_track,submitted_at,review_status").eq("review_status","pending").not("submitted_at","is",null).not("completed_at","is",null).order("submitted_at")
+    : { data: [], error: null };
   const registrationIds=(registrationRows??[]).map(row=>row.user_id);
   const [{data:registrationProfiles},{data:registrationEvidence},{data:registrationDetailRows}] = registrationIds.length ? await Promise.all([
     supabase.from("profiles").select("id,full_name,email,primary_role,city,province").in("id",registrationIds),
@@ -357,7 +357,7 @@ export default async function AdminPage({
       <div id="review-panel-registration" data-review-panel="registration" role="tabpanel" aria-labelledby="review-tab-registration">
             {effectivePermissions.has("profiles.review") && <section className="admin-review-section">
         <div className="section-heading"><span className="section-kicker">REGISTRATION REVIEW</span><h2>New account applications</h2><p>Private identity and qualification files are visible only to authorized reviewers. Approval is required before the account profile becomes public.</p></div>
-        {(registrationRows??[]).length===0 ? <p className="form-help">No registrations are waiting for review.</p> : (registrationRows??[]).map(row=>{
+        {registrationQueueError ? <p role="alert">The registration review queue could not be loaded. Refresh before reviewing applications.</p> : (registrationRows??[]).length===0 ? <p className="form-help">No submitted registrations are waiting for review.</p> : (registrationRows??[]).map(row=>{
           const profile=registrationProfileMap.get(row.user_id);
           const docs=registrationDocsMap.get(row.user_id)??[];
           const submittedDetails=registrationDetailMap.get(row.user_id)??{};
